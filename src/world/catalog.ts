@@ -1,5 +1,20 @@
-// Each row specifies a storefront, frontage, facade treatment, upper floors and sign design.
-const west = [
+// 22 家店铺的配置：名称、位置、门面尺寸与设计配置。
+import type { FacadeStyle, Shop, ShopKind } from '../core/types';
+
+type Row = readonly [
+  name: string,
+  en: string,
+  short: string,
+  kind: ShopKind,
+  width: number,
+  accent: string,
+  ink: string,
+  wall: string,
+  floors: number,
+  style: FacadeStyle,
+];
+
+const west: readonly Row[] = [
   ['灯里咖啡', 'AKARI COFFEE', '珈琲', 'cafe', 16, '#794631', '#fff0cb', '#b99077', 3, 'timber'],
   ['青禾花室', 'AO FLORIST', '花屋', 'flower', 14, '#446753', '#ffead1', '#c9c1a2', 2, 'terrace'],
   ['千页书房', 'SEN BOOKS', '本屋', 'books', 21, '#27495a', '#ffe6aa', '#a29e96', 4, 'tile'],
@@ -12,7 +27,8 @@ const west = [
   ['青屿眼镜', 'AO OPTICAL', '眼鏡', 'optics', 19, '#315861', '#d7eadc', '#aaaead', 4, 'ribbon'],
   ['海风茶铺', 'UMIKAZE TEA', '喫茶', 'tea', 22, '#51755a', '#fff0cb', '#b1a18d', 3, 'lattice'],
 ];
-const east = [
+
+const east: readonly Row[] = [
   ['潮汐商店', 'USHIO MART', '商店', 'market', 18, '#1b6768', '#fff0be', '#bac2bc', 3, 'ribbon'],
   ['丸福食堂', 'MARUFUKU DINER', '食堂', 'noodle', 14, '#a74636', '#ffdfae', '#a08877', 2, 'gable'],
   ['雾织衣舍', 'KIRI ATELIER', '服飾', 'wear', 20, '#d6b9a4', '#543e45', '#b1a3a2', 4, 'arcade'],
@@ -25,11 +41,15 @@ const east = [
   ['泊岸洋服', 'PORT TAILOR', '洋服', 'wear', 20, '#5f6866', '#ffe5c6', '#acb0b1', 4, 'terrace'],
   ['月灯酒场', 'TSUKI BAR', '酒場', 'bar', 21, '#844638', '#ffe5b5', '#c6aa91', 2, 'gable'],
 ];
-export const shops = [];
+
+const ENTERABLE: ReadonlySet<ShopKind> = new Set<ShopKind>(['cafe', 'books', 'market', 'flower']);
+
+export const shops: Shop[] = [];
+
 for (const [side, rows] of [
   [-1, west],
   [1, east],
-]) {
+] as const) {
   let edge = 100;
   rows.forEach(([name, en, short, kind, width, accent, ink, wall, floors, style], i) => {
     const center = edge - width / 2;
@@ -50,7 +70,7 @@ for (const [side, rows] of [
       center,
       door,
       front: 9.2 + (i % 4 === 1 ? 0.6 : 0),
-      enter: kind === 'cafe' || kind === 'books' || kind === 'market' || kind === 'flower',
+      enter: ENTERABLE.has(kind),
     });
     edge -= width;
   });

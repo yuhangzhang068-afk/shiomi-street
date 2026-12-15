@@ -20,12 +20,7 @@
         <button id="time" title="切换昼夜 (N)" aria-label="切换昼夜">
           <span id="time-icon"></span><span id="hour">18:40</span></button
         ><i></i><button id="map-btn" title="街区导览 (M)" aria-label="街区导览"></button
-        ><button
-          id="audio"
-          title="环境声与脚步声"
-          aria-label="环境声与脚步声"
-          aria-pressed="false"
-        ></button
+        ><button id="audio" title="环境声与脚步声" aria-label="环境声与脚步声" aria-pressed="false"></button
         ><button id="help-btn" title="操作说明 (H)" aria-label="操作说明"></button>
       </nav>
     </header>
@@ -45,9 +40,7 @@
         <canvas id="mini" width="372" height="142" aria-label="实时位置小地图"></canvas><span>N →</span>
       </div>
     </div>
-    <div id="keys">
-      <kbd>W A S D</kbd> 移动 <kbd>鼠标</kbd> 环顾 <kbd>Shift</kbd> 奔跑 <kbd>Esc</kbd> 暂停
-    </div>
+    <div id="keys"><kbd>W A S D</kbd> 移动 <kbd>鼠标</kbd> 环顾 <kbd>Shift</kbd> 奔跑 <kbd>Esc</kbd> 暂停</div>
     <div id="reticle" hidden></div>
     <div id="toast" role="status"></div>
     <div id="sheet" hidden>
@@ -64,6 +57,6 @@
       <button id="run">跑</button>
     </div>
     <div id="loading">正在点亮汐见街…</div>
-    <script type="module" src="./src/main.js"></script>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

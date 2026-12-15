@@ -1,19 +1,26 @@
-// Local synthesis only. Audio starts after a gesture and follows walking speed.
-export function streetAudio() {
-  let ctx,
-    out,
-    wind,
-    enabled = false,
-    nextFoot = 0,
-    side = 1;
-  function start() {
+// 本地合成音频：环境底声与脚步声，全部由 Web Audio 生成，不加载任何音频文件。
+export interface StreetAudio {
+  mix(active: boolean): void;
+  toggle(active: boolean): boolean;
+  step(running: boolean, inside: boolean): void;
+}
+
+export function streetAudio(): StreetAudio {
+  let ctx: AudioContext | undefined;
+  let out: GainNode | undefined;
+  let wind: AudioBufferSourceNode | undefined;
+  let enabled = false;
+  let nextFoot = 0;
+  let side = 1;
+
+  function start(): void {
     if (ctx) return;
     ctx = new AudioContext();
     out = ctx.createGain();
     out.gain.value = 0;
     out.connect(ctx.destination);
-    const buf = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate),
-      data = buf.getChannelData(0);
+    const buf = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate);
+    const data = buf.getChannelData(0);
     let smooth = 0;
     for (let i = 0; i < data.length; i++) {
       smooth = (smooth + 0.08 * (Math.random() * 2 - 1)) / 1.08;
@@ -30,18 +37,21 @@ export function streetAudio() {
     wind.connect(lp).connect(gain).connect(out);
     wind.start();
   }
-  function mix(active) {
-    if (ctx) out.gain.setTargetAtTime(enabled && active ? 0.62 : 0, ctx.currentTime, 0.1);
+
+  function mix(active: boolean): void {
+    if (ctx && out) out.gain.setTargetAtTime(enabled && active ? 0.62 : 0, ctx.currentTime, 0.1);
   }
-  function toggle(active) {
+
+  function toggle(active: boolean): boolean {
     start();
-    ctx.resume().catch(() => {});
+    ctx!.resume().catch(() => undefined);
     enabled = !enabled;
     mix(active);
     return enabled;
   }
-  function step(running, inside) {
-    if (!enabled || !ctx || ctx.state !== 'running' || ctx.currentTime < nextFoot) return;
+
+  function step(running: boolean, inside: boolean): void {
+    if (!enabled || !ctx || ctx.state !== 'running' || ctx.currentTime < nextFoot || !out || !wind?.buffer) return;
     const t = ctx.currentTime;
     nextFoot = t + (running ? 0.31 : 0.46);
     side *= -1;
@@ -68,5 +78,6 @@ export function streetAudio() {
       pan.disconnect();
     };
   }
+
   return { mix, toggle, step };
 }

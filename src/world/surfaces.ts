@@ -1,10 +1,13 @@
-import { T } from './kit.js';
-export const panes = [];
-const glazings = [];
-export function addGlass(x, z, y, w, h, side) {
+// 玻璃幕墙与潮湿路面的实时反射。
+import * as THREE from 'three';
+
+export const panes: THREE.Mesh[] = [];
+const glazings: number[][] = [];
+
+export function addGlass(x: number, z: number, y: number, w: number, h: number, side: number): void {
   // Two vertices per corner are shared. A continuous facade has one transparent draw call.
-  const verts = (glazings[side === 1 ? 1 : 0] ??= []);
-  glazings[side === 1 ? 1 : 0] = verts;
+  const index = side === 1 ? 1 : 0;
+  const verts = (glazings[index] ??= []);
   for (const [dx, dy] of [
     [-1, -1],
     [1, -1],
@@ -12,12 +15,14 @@ export function addGlass(x, z, y, w, h, side) {
     [-1, -1],
     [1, 1],
     [-1, 1],
-  ])
+  ]) {
     verts.push(x, y + (dy * h) / 2, z + (dx * w) / 2);
+  }
 }
-export function createGlass(scene, night) {
-  const mat = new T.ShaderMaterial({
-    side: T.DoubleSide,
+
+export function createGlass(scene: THREE.Scene, night: { value: number }): void {
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.DoubleSide,
     transparent: true,
     depthWrite: false,
     uniforms: { night },
@@ -41,30 +46,37 @@ export function createGlass(scene, night) {
   });
   for (const data of glazings) {
     if (!data) continue;
-    const g = new T.BufferGeometry();
-    g.setAttribute('position', new T.Float32BufferAttribute(data, 3));
-    const mesh = new T.Mesh(g, mat);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(data, 3));
+    const mesh = new THREE.Mesh(g, mat);
     mesh.renderOrder = 1;
     scene.add(mesh);
     panes.push(mesh);
   }
 }
-export const reflection = { tex: { value: null }, matrix: { value: new T.Matrix4() } };
-export function createRoadReflection(renderer, scene, camera, ground) {
-  const size = new T.Vector2();
+
+export const reflection = { tex: { value: null as THREE.Texture | null }, matrix: { value: new THREE.Matrix4() } };
+
+export function createRoadReflection(
+  renderer: THREE.WebGLRenderer,
+  scene: THREE.Scene,
+  camera: THREE.PerspectiveCamera,
+  ground: readonly THREE.Mesh[]
+): (t: number) => void {
+  const size = new THREE.Vector2();
   renderer.getSize(size);
-  const target = new T.WebGLRenderTarget(384, Math.max(160, Math.round((384 * size.y) / size.x)), {
-    minFilter: T.LinearFilter,
-    magFilter: T.LinearFilter,
+  const target = new THREE.WebGLRenderTarget(384, Math.max(160, Math.round((384 * size.y) / size.x)), {
+    minFilter: THREE.LinearFilter,
+    magFilter: THREE.LinearFilter,
   });
   reflection.tex.value = target.texture;
-  const mirrored = new T.PerspectiveCamera(),
-    direction = new T.Vector3(),
-    up = new T.Vector3();
-  const previous = new T.Vector3(1e4, 0, 0),
-    lastDir = new T.Vector3();
+  const mirrored = new THREE.PerspectiveCamera();
+  const direction = new THREE.Vector3();
+  const up = new THREE.Vector3();
+  const previous = new THREE.Vector3(1e4, 0, 0);
+  const lastDir = new THREE.Vector3();
   let stamp = -1;
-  return (t) => {
+  return (t: number) => {
     camera.getWorldDirection(direction);
     if (stamp >= 0 && t - stamp < 0.12) return;
     if (

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#202c38" />
+    <title>汐见街 · SHIOMI STREET</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main id="game" aria-label="汐见街三维步行街"></main>
+    <div class="vignette"></div>
+    <header>
+      <div class="brand">
+        <span class="mark" aria-hidden="true">汐</span>
+        <div><strong>汐 见 街</strong><small>SHIOMI STREET</small></div>
+      </div>
+      <nav>
+        <button id="time" title="切换昼夜 (N)" aria-label="切换昼夜">
+          <span id="time-icon"></span><span id="hour">18:40</span></button
+        ><i></i><button id="map-btn" title="街区导览 (M)" aria-label="街区导览"></button
+        ><button
+          id="audio"
+          title="环境声与脚步声"
+          aria-label="环境声与脚步声"
+          aria-pressed="false"
+        ></button
+        ><button id="help-btn" title="操作说明 (H)" aria-label="操作说明"></button>
+      </nav>
+    </header>
+    <section class="intro" id="intro">
+      <div class="kicker"><span></span> SHIOMI PROMENADE</div>
+      <h1>汐见<span>漫步</span></h1>
+      <p>沿着灯火，走进街角的日常。</p>
+      <button class="start" id="start">开始漫步 <span>↗</span></button>
+    </section>
+    <div id="active-location" hidden><small>当前位置</small><b id="location-name">汐见步行街</b></div>
+    <div class="hud" id="hud">
+      <div class="strip">
+        <span class="live"></span><b id="district">南街入口</b><span class="sep">/</span
+        ><span id="progress">000 m</span>
+      </div>
+      <div class="minimap">
+        <canvas id="mini" width="372" height="142" aria-label="实时位置小地图"></canvas><span>N →</span>
+      </div>
+    </div>
+    <div id="keys">
+      <kbd>W A S D</kbd> 移动 <kbd>鼠标</kbd> 环顾 <kbd>Shift</kbd> 奔跑 <kbd>Esc</kbd> 暂停
+    </div>
+    <div id="reticle" hidden></div>
+    <div id="toast" role="status"></div>
+    <div id="sheet" hidden>
+      <section role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+        <div class="sheet-top">
+          <span class="kicker">SHIOMI STREET GUIDE</span><button id="close" aria-label="关闭">×</button>
+        </div>
+        <h2 id="sheet-title"></h2>
+        <div id="sheet-body"></div>
+      </section>
+    </div>
+    <div id="touch" hidden>
+      <div id="pad"><i></i></div>
+      <button id="run">跑</button>
+    </div>
+    <div id="loading">正在点亮汐见街…</div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,493 @@
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+:root {
+  font-family: Inter, 'PingFang SC', 'Microsoft Yahei', sans-serif;
+  color: #fff1d9;
+  background: #303c4a;
+  font-synthesis: none;
+}
+html,
+body,
+#game {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+}
+body {
+  touch-action: none;
+}
+#game canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(0deg, #0c1825a8, transparent 24%, transparent 78%, #14223347),
+    radial-gradient(ellipse at 50% 46%, transparent 46%, #141b2830 100%);
+}
+header {
+  position: fixed;
+  top: 30px;
+  left: 3.2vw;
+  right: 3.2vw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.brand {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  text-shadow: 0 1px 9px #1a212caa;
+}
+.mark {
+  font:
+    29px/43px 'Songti SC',
+    SimSun,
+    serif;
+  width: 42px;
+  height: 44px;
+  border-radius: 4px;
+  background: #ab503e;
+  box-shadow:
+    inset 0 0 0 2px #c98060,
+    inset 0 0 0 4px #a34d3e;
+  text-align: center;
+  color: #ffdeba;
+}
+.brand strong {
+  font:
+    600 22px/1.3 'Songti SC',
+    serif;
+}
+.brand small {
+  font: bold 8px/1.4 Arial;
+  letter-spacing: 2.4px;
+  display: block;
+}
+nav {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: #20282cb5;
+  border: 1px solid #f6e5cc4a;
+  border-radius: 28px;
+  padding: 5px 8px;
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+nav button {
+  border: 0;
+  background: none;
+  height: 32px;
+  min-width: 33px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 6px;
+  border-radius: 20px;
+}
+nav button:hover,
+#close:hover {
+  background: #f3e2c426;
+}
+nav svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+#hour {
+  font:
+    600 12px ui-monospace,
+    monospace;
+  letter-spacing: 1px;
+}
+nav i {
+  height: 15px;
+  border-left: 1px solid #e5d5c14a;
+  margin: 0 2px;
+}
+.intro {
+  position: fixed;
+  bottom: 11.6%;
+  left: 4.3vw;
+  text-shadow: 0 2px 20px #17212a;
+  pointer-events: none;
+}
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 600 9px/1.5 Arial;
+  letter-spacing: 2.7px;
+  color: #f7dbac;
+}
+.kicker span {
+  width: 30px;
+  height: 1px;
+  background: #e8bd87;
+}
+h1 {
+  font:
+    500 clamp(49px, 5.2vw, 82px) / 1.15 'Songti SC',
+    'Noto Serif CJK SC',
+    SimSun,
+    serif;
+  letter-spacing: 0.1em;
+  margin: 12px 0 6px;
+  color: #fff0d9;
+}
+h1 span {
+  font-weight: 400;
+}
+.intro p {
+  font-size: 13px;
+  letter-spacing: 2px;
+  margin: 9px 0 22px;
+}
+.start {
+  border: 1px solid #fff1d5;
+  background: #f4dfbb;
+  color: #413c34;
+  border-radius: 3px;
+  font-weight: 650;
+  letter-spacing: 2px;
+  padding: 11px 17px;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 27px;
+  box-shadow: 0 3px 20px #17212a26;
+}
+.start:hover {
+  background: #fff0cf;
+}
+.start span {
+  font: 20px/1 Arial;
+}
+.hud {
+  position: fixed;
+  right: 3.25vw;
+  bottom: 4.4vh;
+  width: 178px;
+  border: 1px solid #e4d3b036;
+  background: #17272bd9;
+  box-shadow: 0 5px 18px #07121622;
+  border-radius: 4px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.strip {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 11px;
+  border-bottom: 1px solid #e4d3b02d;
+}
+.strip b {
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+.live {
+  background: #eac391;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+.sep {
+  opacity: 0.4;
+}
+.strip #progress {
+  font: 10px monospace;
+  color: #d1c8b4;
+}
+.minimap {
+  position: relative;
+  height: 62px;
+}
+.minimap canvas {
+  width: 100%;
+  height: 100%;
+}
+.minimap span {
+  position: absolute;
+  right: 5px;
+  top: 4px;
+  font: 8px monospace;
+  color: #dbcaa6;
+}
+#keys {
+  position: fixed;
+  bottom: 4.4vh;
+  left: 4.3vw;
+  font-size: 10px;
+  color: #f4e6d2;
+  text-shadow: 0 1px 5px #17212a;
+  letter-spacing: 0.4px;
+}
+kbd {
+  display: inline-block;
+  font:
+    10px/1.4 ui-monospace,
+    monospace;
+  background: #27303385;
+  border: 1px solid #e9d9bf66;
+  border-radius: 3px;
+  padding: 2px 5px;
+  margin: 0 3px 0 10px;
+}
+kbd:first-child {
+  margin-left: 0;
+}
+#active-location {
+  position: fixed;
+  bottom: 10.5vh;
+  left: 4.3vw;
+  text-shadow: 0 2px 7px #14232b;
+}
+#active-location small,
+#active-location b {
+  display: block;
+}
+#active-location small {
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: #efcc9f;
+}
+#active-location b {
+  font:
+    24px 'Songti SC',
+    serif;
+  margin-top: 4px;
+}
+#reticle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff7e0a0;
+  box-shadow: 0 0 4px #212a34;
+  pointer-events: none;
+}
+#toast {
+  position: fixed;
+  top: 105px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #233135d9;
+  padding: 8px 17px;
+  border: 1px solid #e6cfaa49;
+  border-radius: 24px;
+  opacity: 0;
+  transition: opacity 0.22s;
+  pointer-events: none;
+  font-size: 12px;
+}
+#toast.show {
+  opacity: 1;
+}
+#sheet,
+#loading {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #18272b85;
+  backdrop-filter: blur(7px);
+}
+#sheet section {
+  background: #f4ecda;
+  color: #3e443c;
+  width: min(590px, 90vw);
+  max-height: 83vh;
+  overflow: auto;
+  border: 1px solid #edd5ad;
+  border-radius: 6px;
+  padding: 24px 28px;
+  box-shadow: 0 16px 60px #17272c66;
+}
+.sheet-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.sheet-top .kicker {
+  color: #8c6855;
+}
+.sheet-top button {
+  background: none;
+  border: 1px solid #6b6b5838;
+  border-radius: 50%;
+  width: 29px;
+  height: 29px;
+  font-size: 22px;
+  line-height: 21px;
+}
+h2 {
+  font:
+    500 30px 'Songti SC',
+    serif;
+  margin: 10px 0 16px;
+}
+#sheet-body p {
+  font-size: 13px;
+  line-height: 1.7;
+}
+.directory {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+.directory div {
+  font-size: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid #a49b832f;
+}
+.directory small {
+  font: 11px monospace;
+  color: #8e7459;
+  margin-right: 8px;
+}
+.directory em {
+  font-style: normal;
+  font-size: 10px;
+  color: #38766c;
+  margin-left: 6px;
+}
+#sheet-body dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+  font-size: 14px;
+}
+#sheet-body dd {
+  margin: 0;
+}
+#loading {
+  background: #26363d;
+  letter-spacing: 3px;
+  font-size: 15px;
+}
+#touch {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+#pad,
+#run {
+  position: absolute;
+  bottom: 16vh;
+  pointer-events: auto;
+  border: 1px solid #fff8;
+  background: #25303980;
+  border-radius: 50%;
+  touch-action: none;
+}
+#pad {
+  left: 25px;
+  width: 86px;
+  height: 86px;
+  display: grid;
+  place-items: center;
+}
+#pad i {
+  border-radius: 100%;
+  background: #e9d8b977;
+  width: 32px;
+  height: 32px;
+}
+#run {
+  right: 30px;
+  width: 48px;
+  height: 48px;
+}
+button:focus-visible {
+  outline: 3px solid #dfb971;
+  outline-offset: 3px;
+}
+@media (max-width: 720px) {
+  header {
+    top: 17px;
+    left: 18px;
+    right: 18px;
+  }
+  .brand strong {
+    font-size: 17px;
+  }
+  .mark {
+    width: 34px;
+    height: 36px;
+    line-height: 36px;
+    font-size: 23px;
+  }
+  .brand small {
+    font-size: 6px;
+  }
+  .hud {
+    width: 132px;
+    bottom: 17px;
+    right: 16px;
+  }
+  .minimap {
+    height: 43px;
+  }
+  .intro {
+    bottom: 95px;
+    left: 22px;
+  }
+  #keys {
+    display: none;
+  }
+  #active-location {
+    left: 18px;
+    bottom: 22px;
+  }
+  #sheet section {
+    padding: 17px;
+  }
+  .directory {
+    gap: 0 7px;
+  }
+  .directory div {
+    font-size: 11px;
+  }
+  .directory em {
+    margin-left: 2px;
+  }
+  .brand {
+    gap: 7px;
+  }
+}
+@media (max-height: 480px) {
+  .intro {
+    bottom: 14%;
+  }
+  h1 {
+    font-size: 43px;
+  }
+  .intro p {
+    margin: 5px 0 10px;
+  }
+  header {
+    top: 12px;
+  }
+}

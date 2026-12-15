@@ -1,0 +1,72 @@
+// Local synthesis only. Audio starts after a gesture and follows walking speed.
+export function streetAudio() {
+  let ctx,
+    out,
+    wind,
+    enabled = false,
+    nextFoot = 0,
+    side = 1;
+  function start() {
+    if (ctx) return;
+    ctx = new AudioContext();
+    out = ctx.createGain();
+    out.gain.value = 0;
+    out.connect(ctx.destination);
+    const buf = ctx.createBuffer(1, ctx.sampleRate * 3, ctx.sampleRate),
+      data = buf.getChannelData(0);
+    let smooth = 0;
+    for (let i = 0; i < data.length; i++) {
+      smooth = (smooth + 0.08 * (Math.random() * 2 - 1)) / 1.08;
+      data[i] = smooth * 3;
+    }
+    wind = ctx.createBufferSource();
+    wind.buffer = buf;
+    wind.loop = true;
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 570;
+    const gain = ctx.createGain();
+    gain.gain.value = 0.065;
+    wind.connect(lp).connect(gain).connect(out);
+    wind.start();
+  }
+  function mix(active) {
+    if (ctx) out.gain.setTargetAtTime(enabled && active ? 0.62 : 0, ctx.currentTime, 0.1);
+  }
+  function toggle(active) {
+    start();
+    ctx.resume().catch(() => {});
+    enabled = !enabled;
+    mix(active);
+    return enabled;
+  }
+  function step(running, inside) {
+    if (!enabled || !ctx || ctx.state !== 'running' || ctx.currentTime < nextFoot) return;
+    const t = ctx.currentTime;
+    nextFoot = t + (running ? 0.31 : 0.46);
+    side *= -1;
+    const foot = ctx.createBufferSource();
+    foot.buffer = wind.buffer;
+    foot.playbackRate.value = 0.86 + Math.random() * 0.28;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(inside ? 780 : 1280, t);
+    filter.frequency.exponentialRampToValueAtTime(180, t + 0.11);
+    const env = ctx.createGain();
+    env.gain.setValueAtTime(0.001, t);
+    env.gain.exponentialRampToValueAtTime(running ? 0.34 : 0.23, t + 0.009);
+    env.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+    const pan = ctx.createStereoPanner();
+    pan.pan.value = side * 0.19;
+    foot.connect(filter).connect(env).connect(pan).connect(out);
+    foot.start(t, Math.random());
+    foot.stop(t + 0.15);
+    foot.onended = () => {
+      foot.disconnect();
+      filter.disconnect();
+      env.disconnect();
+      pan.disconnect();
+    };
+  }
+  return { mix, toggle, step };
+}

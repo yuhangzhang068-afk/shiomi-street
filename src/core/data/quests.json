@@ -1,0 +1,580 @@
+{
+  "version": 1,
+  "quests": [
+    {
+      "id": "main-1",
+      "title": "初到汐见",
+      "titleEn": "First Steps in Shiomi",
+      "objectives": [
+        {
+          "id": "m1-visit",
+          "kind": "visit",
+          "target": "灯里咖啡",
+          "count": 1,
+          "description": "走进灯里咖啡",
+          "descriptionEn": "Step into Akari Coffee"
+        },
+        {
+          "id": "m1-talk",
+          "kind": "talk",
+          "target": "mina",
+          "count": 1,
+          "description": "和咖啡师米娜聊聊",
+          "descriptionEn": "Talk to Mina the barista"
+        }
+      ],
+      "reward": "一杯手冲咖啡"
+    },
+    {
+      "id": "main-2",
+      "title": "街角的收集",
+      "titleEn": "Corner Collecting",
+      "requires": ["main-1"],
+      "objectives": [
+        {
+          "id": "m2-bean",
+          "kind": "collect",
+          "target": "akari-bean",
+          "count": 1,
+          "description": "找到灯里咖啡豆",
+          "descriptionEn": "Find the Akari coffee beans"
+        },
+        {
+          "id": "m2-soda",
+          "kind": "collect",
+          "target": "ushio-soda",
+          "count": 1,
+          "description": "找到潮汐汽水",
+          "descriptionEn": "Find the Ushio soda"
+        },
+        {
+          "id": "m2-bookmark",
+          "kind": "collect",
+          "target": "sen-bookmark",
+          "count": 1,
+          "description": "找到千页书签",
+          "descriptionEn": "Find the Sen bookmark"
+        }
+      ],
+      "reward": "街坊的谢意"
+    },
+    {
+      "id": "main-3",
+      "title": "送信之行",
+      "titleEn": "Special Delivery",
+      "requires": ["main-2"],
+      "objectives": [
+        {
+          "id": "m3-postcard",
+          "kind": "deliver",
+          "target": "street-postcard",
+          "count": 1,
+          "description": "把街角明信片交给海斗",
+          "descriptionEn": "Deliver the street postcard to Kaito"
+        },
+        {
+          "id": "m3-shell",
+          "kind": "deliver",
+          "target": "street-shell",
+          "count": 1,
+          "description": "把汐见贝壳交给小翔",
+          "descriptionEn": "Deliver the Shiomi shell to Sho"
+        }
+      ],
+      "reward": "街坊的纪念徽章"
+    },
+    {
+      "id": "main-4",
+      "title": "点亮整条街",
+      "titleEn": "Light Up the Street",
+      "requires": ["main-3"],
+      "objectives": [
+        {
+          "id": "m4-mina",
+          "kind": "talk",
+          "target": "mina",
+          "count": 1,
+          "description": "回访米娜",
+          "descriptionEn": "Check in with Mina"
+        },
+        {
+          "id": "m4-sho",
+          "kind": "talk",
+          "target": "sho",
+          "count": 1,
+          "description": "回访小翔",
+          "descriptionEn": "Check in with Sho"
+        },
+        {
+          "id": "m4-rin",
+          "kind": "talk",
+          "target": "rin",
+          "count": 1,
+          "description": "听凛说说旧书",
+          "descriptionEn": "Hear Rin on old books"
+        },
+        {
+          "id": "m4-kaito",
+          "kind": "talk",
+          "target": "kaito",
+          "count": 1,
+          "description": "回访海斗",
+          "descriptionEn": "Check in with Kaito"
+        }
+      ],
+      "reward": "汐见街的灯火"
+    },
+    {
+      "id": "shop-01",
+      "title": "灯里咖啡的小任务",
+      "titleEn": "A Small Errand at AKARI COFFEE",
+      "shop": "灯里咖啡",
+      "giver": "mina",
+      "objectives": [
+        {
+          "id": "q1-visit",
+          "kind": "visit",
+          "target": "灯里咖啡",
+          "count": 1,
+          "description": "到访灯里咖啡的橱窗",
+          "descriptionEn": "Walk past the AKARI COFFEE storefront"
+        },
+        {
+          "id": "q1-collect",
+          "kind": "collect",
+          "target": "akari-bean",
+          "count": 1,
+          "description": "在店内找到灯里咖啡豆",
+          "descriptionEn": "Find the Akari Coffee Beans inside"
+        },
+        {
+          "id": "q1-talk",
+          "kind": "talk",
+          "target": "mina",
+          "count": 1,
+          "description": "和米娜打个招呼",
+          "descriptionEn": "Say hello to Mina"
+        }
+      ],
+      "reward": "灯里咖啡的章印"
+    },
+    {
+      "id": "shop-02",
+      "title": "青禾花室的小任务",
+      "titleEn": "A Small Errand at AO FLORIST",
+      "shop": "青禾花室",
+      "giver": "sho",
+      "objectives": [
+        {
+          "id": "q2-visit",
+          "kind": "visit",
+          "target": "青禾花室",
+          "count": 1,
+          "description": "到访青禾花室的橱窗",
+          "descriptionEn": "Walk past the AO FLORIST storefront"
+        },
+        {
+          "id": "q2-collect",
+          "kind": "collect",
+          "target": "ao-seed",
+          "count": 1,
+          "description": "在店内找到青禾花种",
+          "descriptionEn": "Find the Ao Flower Seeds inside"
+        },
+        {
+          "id": "q2-talk",
+          "kind": "talk",
+          "target": "sho",
+          "count": 1,
+          "description": "向小翔问问花种",
+          "descriptionEn": "Ask Sho about seeds"
+        }
+      ],
+      "reward": "青禾花室的章印"
+    },
+    {
+      "id": "shop-03",
+      "title": "千页书房的小任务",
+      "titleEn": "A Small Errand at SEN BOOKS",
+      "shop": "千页书房",
+      "giver": "rin",
+      "objectives": [
+        {
+          "id": "q3-visit",
+          "kind": "visit",
+          "target": "千页书房",
+          "count": 1,
+          "description": "到访千页书房的橱窗",
+          "descriptionEn": "Walk past the SEN BOOKS storefront"
+        },
+        {
+          "id": "q3-collect",
+          "kind": "collect",
+          "target": "sen-bookmark",
+          "count": 1,
+          "description": "在店内找到千页书签",
+          "descriptionEn": "Find the Sen Bookmark inside"
+        },
+        {
+          "id": "q3-talk",
+          "kind": "talk",
+          "target": "rin",
+          "count": 1,
+          "description": "听凛推荐一本书",
+          "descriptionEn": "Ask Rin for a book tip"
+        }
+      ],
+      "reward": "千页书房的章印"
+    },
+    {
+      "id": "shop-04",
+      "title": "波子汽水的小任务",
+      "titleEn": "A Small Errand at RAMUNE STAND",
+      "shop": "波子汽水",
+      "giver": null,
+      "objectives": [
+        {
+          "id": "q4-visit",
+          "kind": "visit",
+          "target": "波子汽水",
+          "count": 1,
+          "description": "到访波子汽水的橱窗",
+          "descriptionEn": "Walk past the RAMUNE STAND storefront"
+        }
+      ],
+      "reward": "波子汽水的章印"
+    },
+    {
+      "id": "shop-05",
+      "title": "麺処 海鸣的小任务",
+      "titleEn": "A Small Errand at UMINARI RAMEN",
+      "shop": "麺処 海鸣",
+      "giver": null,
+      "objectives": [
+        {
+          "id": "q5-visit",
+          "kind": "visit",
+          "target": "麺処 海鸣",
+          "count": 1,
+          "description": "到访麺処 海鸣的橱窗",
+          "descriptionEn": "Walk past the UMINARI RAMEN storefront"
+        }
+      ],
+      "reward": "麺処 海鸣的章印"
+    },
+    {
+      "id": "shop-06",
+      "title": "余白器物的小任务",
+      "titleEn": "A Small Errand at YOHAKU OBJECTS",
+      "shop": "余白器物",
+      "giver": null,
+      "objectives": [
+        {
+          "id": "q6-visit",
+          "kind": "visit",
+          "target": "余白器物",
+          "count": 1,
+          "description": "到访余白器物的橱窗",
+          "descriptionEn": "Walk past the YOHAKU OBJECTS storefront"
+        }
+      ],
+      "reward": "余白器物的章印"
+    },
+    {
+      "id": "shop-07",
+      "title": "八比特的小任务",
+      "titleEn": "A Small Errand at PIXEL CLUB",
+      "shop": "八比特",
+      "giver": null,
+      "objectives": [
+        {
+          "id": "q7-visit",
+          "kind": "visit",
+          "target": "八比特",
+          "count": 1,
+          "description": "到访八比特的橱窗",
+          "descriptionEn": "Walk past the PIXEL CLUB storefront"
+        }
+      ],
+      "reward": "八比特的章印"
+    },
+    {
+      "id": "shop-08",
+      "title": "南岸唱片的小任务",
+      "titleEn": "A Small Errand at SOUTH BANK RECORDS",
+      "shop": "南岸唱片",
+      "giver": null,
+      "objectives": [
+        {
+          "id": "q8-visit",
+          "kind": "visit",
+          "target": "南岸唱片",
+          "count": 1,
+          "description": "到访南岸唱片的橱窗",
+          "descriptionEn": "Walk past the SOUTH BANK RECORDS storefront"
+        }
+      ],
+      "reward": "南岸唱片的章印"
+    },
+    {
+      "id": "shop-09",
+      "title": "小麦日和的小任务",
+      "titleEn": "A Small Errand at KOMUGI BAKERY",
+      "shop": "小麦日和",
+      "giver": null,
+      "objectives": [
+        {
+          "id": "q9-visit",
+          "kind": "visit",
+          "target": "小麦日和",
+          "count": 1,
+          "description": "到访小麦日和的橱窗",
+          "descriptionEn": "Walk past the KOMUGI BAKERY storefront"
+        }
+      ],
+      "reward": "小麦日和的章印"
+    },
+    {
+      "id": "shop-10",
+      "title": "青屿眼镜的小任务",
+      "titleEn": "A Small Errand at AO OPTICAL",
+      "shop": "青屿眼镜",
+      "giver": null,
+      "objectives": [
+        {
+          "id": "q10-visit",
+          "kind": "visit",
+          "target": "青屿眼镜",
+          "count": 1,
+          "description": "到访青屿眼镜的橱窗",
+          "descriptionEn": "Walk past the AO OPTICAL storefront"
+        }
+      ],
+      "reward": "青屿眼镜的章印"
+    },
+    {
+      "id": "shop-11",
+      "title": "海风茶铺的小任务",
+      "titleEn": "A Small Errand at UMIKAZE TEA",
+      "shop": "海风茶铺",
+      "giver": null,
+      "objectives": [
+        {
+          "id": "q11-visit",
+          "kind": "visit",
+          "target": "海风茶铺",
+          "count": 1,
+          "description": "到访海风茶铺的橱窗",
+          "descriptionEn": "Walk past the UMIKAZE TEA storefront"
+        }
+      ],
+      "reward": "海风茶铺的章印"
+    },
+    {
+      "id": "shop-12",
+      "title": "潮汐商店的小任务",
+      "titleEn": "A Small Errand at USHIO MART",
+      "shop": "潮汐商店",
+      "giver": null,
+      "objectives": [
+        {
+          "id": "q12-visit",
+          "kind": "visit",
+          "target": "潮汐商店",
+          "count": 1,
+          "description": "到访潮汐商店的橱窗",
+          "descriptionEn": "Walk past the USHIO MART storefront"
+        },
+        {
+          "id": "q12-collect",
+          "kind": "collect",
+          "target": "ushio-soda",
+          "count": 1,
+          "description": "在店内找到潮汐汽水",
+          "descriptionEn": "Find the Ushio Soda inside"
+        }
+      ],
+      "reward": "潮汐商店的章印"
+    },
+    {
+      "id": "shop-13",
+      "title": "丸福食堂的小任务",
+      "titleEn": "A Small Errand at MARUFUKU DINER",
+      "shop": "丸福食堂",
+      "giver": null,
+      "objectives": [
+        {
+          "id": "q13-visit",
+          "kind": "visit",
+          "target": "丸福食堂",
+          "count": 1,
+          "description": "到访丸福食堂的橱窗",
+          "descriptionEn": "Walk past the MARUFUKU DINER storefront"
+        }
+      ],
+      "reward": "丸福食堂的章印"
+    },
+    {
+      "id": "shop-14",
+      "title": "雾织衣舍的小任务",
+      "titleEn": "A Small Errand at KIRI ATELIER",
+      "shop": "雾织衣舍",
+      "giver": null,
+      "objectives": [
+        {
+          "id": "q14-visit",
+          "kind": "visit",
+          "target": "雾织衣舍",
+          "count": 1,
+          "description": "到访雾织衣舍的橱窗",
+          "descriptionEn": "Walk past the KIRI ATELIER storefront"
+        }
+      ],
+      "reward": "雾织衣舍的章印"
+    },
+    {
+      "id": "shop-15",
+      "title": "白桃茶事的小任务",
+      "titleEn": "A Small Errand at MOMO MILK TEA",
+      "shop": "白桃茶事",
+      "giver": null,
+      "objectives": [
+        {
+          "id": "q15-visit",
+          "kind": "visit",
+          "target": "白桃茶事",
+          "count": 1,
+          "description": "到访白桃茶事的橱窗",
+          "descriptionEn": "Walk past the MOMO MILK TEA storefront"
+        }
+      ],
+      "reward": "白桃茶事的章印"
+    },
+    {
+      "id": "shop-16",
+      "title": "汐见写真馆的小任务",
+      "titleEn": "A Small Errand at SHIOMI CAMERA",
+      "shop": "汐见写真馆",
+      "giver": null,
+      "objectives": [
+        {
+          "id": "q16-visit",
+          "kind": "visit",
+          "target": "汐见写真馆",
+          "count": 1,
+          "description": "到访汐见写真馆的橱窗",
+          "descriptionEn": "Walk past the SHIOMI CAMERA storefront"
+        }
+      ],
+      "reward": "汐见写真馆的章印"
+    },
+    {
+      "id": "shop-17",
+      "title": "露台冰室的小任务",
+      "titleEn": "A Small Errand at SORA GELATO",
+      "shop": "露台冰室",
+      "giver": null,
+      "objectives": [
+        {
+          "id": "q17-visit",
+          "kind": "visit",
+          "target": "露台冰室",
+          "count": 1,
+          "description": "到访露台冰室的橱窗",
+          "descriptionEn": "Walk past the SORA GELATO storefront"
+        }
+      ],
+      "reward": "露台冰室的章印"
+    },
+    {
+      "id": "shop-18",
+      "title": "落日放映室的小任务",
+      "titleEn": "A Small Errand at SUNSET CINEMA",
+      "shop": "落日放映室",
+      "giver": null,
+      "objectives": [
+        {
+          "id": "q18-visit",
+          "kind": "visit",
+          "target": "落日放映室",
+          "count": 1,
+          "description": "到访落日放映室的橱窗",
+          "descriptionEn": "Walk past the SUNSET CINEMA storefront"
+        }
+      ],
+      "reward": "落日放映室的章印"
+    },
+    {
+      "id": "shop-19",
+      "title": "木野工房的小任务",
+      "titleEn": "A Small Errand at KINO STUDIO",
+      "shop": "木野工房",
+      "giver": null,
+      "objectives": [
+        {
+          "id": "q19-visit",
+          "kind": "visit",
+          "target": "木野工房",
+          "count": 1,
+          "description": "到访木野工房的橱窗",
+          "descriptionEn": "Walk past the KINO STUDIO storefront"
+        }
+      ],
+      "reward": "木野工房的章印"
+    },
+    {
+      "id": "shop-20",
+      "title": "回声乐器的小任务",
+      "titleEn": "A Small Errand at ECHO MUSIC",
+      "shop": "回声乐器",
+      "giver": null,
+      "objectives": [
+        {
+          "id": "q20-visit",
+          "kind": "visit",
+          "target": "回声乐器",
+          "count": 1,
+          "description": "到访回声乐器的橱窗",
+          "descriptionEn": "Walk past the ECHO MUSIC storefront"
+        }
+      ],
+      "reward": "回声乐器的章印"
+    },
+    {
+      "id": "shop-21",
+      "title": "泊岸洋服的小任务",
+      "titleEn": "A Small Errand at PORT TAILOR",
+      "shop": "泊岸洋服",
+      "giver": null,
+      "objectives": [
+        {
+          "id": "q21-visit",
+          "kind": "visit",
+          "target": "泊岸洋服",
+          "count": 1,
+          "description": "到访泊岸洋服的橱窗",
+          "descriptionEn": "Walk past the PORT TAILOR storefront"
+        }
+      ],
+      "reward": "泊岸洋服的章印"
+    },
+    {
+      "id": "shop-22",
+      "title": "月灯酒场的小任务",
+      "titleEn": "A Small Errand at TSUKI BAR",
+      "shop": "月灯酒场",
+      "giver": null,
+      "objectives": [
+        {
+          "id": "q22-visit",
+          "kind": "visit",
+          "target": "月灯酒场",
+          "count": 1,
+          "description": "到访月灯酒场的橱窗",
+          "descriptionEn": "Walk past the TSUKI BAR storefront"
+        }
+      ],
+      "reward": "月灯酒场的章印"
+    }
+  ]
+}

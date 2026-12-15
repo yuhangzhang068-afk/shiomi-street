@@ -1,41 +1,295 @@
-// 街区导览与操作说明面板。
+// 街区导览、操作说明、任务、设置与对话面板。所有文本经 core/i18n 按语言渲染。
+import { ACHIEVEMENTS } from '../core/achievements';
+import { actionLabel, ACTIONS, keyLabel } from '../core/input';
+import { t } from '../core/i18n';
+import type { TextKey } from '../core/i18n';
 import { directoryOrder, padNumber } from '../core/navigation';
+import type { DialogueChoice, DialogueNode } from '../core/dialogue';
+import type { QuestDefinition, QuestLog } from '../core/quests';
+import type { Settings } from '../core/settings';
 import type { Shop } from '../core/types';
+import { clockMinutes, isShopOpen, openLabel } from '../core/weather';
+import type { Lang, Weather } from '../core/weather';
 import { byId } from './dom';
 
-export type SheetKind = 'map' | 'help';
+export type SheetKind = 'map' | 'help' | 'quests' | 'settings' | 'dialogue';
 
-export function mapSheetHtml(shops: readonly Shop[]): string {
+export interface SheetContext {
+  lang: Lang;
+  night: boolean;
+  weather: Weather;
+}
+
+const DEFAULT_CTX: SheetContext = { lang: 'zh', night: true, weather: 'rain' };
+
+function esc(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+export function mapSheetHtml(shops: readonly Shop[], ctx: SheetContext = DEFAULT_CTX): string {
   const entries = directoryOrder(shops);
+  const minutes = clockMinutes(ctx.night);
+  const en = ctx.lang === 'en';
   return (
-    '<p>从南向北约 200 米。左列为西侧，右列为东侧。标有「可入」的店铺可以直接步入。</p><div class="directory">' +
+    '<p>' +
+    t(ctx.lang, 'map.introHours') +
+    '</p><div class="directory">' +
     entries
-      .map((s) => '<div><small>' + padNumber(s) + '</small>' + s.name + (s.enter ? '<em>可入</em>' : '') + '</div>')
+      .map((s) => {
+        const open = isShopOpen(s.kind, minutes, ctx.weather);
+        const name = en ? s.en : s.name;
+        return (
+          '<div><small>' +
+          padNumber(s) +
+          '</small>' +
+          esc(name) +
+          (s.enter ? '<em>' + t(ctx.lang, 'map.enter') + '</em>' : '') +
+          '<span class="shop-state ' +
+          (open ? 'open' : 'closed') +
+          '">' +
+          openLabel(open, ctx.lang) +
+          '</span></div>'
+        );
+      })
       .join('') +
     '</div>'
   );
 }
 
-export const helpSheetHtml =
-  '<dl><dt>W A S D / 方向键</dt><dd>前后左右移动</dd><dt>鼠标</dt><dd>环顾街景</dd><dt>Shift + 移动</dt><dd>奔跑</dd><dt>N / M / H</dt><dd>昼夜 / 导览 / 操作</dd><dt>Esc</dt><dd>暂停漫步或关闭导览</dd></dl><p>朝敞开的店门走即可入店。触屏可用左侧摇杆移动，在画面上滑动转向。</p>';
+export function helpSheetHtml(lang: Lang, bindings?: Readonly<Record<string, string>>): string {
+  const bind = (action: string, fallback: string): string => {
+    const code = bindings?.[action];
+    return keyLabel(code !== undefined ? code : fallback);
+  };
+  const row = (keys: string, key: TextKey): string => '<dt>' + esc(keys) + '</dt><dd>' + t(lang, key) + '</dd>';
+  return (
+    '<dl>' +
+    row(
+      bind('forward', 'KeyW') + ' ' + bind('left', 'KeyA') + ' ' + bind('back', 'KeyS') + ' ' + bind('right', 'KeyD'),
+      'help.move'
+    ) +
+    row(bind('run', 'ShiftLeft') + ' + move', 'help.run') +
+    '<dt>Mouse</dt><dd>' +
+    t(lang, 'help.lookAround') +
+    '</dd>' +
+    row(bind('pause', 'Escape'), 'help.pause') +
+    row(
+      bind('interact', 'KeyE') +
+        ' / ' +
+        bind('quests', 'KeyJ') +
+        ' / ' +
+        bind('weather', 'KeyR') +
+        ' / ' +
+        bind('perf', 'KeyP') +
+        ' / ' +
+        bind('lang', 'KeyL'),
+      'help.more'
+    ) +
+    row(bind('time', 'KeyN') + ' / ' + bind('map', 'KeyM') + ' / ' + bind('help', 'KeyH'), 'help.keys') +
+    '</dl><p>' +
+    t(lang, 'help.footer') +
+    '</p>'
+  );
+}
 
-export function sheetTitle(kind: SheetKind): string {
-  return kind === 'map' ? '街区导览' : '漫步操作';
+const STATUS_KEYS: Record<string, TextKey> = {
+  locked: 'quests.status.locked',
+  available: 'quests.status.available',
+  active: 'quests.status.active',
+  done: 'quests.status.done',
+};
+
+function questCard(def: QuestDefinition, log: QuestLog, lang: Lang, en: boolean): string {
+  const entry = log.quests[def.id] ?? { status: 'locked' as const, progress: {} };
+  const title = en && def.titleEn ? def.titleEn : def.title;
+  const objectives = def.objectives
+    .map((obj) => {
+      const now = Math.min(obj.count, entry.progress[obj.id] ?? 0);
+      return (
+        '<li>' +
+        esc(en && obj.descriptionEn ? obj.descriptionEn : obj.description) +
+        ' <small>' +
+        t(lang, 'quests.progress', { now, total: obj.count }) +
+        '</small></li>'
+      );
+    })
+    .join('');
+  const action =
+    entry.status === 'available'
+      ? '<button class="mini" data-accept="' + esc(def.id) + '">' + t(lang, 'quests.accept') + '</button>'
+      : '';
+  return (
+    '<article class="quest ' +
+    entry.status +
+    '"><h3>' +
+    esc(title) +
+    ' <span class="tag">' +
+    t(lang, STATUS_KEYS[entry.status] ?? 'quests.status.locked') +
+    '</span>' +
+    action +
+    '</h3><ul>' +
+    objectives +
+    '</ul>' +
+    (def.reward ? '<p class="reward">' + esc(t(lang, 'quests.reward', { reward: def.reward })) + '</p>' : '') +
+    '</article>'
+  );
+}
+
+export function questsSheetHtml(
+  defs: readonly QuestDefinition[],
+  log: QuestLog,
+  achievements: readonly string[],
+  lang: Lang
+): string {
+  const en = lang === 'en';
+  const main = defs.filter((d) => !d.shop);
+  const shops = defs.filter((d) => d.shop);
+  const ach = ACHIEVEMENTS.map(
+    (a) =>
+      '<li class="' +
+      (achievements.includes(a.id) ? 'earned' : '') +
+      '"><b>' +
+      esc(en ? a.titleEn : a.title) +
+      '</b> — ' +
+      esc(en ? a.descriptionEn : a.description) +
+      '</li>'
+  ).join('');
+  return (
+    '<h3 class="section">' +
+    t(lang, 'quests.main') +
+    '</h3>' +
+    (main.map((d) => questCard(d, log, lang, en)).join('') || t(lang, 'quests.empty')) +
+    '<h3 class="section">' +
+    t(lang, 'quests.shops', { count: shops.length }) +
+    '</h3>' +
+    shops.map((d) => questCard(d, log, lang, en)).join('') +
+    '<h3 class="section">' +
+    t(lang, 'quests.achievements', { count: ACHIEVEMENTS.length }) +
+    '</h3><ul class="achievements">' +
+    ach +
+    '</ul>'
+  );
+}
+
+function toggleRow(name: string, label: string, checked: boolean): string {
+  return (
+    '<label class="setting"><input type="checkbox" data-toggle="' +
+    name +
+    '"' +
+    (checked ? ' checked' : '') +
+    '/> ' +
+    esc(label) +
+    '</label>'
+  );
+}
+
+export function settingsSheetHtml(settings: Settings, rebindingAction: string | null, lang: Lang): string {
+  const bindings = Object.entries(settings.bindings)
+    .map(([action, code]) => {
+      const label = actionLabel(action as (typeof ACTIONS)[number], lang);
+      const active = rebindingAction === action;
+      const key = active ? t(lang, 'settings.pressKey') : keyLabel(code);
+      return (
+        '<li><span>' +
+        esc(label) +
+        '</span><button class="mini' +
+        (active ? ' waiting' : '') +
+        '" data-rebind="' +
+        action +
+        '">' +
+        esc(key) +
+        '</button></li>'
+      );
+    })
+    .join('');
+  return (
+    '<div class="settings">' +
+    '<label class="setting"><span>' +
+    t(lang, 'settings.volume') +
+    '</span><input type="range" min="0" max="1" step="0.05" data-volume value="' +
+    settings.volume +
+    '" /></label>' +
+    toggleRow('muted', t(lang, 'settings.muted'), settings.muted) +
+    toggleRow('reduceMotion', t(lang, 'settings.reduceMotion'), settings.reduceMotion) +
+    toggleRow('highContrast', t(lang, 'settings.highContrast'), settings.highContrast) +
+    toggleRow('subtitles', t(lang, 'settings.subtitles'), settings.subtitles) +
+    '<label class="setting"><span>' +
+    t(lang, 'settings.language') +
+    '</span><select data-lang><option value="zh"' +
+    (settings.lang === 'zh' ? ' selected' : '') +
+    '>中文</option><option value="en"' +
+    (settings.lang === 'en' ? ' selected' : '') +
+    '>English</option></select></label>' +
+    '<p class="note">' +
+    t(lang, 'settings.audioNote') +
+    '</p><h3 class="section">' +
+    t(lang, 'settings.bindings') +
+    '</h3><ul class="bindings">' +
+    bindings +
+    '</ul><button class="mini" data-reset-bindings>' +
+    t(lang, 'settings.resetBindings') +
+    '</button></div>'
+  );
+}
+
+export function dialogueSheetHtml(
+  node: DialogueNode,
+  speakerName: string,
+  lang: Lang,
+  choices: readonly (DialogueChoice & { locked?: boolean })[]
+): string {
+  const en = lang === 'en';
+  const text = en && node.textEn ? node.textEn : node.text;
+  return (
+    '<div class="dialogue"><p class="speaker">' +
+    esc(speakerName) +
+    '</p><p class="line" lang="' +
+    lang +
+    '">' +
+    esc(text) +
+    '</p><div class="choices">' +
+    choices
+      .map(
+        (c, i) =>
+          '<button class="choice" data-choice="' +
+          i +
+          '"' +
+          (c.locked ? ' disabled' : '') +
+          '>' +
+          esc(en && c.labelEn ? c.labelEn : c.label) +
+          '</button>'
+      )
+      .join('') +
+    '</div></div>'
+  );
+}
+
+export function sheetTitle(kind: SheetKind, lang: Lang = 'zh'): string {
+  return t(lang, 'title.' + kind);
 }
 
 export function isSheetOpen(): boolean {
   return !byId('sheet').hidden;
 }
 
-export function openSheet(kind: SheetKind, shops: readonly Shop[]): void {
+export function openSheet(kind: SheetKind, shops: readonly Shop[], ctx: SheetContext = DEFAULT_CTX): void {
+  const html = kind === 'map' ? mapSheetHtml(shops, ctx) : helpSheetHtml(ctx.lang);
+  showSheet(kind, html, ctx.lang);
+}
+
+/** 打开任意已渲染好的面板内容（任务、设置、对话由引擎层先生成 HTML）。 */
+export function showSheet(kind: SheetKind, html: string, lang: Lang): void {
   const sheet = byId('sheet');
   sheet.hidden = false;
-  byId('sheet-title').textContent = sheetTitle(kind);
-  byId('sheet-body').innerHTML = kind === 'map' ? mapSheetHtml(shops) : helpSheetHtml;
+  sheet.dataset.kind = kind;
+  byId('sheet-title').textContent = sheetTitle(kind, lang);
+  byId('sheet-body').innerHTML = html;
+  byId('close').setAttribute('aria-label', t(lang, 'sheet.close'));
   byId('close').focus();
 }
 
 export function closeSheet(): void {
   byId('sheet').hidden = true;
+  delete byId('sheet').dataset.kind;
   byId('start').focus();
 }

@@ -8,7 +8,14 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'json-summary', 'html'],
       reportsDirectory: 'coverage',
-      include: ['src/core/**/*.ts', 'src/ui/sheets.ts', 'src/ui/icons.ts', 'src/ui/dom.ts', 'src/world/catalog.ts'],
+      include: [
+        'src/core/**/*.ts',
+        'src/ui/sheets.ts',
+        'src/ui/icons.ts',
+        'src/ui/dom.ts',
+        'src/world/catalog.ts',
+        'src/core/data/**',
+      ],
       exclude: ['src/core/types.ts'],
       thresholds: {
         'src/core/**/*.ts': {

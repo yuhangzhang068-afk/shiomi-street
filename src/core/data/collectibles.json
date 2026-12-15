@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "collectibles": [
+    {
+      "id": "akari-bean",
+      "name": "灯里咖啡豆",
+      "nameEn": "Akari Coffee Beans",
+      "x": -11.2,
+      "z": 95.68,
+      "y": 0.95
+    },
+    {
+      "id": "ushio-soda",
+      "name": "潮汐汽水",
+      "nameEn": "Ushio Soda",
+      "x": 11.0,
+      "z": 86.86,
+      "y": 0.95
+    },
+    {
+      "id": "ao-seed",
+      "name": "青禾花种",
+      "nameEn": "Ao Flower Seeds",
+      "x": -11.2,
+      "z": 80.22,
+      "y": 0.95
+    },
+    {
+      "id": "sen-bookmark",
+      "name": "千页书签",
+      "nameEn": "Sen Bookmark",
+      "x": -11.4,
+      "z": 57.33,
+      "y": 0.95
+    },
+    {
+      "id": "street-postcard",
+      "name": "街角明信片",
+      "nameEn": "Street Postcard",
+      "x": 3.2,
+      "z": 72,
+      "y": 0.9
+    },
+    {
+      "id": "street-shell",
+      "name": "汐见贝壳",
+      "nameEn": "Shiomi Shell",
+      "x": -3.4,
+      "z": 64.5,
+      "y": 0.9
+    }
+  ]
+}

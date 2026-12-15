@@ -1,0 +1,255 @@
+{
+  "version": 1,
+  "npcs": [
+    {
+      "id": "mina",
+      "name": "米娜",
+      "nameEn": "Mina",
+      "role": "灯里咖啡的咖啡师",
+      "roleEn": "corner barista",
+      "x": -6.3,
+      "z": 95.0,
+      "dialogue": "mina"
+    },
+    {
+      "id": "sho",
+      "name": "小翔",
+      "nameEn": "Sho",
+      "role": "青禾花室的学徒",
+      "roleEn": "florist apprentice",
+      "x": -6.6,
+      "z": 79.5,
+      "dialogue": "sho"
+    },
+    {
+      "id": "rin",
+      "name": "凛",
+      "nameEn": "Rin",
+      "role": "千页书房的店主",
+      "roleEn": "bookshop keeper",
+      "x": -6.2,
+      "z": 57.0,
+      "dialogue": "rin"
+    },
+    {
+      "id": "kaito",
+      "name": "海斗",
+      "nameEn": "Kaito",
+      "role": "夜班巡街人",
+      "roleEn": "night watchman",
+      "x": 5.8,
+      "z": 40.0,
+      "dialogue": "kaito"
+    }
+  ],
+  "dialogues": {
+    "mina": {
+      "start": "root",
+      "nodes": {
+        "root": {
+          "id": "root",
+          "speaker": "mina",
+          "text": "傍晚好。灯里咖啡刚磨好豆子，街上的灯也快亮了。",
+          "textEn": "Good evening. Akari Coffee just ground a fresh batch, and the street lamps are about to come on.",
+          "choices": [
+            {
+              "label": "街角明信片？我还没找到。",
+              "labelEn": "A street postcard? I haven't found one yet.",
+              "next": "bye"
+            },
+            {
+              "label": "先四处逛逛。",
+              "labelEn": "I'll look around first.",
+              "next": "bye"
+            }
+          ]
+        },
+        "deliver": {
+          "id": "deliver",
+          "speaker": "mina",
+          "text": "这是我托人写的明信片，谢谢你帮我带回来。",
+          "textEn": "This is the postcard I asked someone to write. Thank you for bringing it back.",
+          "choices": [
+            {
+              "label": "不客气。",
+              "labelEn": "You're welcome.",
+              "next": "bye",
+              "event": {
+                "type": "deliver",
+                "target": "street-postcard"
+              }
+            }
+          ]
+        },
+        "bye": {
+          "id": "bye",
+          "speaker": "mina",
+          "text": "慢慢逛，街很短，夜很长。",
+          "textEn": "Take your time. The street is short, the night is long.",
+          "choices": [
+            {
+              "label": "再见。",
+              "labelEn": "See you.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "sho": {
+      "start": "root",
+      "nodes": {
+        "root": {
+          "id": "root",
+          "speaker": "sho",
+          "text": "这些花都是今天早上新到的。你在找什么特别的东西吗？",
+          "textEn": "All these flowers arrived this morning. Looking for something special?",
+          "choices": [
+            {
+              "label": "你见过贝壳吗？",
+              "labelEn": "Have you seen a shell?",
+              "next": "shell"
+            },
+            {
+              "label": "只是看看花。",
+              "labelEn": "Just admiring the flowers.",
+              "next": "bye"
+            }
+          ]
+        },
+        "shell": {
+          "id": "shell",
+          "speaker": "sho",
+          "text": "我在街边捡到过一枚，正想找个人帮忙收着。",
+          "textEn": "I once picked one up by the street and was hoping someone could keep it.",
+          "choices": [
+            {
+              "label": "那就交给我吧。",
+              "labelEn": "I'll take it.",
+              "next": "bye",
+              "event": {
+                "type": "deliver",
+                "target": "street-shell"
+              }
+            }
+          ]
+        },
+        "bye": {
+          "id": "bye",
+          "speaker": "sho",
+          "text": "花室里还有更多，进来看看。",
+          "textEn": "There's more inside. Come in and take a look.",
+          "choices": [
+            {
+              "label": "再见。",
+              "labelEn": "Bye.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "rin": {
+      "start": "root",
+      "nodes": {
+        "root": {
+          "id": "root",
+          "speaker": "rin",
+          "text": "旧书有旧书的气味。你手里那本新到的？",
+          "textEn": "Old books smell like old books. Is that a new arrival in your hand?",
+          "choices": [
+            {
+              "label": "推荐一本书给我吧。",
+              "labelEn": "Recommend me something.",
+              "next": "tip"
+            },
+            {
+              "label": "再见。",
+              "labelEn": "Goodbye.",
+              "next": "bye"
+            }
+          ]
+        },
+        "tip": {
+          "id": "tip",
+          "speaker": "rin",
+          "text": "去翻翻千页书房二层靠窗的那排，傍晚的光最好。",
+          "textEn": "Try the window row on the second floor of Sen Books; the evening light is best there.",
+          "choices": [
+            {
+              "label": "谢谢。",
+              "labelEn": "Thanks.",
+              "next": "bye"
+            }
+          ]
+        },
+        "bye": {
+          "id": "bye",
+          "speaker": "rin",
+          "text": "书页会记得来过的人。",
+          "textEn": "Pages remember those who came.",
+          "choices": [
+            {
+              "label": "再见。",
+              "labelEn": "See you.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "kaito": {
+      "start": "root",
+      "nodes": {
+        "root": {
+          "id": "root",
+          "speaker": "kaito",
+          "text": "我负责夜里巡街。北边广场的灯由我来关。",
+          "textEn": "I walk the street at night. I'm the one who turns off the plaza lamps.",
+          "choices": [
+            {
+              "label": "你有明信片吗？",
+              "labelEn": "Do you have a postcard?",
+              "next": "postcard"
+            },
+            {
+              "label": "辛苦了。",
+              "labelEn": "Thanks for your work.",
+              "next": "bye"
+            }
+          ]
+        },
+        "postcard": {
+          "id": "postcard",
+          "speaker": "kaito",
+          "text": "是有一张，傍晚在长椅上捡到的。",
+          "textEn": "I do have one. Found it on a bench at dusk.",
+          "choices": [
+            {
+              "label": "交给我吧。",
+              "labelEn": "I'll take it.",
+              "next": "bye",
+              "event": {
+                "type": "deliver",
+                "target": "street-postcard"
+              }
+            }
+          ]
+        },
+        "bye": {
+          "id": "bye",
+          "speaker": "kaito",
+          "text": "夜深了，记得早点回去。",
+          "textEn": "It's getting late. Head home soon.",
+          "choices": [
+            {
+              "label": "再见。",
+              "labelEn": "Good night.",
+              "end": true
+            }
+          ]
+        }
+      }
+    }
+  }
+}

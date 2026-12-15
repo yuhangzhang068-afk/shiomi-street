@@ -1,17 +1,27 @@
 // 本地存档：带版本号与迁移的 localStorage 读写。不依赖 DOM（存储对象由外部注入）。
 import { STREET_BOUNDS } from './collision';
+import { createQuestLog } from './quests';
+import type { QuestLog } from './quests';
+import { normalizeSettings } from './settings';
+import type { Settings } from './settings';
+import type { Weather } from './weather';
 
 export const SAVE_KEY = 'shiomi-street.save';
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 export interface SaveData {
   version: number;
   night: boolean;
+  weather: Weather;
   x: number;
   z: number;
   yaw: number;
   pitch: number;
   visited: string[];
+  collected: string[];
+  achievements: string[];
+  quests: QuestLog;
+  settings: Settings;
   savedAt: number;
 }
 
@@ -23,15 +33,20 @@ export interface StorageLike {
 
 export const START_POSE = { x: 0.55, z: 99, yaw: 0.245, pitch: 0.066 } as const;
 
-export function defaultSave(now = 0): SaveData {
+export function defaultSave(now = 0, questIds: readonly string[] = []): SaveData {
   return {
     version: SAVE_VERSION,
     night: true,
+    weather: 'rain',
     x: START_POSE.x,
     z: START_POSE.z,
     yaw: START_POSE.yaw,
     pitch: START_POSE.pitch,
     visited: [],
+    collected: [],
+    achievements: [],
+    quests: createQuestLog(questIds.map((id) => ({ id, title: id, objectives: [] }))),
+    settings: normalizeSettings(undefined),
     savedAt: now,
   };
 }
@@ -45,11 +60,37 @@ export function isPoseValid(x: number, z: number): boolean {
   return isFiniteNumber(x) && isFiniteNumber(z) && Math.abs(z) <= STREET_BOUNDS.z && Math.abs(x) <= STREET_BOUNDS.x;
 }
 
+function parseQuestLog(raw: unknown): QuestLog {
+  const quests: QuestLog['quests'] = {};
+  if (typeof raw !== 'object' || raw === null) return { quests };
+  const record = (raw as { quests?: unknown }).quests;
+  if (typeof record !== 'object' || record === null) return { quests };
+  for (const [id, entryRaw] of Object.entries(record as Record<string, unknown>)) {
+    if (typeof entryRaw !== 'object' || entryRaw === null) continue;
+    const entry = entryRaw as Record<string, unknown>;
+    const status = entry.status;
+    if (status !== 'locked' && status !== 'available' && status !== 'active' && status !== 'done') continue;
+    const progress: Record<string, number> = {};
+    if (typeof entry.progress === 'object' && entry.progress !== null) {
+      for (const [k, v] of Object.entries(entry.progress as Record<string, unknown>)) {
+        if (isFiniteNumber(v) && v >= 0) progress[k] = v;
+      }
+    }
+    quests[id] = { status, progress };
+  }
+  return { quests };
+}
+
+function stringArray(value: unknown): string[] {
+  return Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : [];
+}
+
 /**
- * 把任意版本的原始存档升级为当前版本。
- * - 版本 0（早期只有位置与昼夜的扁平结构）：补 visited 与 savedAt。
- * - 版本 1：校验字段后原样通过。
- * - 未知版本、缺字段、越界或非对象：返回 null（调用方按新游戏处理）。
+ * 把任意版本的原始存档升级为当前版本（v2）。
+ * - v0：只有位置、昼夜等扁平字段 → 补 visited、weather、quests、collected、achievements、settings。
+ * - v1：补天气、任务日志、收集、成就与设置。
+ * - v2：逐字段校验并归一化。
+ * - 未知版本、缺基础字段、越界或非对象：返回 null（调用方按新游戏处理）。
  */
 export function migrateSave(raw: unknown): SaveData | null {
   if (typeof raw !== 'object' || raw === null) return null;
@@ -60,12 +101,23 @@ export function migrateSave(raw: unknown): SaveData | null {
   if (typeof night !== 'boolean') return null;
   if (!isFiniteNumber(x) || !isFiniteNumber(z) || !isFiniteNumber(yaw) || !isFiniteNumber(pitch)) return null;
   if (!isPoseValid(x, z)) return null;
-  if (version !== undefined && version !== 0 && version !== SAVE_VERSION) return null;
-  const visited = Array.isArray(record.visited)
-    ? record.visited.filter((name): name is string => typeof name === 'string')
-    : [];
-  const savedAt = isFiniteNumber(record.savedAt) ? record.savedAt : 0;
-  return { version: SAVE_VERSION, night, x, z, yaw, pitch, visited, savedAt };
+  if (version !== undefined && version !== 0 && version !== 1 && version !== SAVE_VERSION) return null;
+  const weather: Weather = record.weather === 'clear' ? 'clear' : 'rain';
+  return {
+    version: SAVE_VERSION,
+    night,
+    weather,
+    x,
+    z,
+    yaw,
+    pitch,
+    visited: stringArray(record.visited),
+    collected: stringArray(record.collected),
+    achievements: stringArray(record.achievements),
+    quests: parseQuestLog(record.quests),
+    settings: normalizeSettings(record.settings),
+    savedAt: isFiniteNumber(record.savedAt) ? record.savedAt : 0,
+  };
 }
 
 export function readSave(storage: StorageLike): SaveData | null {

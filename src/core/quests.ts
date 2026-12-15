@@ -17,6 +17,8 @@ export interface QuestDefinition {
   id: string;
   title: string;
   titleEn?: string;
+  /** 所属店铺名（店铺小任务）；主线任务没有该字段。 */
+  shop?: string;
   giver?: string;
   /** 前置任务：全部完成后本任务才可用。 */
   requires?: string[];

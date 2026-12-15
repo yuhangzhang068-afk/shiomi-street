@@ -491,3 +491,236 @@ button:focus-visible {
     top: 12px;
   }
 }
+
+/* ---- 波次 B/C：互动提示、字幕、性能面板、加载进度、设置与任务面板 ---- */
+#prompt {
+  position: fixed;
+  left: 50%;
+  bottom: 17vh;
+  transform: translateX(-50%);
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: #141b26d9;
+  border: 1px solid #ffe2a066;
+  color: #fff1d9;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  z-index: 6;
+}
+#subtitles {
+  position: fixed;
+  left: 50%;
+  bottom: 12vh;
+  transform: translateX(-50%);
+  padding: 6px 14px;
+  border-radius: 6px;
+  background: #10151ecc;
+  color: #f7e9cf;
+  font-size: 13px;
+  pointer-events: none;
+  z-index: 6;
+}
+.perf {
+  position: fixed;
+  top: 96px;
+  left: 3.2vw;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #101722e6;
+  border: 1px solid #ffe2a033;
+  font:
+    12px/1.5 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  color: #ffe9c4;
+  z-index: 8;
+  pointer-events: none;
+}
+.perf b {
+  color: #ffd88f;
+}
+.perf .ok {
+  color: #9fe0a0;
+}
+.perf .over {
+  color: #f2a184;
+}
+#loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.loading-track {
+  width: min(240px, 46vw);
+  height: 3px;
+  border-radius: 2px;
+  background: #ffffff22;
+  overflow: hidden;
+}
+.loading-track i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: #ffd88f;
+  transition: width 0.18s ease-out;
+}
+#sheet-body h3.section {
+  margin: 18px 0 8px;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: #ffd88f;
+  text-transform: uppercase;
+}
+.quest {
+  padding: 10px 12px;
+  margin: 8px 0;
+  border-radius: 8px;
+  background: #ffffff0a;
+  border: 1px solid #ffffff14;
+}
+.quest h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+.quest .tag {
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #ffffff1c;
+  color: #ffe2a0;
+}
+.quest.done {
+  opacity: 0.78;
+}
+.quest ul,
+.achievements {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.quest .reward {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: #c7b89a;
+}
+.achievements .earned {
+  color: #ffe2a0;
+}
+button.mini {
+  margin-left: auto;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid #ffe2a066;
+  background: #ffe2a01a;
+  color: #ffe9c4;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+button.mini.waiting {
+  background: #ffd88f;
+  color: #1a222e;
+}
+.shop-state {
+  float: right;
+  font-size: 11px;
+  opacity: 0.85;
+}
+.shop-state.closed {
+  color: #f2a184;
+}
+.shop-state.open {
+  color: #9fe0a0;
+}
+.settings .setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid #ffffff12;
+  font-size: 14px;
+}
+.settings .note {
+  font-size: 12px;
+  color: #c7b89a;
+}
+.bindings {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 10px;
+}
+.bindings li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-size: 13px;
+  border-bottom: 1px solid #ffffff10;
+}
+.dialogue .speaker {
+  margin: 0 0 4px;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: #ffd88f;
+}
+.dialogue .line {
+  margin: 0 0 14px;
+  font-size: 16px;
+  line-height: 1.75;
+}
+.dialogue .choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dialogue .choice {
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid #ffe2a04d;
+  background: #ffe2a014;
+  color: #fff1d9;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.dialogue .choice:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+body.contrast {
+  --contrast-boost: 1;
+}
+body.contrast #keys,
+body.contrast #toast,
+body.contrast #prompt,
+body.contrast #sheet {
+  background-color: #05080d;
+  color: #ffffff;
+  border-color: #ffffff;
+}
+body.contrast .vignette {
+  opacity: 0.35;
+}
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  #loading-bar {
+    transition: none;
+  }
+}

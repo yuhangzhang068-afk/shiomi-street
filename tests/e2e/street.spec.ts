@@ -15,6 +15,24 @@ type QaState = {
   triangles: number;
   location: string;
   visited: string[];
+  weather: string;
+  rainBlend: number;
+  collected: string[];
+  achievements: string[];
+  quests: { quests: Record<string, { status: string }> };
+  lang: string;
+  prompt: string;
+  sheet: string | null;
+  perfVisible: boolean;
+  bootMs: number;
+  qualityTier: string;
+  settings: {
+    muted: boolean;
+    subtitles: boolean;
+    highContrast: boolean;
+    lang: string;
+    bindings: Record<string, string>;
+  };
 };
 
 type QaWindow = Window & {
@@ -154,7 +172,7 @@ test('存档恢复：暂停时写入本地存储，刷新后恢复位置、昼�
   const stored = await page.evaluate(() => localStorage.getItem('shiomi-street.save'));
   expect(stored).toBeTruthy();
   const parsed = JSON.parse(stored!) as { version: number; z: number; night: boolean };
-  expect(parsed.version).toBe(1);
+  expect(parsed.version).toBe(2);
   expect(parsed.night).toBe(false);
 
   await page.reload();
@@ -172,4 +190,94 @@ test('无 QA 参数的正常地址不暴露调试接口', async ({ page }) => {
   await page.waitForFunction(() => document.getElementById('loading')?.hidden === true, null, { timeout: 30_000 });
   const exposed = await page.evaluate(() => 'streetQA' in window);
   expect(exposed).toBe(false);
+});
+
+test('对话：靠近米娜出现提示，按 E 打开对话树并逐项选择直到关闭', async ({ page }) => {
+  await openGame(page);
+  await startWalk(page);
+  await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(-6.3, 95.2));
+  await expect.poll(async () => (await readQa(page)).prompt).toContain('米娜');
+  await page.keyboard.press('KeyE');
+  await expect(page.locator('#sheet')).toBeVisible();
+  expect((await readQa(page)).sheet).toBe('dialogue');
+  await expect(page.locator('#sheet [data-choice]').first()).toBeVisible();
+  await page.locator('#sheet [data-choice]').first().click();
+  await expect(page.locator('#sheet [data-choice]').first()).toBeVisible();
+  await page.locator('#sheet [data-choice]').first().click();
+  await expect(page.locator('#sheet')).toBeHidden();
+  expect((await readQa(page)).sheet).toBeNull();
+});
+
+test('收集：靠近街上明信片按 E 拾取并计入存档状态', async ({ page }) => {
+  await openGame(page);
+  await startWalk(page);
+  await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(3.2, 72));
+  await expect.poll(async () => (await readQa(page)).prompt).toContain('明信片');
+  await page.keyboard.press('KeyE');
+  await expect.poll(async () => (await readQa(page)).collected).toContain('street-postcard');
+  await expect.poll(async () => (await readQa(page)).prompt).toBe('');
+});
+
+test('任务面板：J 打开，接受灯里咖啡任务后状态变为进行中', async ({ page }) => {
+  await openGame(page);
+  await startWalk(page);
+  await page.keyboard.press('KeyJ');
+  await expect(page.locator('#sheet')).toBeVisible();
+  expect((await readQa(page)).sheet).toBe('quests');
+  const accept = page.locator('#sheet [data-accept="shop-01"]');
+  await expect(accept).toBeVisible();
+  await accept.click();
+  await expect.poll(async () => (await readQa(page)).quests.quests['shop-01']?.status).toBe('active');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#sheet')).toBeHidden();
+});
+
+test('设置与双语：面板切换英文立即生效，高对比度与字幕开关持久到设置状态', async ({ page }) => {
+  await openGame(page);
+  await startWalk(page);
+  await page.keyboard.press('Escape');
+  await expect.poll(async () => (await readQa(page)).playing).toBe(false);
+  await page.locator('#set-btn').click();
+  await expect(page.locator('#sheet')).toBeVisible();
+  await page.selectOption('#sheet [data-lang]', 'en');
+  await expect.poll(async () => (await readQa(page)).lang).toBe('en');
+  await page.locator('#sheet [data-toggle="highContrast"]').check();
+  await page.locator('#sheet [data-toggle="subtitles"]').check();
+  await expect.poll(async () => (await readQa(page)).settings.highContrast).toBe(true);
+  await expect.poll(async () => (await readQa(page)).settings.subtitles).toBe(true);
+  await expect(page.locator('body')).toHaveClass(/contrast/);
+  await page.locator('#close').click();
+  await startWalk(page);
+  await page.keyboard.press('KeyL');
+  await expect.poll(async () => (await readQa(page)).lang).toBe('zh');
+});
+
+test('改键：设置面板捕获新键后绑定更新并即时生效', async ({ page }) => {
+  await openGame(page);
+  await startWalk(page);
+  await page.keyboard.press('Escape');
+  await page.locator('#set-btn').click();
+  await page.locator('#sheet [data-rebind="weather"]').click();
+  await page.keyboard.press('KeyT');
+  await expect.poll(async () => (await readQa(page)).settings.bindings.weather).toBe('KeyT');
+  await page.locator('#close').click();
+  await startWalk(page);
+  const before = (await readQa(page)).weather;
+  await page.keyboard.press('KeyT');
+  await expect.poll(async () => (await readQa(page)).weather).not.toBe(before);
+});
+
+test('天气与性能面板：R 切换小雨、P 显示性能读数、首屏耗时有记录', async ({ page }) => {
+  await openGame(page);
+  const boot = await readQa(page);
+  expect(boot.bootMs).toBeGreaterThan(0);
+  expect(boot.weather).toBe('rain');
+  await startWalk(page);
+  await page.keyboard.press('KeyR');
+  await expect.poll(async () => (await readQa(page)).weather).toBe('clear');
+  await expect.poll(async () => (await readQa(page)).rainBlend, { timeout: 10_000 }).toBeLessThan(0.2);
+  await page.keyboard.press('KeyP');
+  await expect(page.locator('#perf')).toBeVisible();
+  expect((await readQa(page)).perfVisible).toBe(true);
+  await expect(page.locator('#perf')).toContainText('帧率');
 });

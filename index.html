@@ -17,20 +17,23 @@
         <div><strong>汐 见 街</strong><small>SHIOMI STREET</small></div>
       </div>
       <nav>
-        <button id="time" title="切换昼夜 (N)" aria-label="切换昼夜">
+        <button id="time" data-i18n-aria="hud.weather" title="切换昼夜" aria-label="切换昼夜">
           <span id="time-icon"></span><span id="hour">18:40</span></button
         ><i></i><button id="map-btn" title="街区导览 (M)" aria-label="街区导览"></button
         ><button id="audio" title="环境声与脚步声" aria-label="环境声与脚步声" aria-pressed="false"></button
-        ><button id="help-btn" title="操作说明 (H)" aria-label="操作说明"></button>
+        ><button id="help-btn" title="操作说明 (H)" aria-label="操作说明"></button
+        ><button id="set-btn" title="设置" aria-label="设置"></button>
       </nav>
     </header>
     <section class="intro" id="intro">
       <div class="kicker"><span></span> SHIOMI PROMENADE</div>
       <h1>汐见<span>漫步</span></h1>
-      <p>沿着灯火，走进街角的日常。</p>
+      <p data-i18n="intro.lead">沿着灯火，走进街角的日常。</p>
       <button class="start" id="start">开始漫步 <span>↗</span></button>
     </section>
-    <div id="active-location" hidden><small>当前位置</small><b id="location-name">汐见步行街</b></div>
+    <div id="active-location" hidden>
+      <small data-i18n="hud.location">当前位置</small><b id="location-name">汐见步行街</b>
+    </div>
     <div class="hud" id="hud">
       <div class="strip">
         <span class="live"></span><b id="district">南街入口</b><span class="sep">/</span
@@ -40,9 +43,12 @@
         <canvas id="mini" width="372" height="142" aria-label="实时位置小地图"></canvas><span>N →</span>
       </div>
     </div>
-    <div id="keys"><kbd>W A S D</kbd> 移动 <kbd>鼠标</kbd> 环顾 <kbd>Shift</kbd> 奔跑 <kbd>Esc</kbd> 暂停</div>
+    <div id="prompt" role="status" aria-live="polite" hidden></div>
+    <div id="subtitles" role="log" aria-live="polite" hidden></div>
+    <div id="perf" class="perf" aria-live="off" hidden></div>
+    <div id="keys" data-i18n="hud.keys">移动 · 鼠标 环顾 · Shift 奔跑 · Esc 暂停</div>
     <div id="reticle" hidden></div>
-    <div id="toast" role="status"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
     <div id="sheet" hidden>
       <section role="dialog" aria-modal="true" aria-labelledby="sheet-title">
         <div class="sheet-top">
@@ -54,9 +60,12 @@
     </div>
     <div id="touch" hidden>
       <div id="pad"><i></i></div>
-      <button id="run">跑</button>
+      <button id="run" data-i18n="hud.run">跑</button>
     </div>
-    <div id="loading">正在点亮汐见街…</div>
+    <div id="loading" role="status" aria-live="polite">
+      <span id="loading-text">正在点亮汐见街…</span>
+      <div class="loading-track"><i id="loading-bar"></i></div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

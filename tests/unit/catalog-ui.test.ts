@@ -31,11 +31,15 @@ describe('ui.sheets', () => {
     expect(html.match(/<div><small>/g)).toHaveLength(22);
     for (const s of shops) expect(html).toContain(s.name);
     expect(html).toContain('<small>01</small>灯里咖啡<em>可入</em>');
-    expect(html).toContain('<small>22</small>月灯酒场</div>');
+    expect(html).toContain('<small>22</small>月灯酒场');
+    expect(html).toContain('shop-state');
+    expect(mapSheetHtml(shops, { lang: 'en', night: false, weather: 'clear' })).toContain('AKARI COFFEE');
   });
 
   it('操作说明包含全部按键', () => {
-    for (const key of ['W A S D', 'Shift', 'N / M / H', 'Esc']) expect(helpSheetHtml).toContain(key);
+    const html = helpSheetHtml('zh');
+    for (const key of ['W A S D', 'Shift', 'N / M / H', 'Esc']) expect(html).toContain(key);
+    expect(helpSheetHtml('en')).toContain('Move forward');
   });
 
   it('面板标题', () => {
@@ -70,7 +74,7 @@ describe('ui.sheets 面板开关', () => {
 
 describe('ui.icons', () => {
   it('每个图标都是完整的内联 SVG', () => {
-    for (const name of ['sound', 'mute', 'moon', 'sun', 'map', 'help'] as const) {
+    for (const name of ['sound', 'mute', 'moon', 'sun', 'map', 'help', 'gear'] as const) {
       const svg = iconSvg(name);
       expect(svg.startsWith('<svg')).toBe(true);
       expect(svg.endsWith('</svg>')).toBe(true);

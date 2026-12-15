@@ -1,0 +1,64 @@
+# 汐见漫步 · 架构文档（D1）
+
+## 1. 总览
+
+单页浏览器 3D 步行体验：`index.html` 只放 HUD/面板骨架，`src/main.ts` 调 `boot()`。所有世界内容、贴图、音效由代码生成，运行时无外部请求、无后端、无 CDN。
+
+```
+main.ts ─▶ engine/game.ts（装配、事件、主循环）
+             ├─▶ world/*      程序化街道与 22 家店、NPC、收集物、室内
+             ├─▶ engine/*     渲染器、天空、灯光、雨幕、QA、控制、画质采样、设置生效
+             ├─▶ ui/*         HUD、小地图、面板（地图/帮助/任务/设置/对话）、性能面板、i18n DOM
+             ├─▶ engine/streetHub.ts  任务/成就/对话/收集/设置/语言的交互中枢
+             ├─▶ audio/streetAudio.ts Web Audio 合成音景
+             └─▶ core/*       纯函数领域层（零 three/DOM 依赖）
+```
+
+## 2. 分层约束（由 `.dependency-cruiser.cjs` 强制）
+
+| 层   | 目录          | 规则                                                                                 |
+| ---- | ------------- | ------------------------------------------------------------------------------------ |
+| 领域 | `src/core/`   | 只能依赖 `core` 自身，不依赖 three、DOM 或 npm 包；纯函数/纯数据，可被 Vitest 直接测 |
+| 世界 | `src/world/`  | 可依赖 `core` 与 three；生成几何、材质、目录数据                                     |
+| 界面 | `src/ui/`     | 可依赖 `core` 与 DOM，不依赖 `world`                                                 |
+| 音频 | `src/audio/`  | 浏览器 Web Audio 封装                                                                |
+| 引擎 | `src/engine/` | 可依赖 `core/world/ui/audio/engine` 与 three，负责事件接线与主循环                   |
+| 入口 | `src/main.ts` | 仅调用 `boot()`                                                                      |
+
+其他门禁：ESLint 9 flat + typescript-eslint、Prettier、`scripts/check-lines.mjs`（`src/**/*.ts` 每文件 ≤500 行）、`tsc --noEmit` strict、`size-limit`（JS gzip ≤200 kB / CSS ≤15 kB / HTML ≤5 kB）。
+
+## 3. 关键模块
+
+- **core/quests + questData + data/quests.json**：任务为数据 JSON（4 主线 + 22 店铺任务），`parseQuestData` 校验重复 id/前置/目标类型/每家店至少一个任务；`applyEvent` 按 `visit/collect/talk/deliver` 推进进度、完成与解锁。
+- **core/dialogue + data/dialogues.json**：4 个 NPC 对话树，节点含 `text/ textEn`，选项可带 `event` 与跳转，`pickChoice` 做边界校验；交付选项在 UI 按是否持有物品锁定。
+- **core/save**：`shiomi-street.save` localStorage 键，`SAVE_VERSION=2`；`migrateSave` 接受 v0 扁平结构、v1、v2，字段非法时逐项归一化/拒绝，读写异常静默降级（不阻塞游戏）。
+- **core/weather**：店铺营业时段表 `OPEN_HOURS`（按 `catalog.kind`）、雨天提前收摊 `closingMinutes`、`clockMinutes`（昼 10:20 / 夜 18:40）、`isShopOpen`。
+- **core/input**：14 个动作、默认键位、`rebind`（占用键被置空）、`normalizeBindings`（非法类型回退默认、冲突后出现者置空）、`padToInput`（死区、轴/按键映射）。
+- **core/performance**：`PERF_BUDGET`（fps 45 / 绘制调用 220 / 堆 256 MB）、`TIER_PIXEL_RATIO_CAP`（high 1.55 / medium 1.1 / low 0.8）、`nextQualityTier`（只降不升）、`evaluatePerformance`。
+- **core/i18n**：约 110 个中英 key，`t(lang,key,args)`、`hasText`，英文缺失回退中文。
+- **engine/streetHub**：组合任务、成就、收集、对话与设置状态；每帧 `update(x,z)` 选最近 NPC/收集物并更新提示；`interact()`、`open(kind)`、`onSheetClick/Input`、`captureRebind`、`toggleWeather/Language`。
+- **engine/game**：创建 renderer/camera/world，绑定输入（`controls.ts`）、设置生效（`settingsApply.ts`）、画质采样（`qualitySampler.ts`）、QA（`qa.ts`）；`frame()` 内更新世界、雨、反射、渲染并节流刷新 HUD。
+- **ui/sheets**：统一面板渲染（map/help/quests/settings/dialogue）与 `showSheet/closeSheet` 焦点管理。
+- **ui/perfPanel**：P 键性能面板（`#perf`）。
+
+## 4. 数据流
+
+1. `boot()` 读取存档 → `defaultSave` 兜底 → 构建世界 → 初始化 `StreetHub` → 订阅 DOM 事件。
+2. 玩家位置每 0.1s（或 teleport 后）触发 `location()`：识别所在街区/店铺、调用 `hub.visitShop`、`hub.update(x,z)` 设置互动提示。
+3. 互动键 → `hub.interact()` → 拾取物品直接入 `collected` 并触发 `collect` 事件；NPC 打开对话树 → 选项的 `deliver/visit` 事件进入同一任务事件流 → 完成解锁成就 → `persist()` 写 localStorage。
+4. 设置变更 → `hub.updateSettings` → `applySettings` 切换 DOM 类、音量、字幕、语言并写存档；改键在 `captureRebind` 后即时生效。
+5. 帧循环每 1.5s 采样 `sampleQuality`：低帧率时降档位并压低 `ratio` 后 `resize()`。
+
+## 5. 测试与 CI
+
+- 单测：Vitest + v8 覆盖率，阈值 `src/core/**` 行/语句/函数 95、分支 90；覆盖 core 全部模块、sheets、icons、dom、catalog 与三份 JSON 数据校验。
+- E2E：Playwright 对 `vite preview` 端口 4317 测试 14 个场景（加载、移动、入店、昼夜、暂停、地图、存档恢复、无 QA 不暴露、对话、收集、任务、设置与双语、改键、天气与性能面板），Chromium + SwiftShader 软件渲染。
+- CI：`.github/workflows/ci.yml` 四 job（gates/unit/build/e2e），未推送故远端未验证。
+
+## 6. 决策记录（ADR）
+
+- [ADR-0001](adr/0001-layered-vanilla-three-stack.md)：保持原生 TS + Three.js，不引入 React/R3F 或状态库。
+- [ADR-0002](adr/0002-pure-core-and-ports.md)：领域逻辑全放纯函数 core，引擎通过 StreetHub 依赖注入（可单测、可无 three 测）。
+- [ADR-0003](adr/0003-data-driven-content.md)：任务/对话/收集物用 JSON 数据与手写校验，不引第三方 schema/叙事引擎。
+- [ADR-0004](adr/0004-localstorage-versioned-save.md)：localStorage 单键 + 版本化迁移，不引 IndexedDB 封装。
+- [ADR-0005](adr/0005-procedural-assets-and-audio.md)：全部图形/音效程序化生成，不引外部素材与音频库。

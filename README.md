@@ -18,7 +18,7 @@ TypeScript 严格模式 · Vite 构建 · Three.js r181 · Vitest 89 单测 · P
 
 ## 在线试玩
 
-**尚未部署**：静态站点已可按 `dist/` 部署到任意静态服务器（`base: './'` 支持子路径），GitHub Pages 部署与公开推送**需要作者批准**，批准前不自行操作；部署后把链接填在这里。本地一键运行见下。
+**在线试玩：<https://yuhangzhang068-afk.github.io/shiomi-street/>**（GitHub Pages，由 CI 在每次推送 main 后自动构建部署）。需要支持 WebGL 2 的桌面浏览器。本地一键运行见下一节。
 
 ## 一键运行
 

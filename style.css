@@ -1,3 +1,24 @@
+@font-face {
+  font-family: 'Noto Sans SC';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./src/assets/fonts/noto-sans-sc-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Noto Sans SC';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('./src/assets/fonts/noto-sans-sc-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'ZCOOL XiaoWei';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('./src/assets/fonts/zcool-xiaowei.woff2') format('woff2');
+}
 * {
   box-sizing: border-box;
 }
@@ -5,7 +26,7 @@
   display: none !important;
 }
 :root {
-  font-family: Inter, 'PingFang SC', 'Microsoft Yahei', sans-serif;
+  font-family: 'Noto Sans SC', 'PingFang SC', 'Microsoft Yahei', sans-serif;
   color: #fff1d9;
   background: #303c4a;
   font-synthesis: none;
@@ -723,4 +744,13 @@ body.contrast .vignette {
   #loading-bar {
     transition: none;
   }
+}
+
+/* 站点字体（2026-12-18）：正文 Noto Sans SC 子集，品牌/大标题用站酷小薇体（OFL 1.1，自托管）。 */
+.brand strong,
+.intro h1,
+#sheet h2,
+.kicker {
+  font-family: 'ZCOOL XiaoWei', 'Noto Sans SC', serif;
+  letter-spacing: 0.06em;
 }

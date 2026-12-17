@@ -61,7 +61,8 @@ let hits = 0;
 for (const file of listFiles()) {
   // docs/screenshots/ 下为本项目用 Playwright 实机截取的截图与录屏（自产证据），不算外部素材。
   const SELF_CAPTURED = /^(docs\/screenshots|docs\/evidence\/e0)\/[a-z0-9-]+\.(png|webm)$/;
-  if (ASSET_EXT.has(extname(file).toLowerCase()) && !SELF_CAPTURED.test(file)) {
+  const SELF_FONT = /^src\/assets\/fonts\/(noto-sans-sc-(400|700)|zcool-xiaowei)\.woff2$/;
+  if (ASSET_EXT.has(extname(file).toLowerCase()) && !SELF_CAPTURED.test(file) && !SELF_FONT.test(file)) {
     console.log(`[asset] ${file}`);
     hits++;
   }

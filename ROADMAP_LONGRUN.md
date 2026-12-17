@@ -21,11 +21,11 @@
 
 ## E1 设计【约 2h】
 
-- [ ] E1.1 `docs/design/RESEARCH.md`：≥8 参考，≥3 非软件（街景摄影/昭和商店街地图/手账/旅行指南/电影美术设定集）
-- [ ] E1.2 `docs/design/BRIEF.md`：一句话视觉主张、3 个识别元素、1 个只此一家的交互
-- [ ] E1.3 `docs/design/WIREFRAMES.md`：标题、HUD、对话、日记、地图、设置、暂停、店内互动，≥5 种原型、同原型 ≤40%；过 G1 红队线框评审
-- [ ] E1.4 `docs/design/TOKENS.md` + 字体自托管 + `docs/design/ICONS.md`（≥24 原创/二次定制 SVG 图标）
-- [ ] E1.5 控
+- [x] E1.1 `docs/design/RESEARCH.md`：≥8 参考，≥3 非软件（街景摄影/昭和商店街地图/手账/旅行指南/电影美术设定集）
+- [x] E1.2 `docs/design/BRIEF.md`：一句话视觉主张、3 个识别元素、1 个只此一家的交互
+- [x] E1.3 `docs/design/WIREFRAMES.md`：标题、HUD、对话、日记、地图、设置、暂停、店内互动，≥5 种原型、同原型 ≤40%；过 G1 红队线框评审
+- [x] E1.4 `docs/design/TOKENS.md` + 字体自托管 + `docs/design/ICONS.md`（≥24 原创/二次定制 SVG 图标）
+- [ ] E1.5 控件全部重绘（无原生默认控件）
 
 ## E2 世界系统【约 3h】
 

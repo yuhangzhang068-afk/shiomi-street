@@ -1,0 +1,47 @@
+id,name,url,license,version,last_commit,category,layer,role,usage_mode,decision,smoke_log,integration_path,removal_effect,replaces_own_module,notes
+S01,three,https://github.com/mrdoob/three.js,MIT,0.181.2,2026-12-17,L0,L0,base,embed,adopt,logs/borrow/three.txt,package.json;src/engine/game.ts;src/world/street.ts,整个 3D 渲染与场景图消失，游戏无法显示,自写 WebGL 渲染层,渲染底座（WebGL 引擎）
+S02,vite,https://github.com/vitejs/vite,MIT,7.3.8,2026-12-17,L0,L0,base,embed,adopt,logs/borrow/vite.txt,package.json;vite.config.ts,开发服务器与生产构建失效,原项目构建脚手架,构建与依赖预打包底座
+S03,vitest,https://github.com/vitest-dev/vitest,MIT,3.2.7,2026-12-17,L0,L0,load_bearing,embed,adopt,logs/borrow/vitest.txt,package.json;vitest.config.ts,89 条单测与覆盖率门禁无法执行,自写测试运行器,单测框架
+S04,prettier,https://github.com/prettier/prettier,MIT,3.6.0,2026-12-17,L0,L0,load_bearing,embed,adopt,logs/borrow/prettier.txt,package.json;.prettierrc.json,format:check 与 gate 失效,自写格式化,代码格式化
+S05,dependency-cruiser,https://github.com/sverweij/dependency-cruiser,MIT,18.9.1,2026-12-15,L0,L0,load_bearing,embed,adopt,logs/borrow/dependency-cruiser.txt,package.json;.dependency-cruiser.cjs,check:arch 失效，分层依赖不再受门禁保护,自写依赖检查脚本,依赖方向门禁
+S06,size-limit,https://github.com/ai/size-limit,MIT,14.3.0,2026-11-10,L0,L0,load_bearing,embed,adopt,logs/borrow/size-limit.txt,package.json;.size-limit.json,check:bundle 失效，体积预算无法验证,自写体积统计,构建体积预算
+S07,typescript,https://github.com/microsoft/TypeScript,Apache-2.0,5.9.3,2026-12-17,L0,L0,load_bearing,embed,adopt,logs/borrow/typescript.txt,package.json;tsconfig.json,typecheck 与构建类型检查失效,自写 JS + JSDoc 类型,类型系统
+S08,jsdom,https://github.com/jsdom/jsdom,NOASSERTION,26.0.0,2026-12-13,L0,L0,utility,embed,adopt,logs/borrow/jsdom.txt,package.json;tests/unit/catalog-ui.test.ts,DOM 单测环境需另找替代,自写 DOM mock,UI 单测 DOM 环境
+S09,typescript-eslint,https://github.com/typescript-eslint/typescript-eslint,MIT,8.46.0,2026-12-17,L0,L0,utility,embed,adopt,logs/borrow/typescript-eslint.txt,package.json;eslint.config.js,TS 规则不再被 lint 检查,自写 lint 规则,TS ESLint 规则集
+S10,@playwright/test,https://github.com/microsoft/playwright,Apache-2.0,1.59.1,2026-12-17,L0,L0,skill_mcp,embed,adopt,logs/borrow/playwright_test.txt,package.json;playwright.config.ts;scripts/e0-playtest.mjs,14 条 E2E 与真机 GPU 试玩取证失效,自写浏览器脚本,浏览器自动化 Skill/CLI（E2E 与试玩取证）
+S11,eslint,https://github.com/eslint/eslint,MIT,9.39.5,2026-12-16,L0,L0,skill_mcp,embed,adopt,logs/borrow/eslint.txt,package.json;eslint.config.js,lint 门禁失效,自写代码审查,自动代码审查工具
+S12,howler.js,https://github.com/goldfire/howler.js,MIT,,2025-11-23,L1,L1,load_bearing,embed,defer,,,,,计划 E4 接入音频系统（替换合成 audio 中央调度；当前 AudioContext 手写）
+S13,three-pathfinding,https://github.com/donmccurdy/three-pathfinding,MIT,,2026-10-06,L2,L2,reference,reference,defer,,,,,E2 步行导航候选；需与现有街道碰撞/导航网格核对
+S14,yuka,https://github.com/Mugen87/yuka,MIT,,2026-12-03,L2,L2,reference,reference,defer,,,,,E2 行为/寻路候选（含状态机/转向），体量较大待评估
+S15,recast-navigation-js,https://github.com/isaac-mason/recast-navigation-js,MIT,,2026-10-30,L2,L2,reference,reference,defer,,,,,E2 导航网格候选，wasm 体积需测
+S16,three-mesh-bvh,https://github.com/gkjohnson/three-mesh-bvh,MIT,,2026-12-16,L2,L2,reference,reference,defer,,,,,E2 碰撞加速候选；当前街道碰撞是解析几何
+S17,nipplejs,https://github.com/yoannmoinet/nipplejs,MIT,,2026-05-26,L1,L1,load_bearing,embed,defer,,,,,E5 触屏双摇杆候选；当前自写 touch pad
+S18,xstate,https://github.com/statelyai/xstate,MIT,,2026-12-17,L2,L2,reference,reference,defer,,,,,NPC 行为状态机候选，E2 评估
+S19,postprocessing,https://github.com/pmndrs/postprocessing,Zlib,,2026-12-17,L1,L1,reference,reference,defer,,,,,E4 后期效果候选，评估与 three 自带 EffectComposer 的取舍
+S20,simplex-noise,https://github.com/jwagner/simplex-noise.js,MIT,,2024-07-26,L2,L2,reference,reference,defer,,,,,程序化纹理/地形噪声候选
+S21,Tone.js,https://github.com/Tonejs/Tone.js,MIT,,2026-12-17,L1,L1,reference,reference,defer,,,,,店内背景音乐合成候选；体积较 howler 大
+S22,stats.js,https://github.com/mrdoob/stats.js,MIT,,2024-10-11,L0,L0,utility,embed,reject,,,,,已有自写 perfPanel 与 ?qa 接口，无需重复面板
+S23,axe-core,https://github.com/dequelabs/axe-core,MPL-2.0,,2026-12-17,L0,L0,skill_mcp,embed,defer,,,,,E7 无障碍自动审计候选
+S24,fontsource,https://github.com/fontsource/fontsource,MIT,,2026-12-17,L1,L1,load_bearing,embed,defer,,,,,E1/E4 自托管字体候选（中文宋/黑体）
+S25,lucide,https://github.com/lucide-icons/lucide,NOASSERTION,,2026-12-17,L1,L1,reference,reference,defer,,,,,E1 图标二次定制候选（需按准则改造，不整套套用）
+S26,phosphor-icons,https://github.com/phosphor-icons/core,MIT,,2026-01-06,L1,L1,reference,reference,defer,,,,,E1 图标候选备选
+S27,troika,https://github.com/protectwise/troika,MIT,,2026-11-28,L1,L1,reference,reference,defer,,,,,3D 文本店招候选，体积大
+S28,three-perf,https://github.com/fortysevendeg/three-perf,,,,L0,L0,utility,embed,defer,,,,,性能面板候选，与现有采样器重复度高
+S29,zustand,https://github.com/pmndrs/zustand,MIT,,2026-12-14,L1,L1,reference,reference,defer,,,,,状态管理候选；当前状态集中在 game.ts，E2 重估
+S30,Kenney,https://github.com/KenneyNL/Kenney,,,,L3,L3,reference,reference,defer,,,,,CC0 角色/道具素材源候选，待核实下载许可与体量
+S31,seedrandom,https://github.com/davidbau/seedrandom,,,2024-04-25,L2,L2,reference,reference,defer,,,,,已有 xmur3+mulberry32 自写 RNG，候选替换评估
+S32,meshoptimizer,https://github.com/zeux/meshoptimizer,MIT,,2026-12-13,L2,L2,reference,reference,defer,,,,,网格优化候选，当前 tri 52 万无明显瓶颈
+S33,draco,https://github.com/google/draco,Apache-2.0,,2026-12-02,L2,L2,reference,reference,defer,,,,,几何压缩候选，需评估解码器体积
+S34,basis_universal,https://github.com/BinomialLLC/basis_universal,Apache-2.0,,2026-12-07,L2,L2,reference,reference,defer,,,,,纹理压缩候选，当前多为程序化材质
+S35,lil-gui,https://github.com/georgealways/lil-gui,MIT,,2025-10-12,L0,L0,utility,embed,reject,,,,,面向开发调试，不面向玩家；?qa 与 perf 面板已覆盖
+S36,cannon-es,https://github.com/pmndrs/cannon-es,MIT,,2024-01-06,L2,L2,reference,reference,defer,,,,,物理引擎候选，当前第一人称碰撞为解析式
+S37,rapier.js,https://github.com/dimforge/rapier.js,Apache-2.0,,2026-07-12,L2,L2,reference,reference,defer,,,,,物理引擎候选（wasm），E2 碰撞升级评估
+S38,react,https://github.com/react/react,MIT,,2026-12-17,L0,L0,reference,reference,reject,,,,,本项目为原生 TS + DOM，不引入 React
+S39,three-stdlib,https://github.com/pmndrs/three-stdlib,MIT,,2026-06-26,L1,L1,reference,reference,defer,,,,,three 辅助工具集合候选
+S40,troika-text,https://github.com/protectwise/troika,MIT,,2026-11-28,L1,L1,reference,reference,defer,,,,,与 troika 重复条目，不单独采用
+S41,react-three-fiber,https://github.com/pmndrs/react-three-fiber,MIT,,2026-12-08,L0,L0,reference,reference,reject,,,,,与原生 TS 架构冲突
+S42,drei,https://github.com/pmndrs/drei,MIT,,2026-12-08,L1,L1,reference,reference,reject,,,,,依赖 React 生态，不适用
+S43,immer,https://github.com/immerjs/immer,,,,L1,L1,reference,reference,defer,,,,,不可变状态候选，当前状态直接可变写入
+S44,workbox,https://github.com/GoogleChrome/workbox,MIT,,2026-12-15,L1,L1,reference,reference,defer,,,,,PWA 离线缓存候选，E7 评估
+S45,d3,https://github.com/d3/d3,ISC,,2026-12-12,L3,L3,reference,reference,defer,,,,,可视化候选，当前无图表需求
+S46,echarts,https://github.com/apache/echarts,Apache-2.0,,2026-12-15,L3,L3,reference,reference,defer,,,,,可视化候选，体量大

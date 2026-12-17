@@ -1,0 +1,2 @@
+$ node smoke eslint
+SMOKE OK eslint: ESLint=9.39.5

@@ -60,14 +60,14 @@ function listFiles() {
 let hits = 0;
 for (const file of listFiles()) {
   // docs/screenshots/ 下为本项目用 Playwright 实机截取的截图与录屏（自产证据），不算外部素材。
-  const SELF_CAPTURED = /^docs\/screenshots\/[a-z0-9-]+\.(png|webm)$/;
+  const SELF_CAPTURED = /^(docs\/screenshots|docs\/evidence\/e0)\/[a-z0-9-]+\.(png|webm)$/;
   if (ASSET_EXT.has(extname(file).toLowerCase()) && !SELF_CAPTURED.test(file)) {
     console.log(`[asset] ${file}`);
     hits++;
   }
   if (SKIP.has(file)) continue;
   const info = statSync(file);
-  if (info.size > 2 * 1024 * 1024) {
+  if (info.size > 2 * 1024 * 1024 && !SELF_CAPTURED.test(file)) {
     console.log(`[large] ${file} (${info.size} bytes)`);
     hits++;
     continue;

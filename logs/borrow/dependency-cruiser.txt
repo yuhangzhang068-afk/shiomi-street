@@ -1,0 +1,2 @@
+$ node smoke dependency-cruiser
+SMOKE OK dependency-cruiser: exports=allExtensions,cruise,default,format,getAvailableTranspilers

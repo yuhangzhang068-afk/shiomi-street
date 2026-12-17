@@ -1,0 +1,2 @@
+$ node smoke @playwright/test
+SMOKE OK @playwright/test: chromium available=function

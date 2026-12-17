@@ -1,5 +1,15 @@
 # 性能报告（D1）
 
+## 真机 GPU 实测（2026-12-18，E0）
+
+- 机型：Apple M5（8 核 GPU，Metal 4）；浏览器：Chromium 160.0.8195.19 有头模式，`--use-angle=metal`。
+- WebGL 渲染器：`ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)`（WebGL 2.0），**非软件渲染**。
+- 首屏 `bootMs = 4577 ms`；站立 rAF 采样 60.07 fps；走街中 `streetQA().fps = 60.0`（打开性能面板后 55.4）。
+- draws 185 / triangles 519,812，qualityTier=high。
+- 3 分钟连续走街内存采样见 `docs/evidence/e0/e0-long-walk.json`。
+- 证据：`docs/evidence/e0/playtest.json`、`docs/evidence/e0/e0-walk.webm`。
+- 旧 SwiftShader 数据（bootMs 5371、fps 0）仅保留作历史对照，不再作为真机结论。
+
 ## 预算（`src/core/performance.ts`）
 
 | 指标                     | 预算                             | 说明                                        |

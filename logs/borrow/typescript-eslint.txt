@@ -1,0 +1,2 @@
+$ node smoke typescript-eslint
+SMOKE OK typescript-eslint: configs=all,base,disableTypeChecked

@@ -1,0 +1,3 @@
+$ node smoke prettier
+SMOKE OK prettier: format=const a = 1;
+

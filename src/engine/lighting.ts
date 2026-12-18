@@ -36,7 +36,7 @@ export function setupLighting(scene: THREE.Scene): Lighting {
   sun.shadow.normalBias = 0.037;
   sun.shadow.bias = -0.00018;
   sun.shadow.camera.updateProjectionMatrix();
-  const fog = new THREE.FogExp2(0x9d9593, 0.0105);
+  const fog = new THREE.FogExp2(0x9d9593, 0.0085);
   scene.fog = fog;
 
   const duskFog = new THREE.Color(PALETTE.duskFog);

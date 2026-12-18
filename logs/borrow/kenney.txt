@@ -1,20 +1,8 @@
 Kenney CC0 3D assets (mirror: shorepine/kenney, CC0 1.0, source kenney.nl)
 fetched: 2026-12-18T14:19:35Z via https://cdn.jsdelivr.net/gh/shorepine/kenney@main
 
-## characters (3d/mini-characters)
-cbdf423848d95a5b4a6cd3a6bddc64c6  273448  public/assets/models/characters/character-female-a.glb
-642b8071f765f8340649a5a52472cbd3  252140  public/assets/models/characters/character-female-b.glb
-0094d109af2577f008407525916133e3  252040  public/assets/models/characters/character-female-c.glb
-2c10c28ae4d4de4da5e70dc4450364d9  258760  public/assets/models/characters/character-female-d.glb
-8681ba0ec86492af92168e0a88873d91  248012  public/assets/models/characters/character-female-e.glb
-ad484177ccc16051dafc75f43f2f6b76  259488  public/assets/models/characters/character-female-f.glb
-ae446c76df2ca77d86329f7bc09d38c0  246916  public/assets/models/characters/character-male-a.glb
-3b1721a06a5dc71cee32cad63aa9fd2f  247332  public/assets/models/characters/character-male-b.glb
-c240fa0f3024f65ebd9a1f1b9e93aaa8  263104  public/assets/models/characters/character-male-c.glb
-e88f62d2b19b7d210e3aefedb361cccc  245184  public/assets/models/characters/character-male-d.glb
-89e950cbfb06a877b55a636512d49405  242704  public/assets/models/characters/character-male-e.glb
-e72c100e3406e818736b0293cf61c486  249388  public/assets/models/characters/character-male-f.glb
-6113ca7438d6f42a273498b357eb5c01  8706  public/assets/models/characters/Textures/colormap.png
+## characters (REMOVED in V2)
+V2 要求屏幕中不得出现任何人形模型：public/assets/models/characters/ 下 12 个 mini-characters glb 与 colormap.png 已全部删除。
 
 ## props
 41253e074978fd584097ff45626e64ef  10756  public/assets/models/props/bench.glb

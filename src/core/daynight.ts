@@ -35,7 +35,7 @@ export function lightingValues(blend: number): LightingValues {
   return {
     hemiIntensity: 2.05 - blend * 0.85,
     sunIntensity: 2.6 - blend * 1.72,
-    fogDensity: 0.007 + blend * 0.0035,
+    fogDensity: 0.0065 + blend * 0.002,
     haloOpacity: 0.1 + 0.9 * blend,
   };
 }

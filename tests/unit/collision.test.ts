@@ -10,9 +10,11 @@ describe('collision.canPass', () => {
     expect(canPass(0, 0, [wall])).toBe(true);
   });
 
-  it('超出街道边界不可通行', () => {
+  it('超出街道边界不可通行，北口沿桥面走廊可继续向北', () => {
     expect(canPass(0, STREET_BOUNDS.z + 0.01, [])).toBe(false);
-    expect(canPass(0, -STREET_BOUNDS.z - 0.01, [])).toBe(false);
+    expect(canPass(0, -STREET_BOUNDS.z - 0.01, [])).toBe(true);
+    expect(canPass(0, -128, [])).toBe(true);
+    expect(canPass(3.5, -128, [])).toBe(false);
     expect(canPass(STREET_BOUNDS.x + 0.01, 0, [])).toBe(false);
     expect(canPass(0, STREET_BOUNDS.z, [])).toBe(true);
   });

@@ -74,7 +74,7 @@
 - 命名：`hero_bridge.glb`、`hero_torii_steps.glb`、`hero_castle.glb`、`hero_lamps.glb`、`hero_shop_akari.glb`、`hero_shop_sen.glb`、`hero_shop_ushio.glb`；放到 `public/models/hero/`。
 - 材质：PBR Metallic-Roughness；发光窗/灯笼使用 emissive（强度 1–3，颜色暖橙）；不要烘焙死光照，留给运行时 Bloom / 昼夜。
 - 每个资产交付后更新 `public/models/hero/manifest.json`：`name`、`file`、`anchor`、`bbox`、`triangles`、`license`、`source`、`status`（`placeholder` / `delivered`）。
-- 验收：替换后 `node scripts/hero-check.mjs`（V2 新增）校验文件存在、三角形数与包围盒；QA `chunks.heroLoaded` 出现对应 id；重拍三张 vista。
+- 验收：替换后 `npm run check:hero`（`scripts/check-hero.mjs`）校验文件存在、三角形数与包围盒，`npm run assets:optimize` 做 weld/dedup/prune 压缩；QA `chunks.heroLoaded` 出现对应 id；重拍三张 vista。
 - 许可：作者/Claude 原创交付按 CC0-1.0 登记进 `docs/ASSETS.md` 与 `docs/THIRD_PARTY_LICENSES.md`；若使用第三方 CC0 素材须在 manifest 的 `source` 写明来源。
 
 ## 7. 生活痕迹（替代人形）

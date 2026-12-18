@@ -1,0 +1,6 @@
+Poly Haven CC0 1.0 assets (downloaded 2026-12-19)
+- kloppenheim_02_puresky_1k.hdr  https://polyhaven.com/a/kloppenheim_02_puresky
+- stone_wall_04_diff_1k.jpg       https://polyhaven.com/a/stone_wall_04
+- grey_roof_tiles_diff_1k.jpg     https://polyhaven.com/a/grey_roof_tiles
+- oak_wood_planks_diff_1k.jpg     https://polyhaven.com/a/oak_wood_planks
+License: CC0 1.0 Universal (public domain dedication).

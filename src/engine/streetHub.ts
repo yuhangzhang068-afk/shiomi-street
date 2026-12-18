@@ -3,15 +3,14 @@ import { evaluateAchievements, ACHIEVEMENTS } from '../core/achievements';
 import type { CollectibleDef } from '../core/collectibles';
 import { nearestCollectible, parseCollectibleData } from '../core/collectibles';
 import collectibleRaw from '../core/data/collectibles.json';
-import dialogueRaw from '../core/data/dialogues.json';
 import shopInteractionRaw from '../core/data/shop_interactions.json';
+import shopNotesRaw from '../core/data/shop_notes.json';
 import questRaw from '../core/data/quests.json';
-import { parseDialogueData } from '../core/dialogue';
-import type { DialogueFile, NpcDef } from '../core/dialogue';
 import type { JournalData } from '../core/journal';
 import { JournalKeeper } from './journalKeeper';
-import { DialogueController } from './dialogueController';
 import { interactionFor, parseShopInteractions } from '../core/shopInteract';
+import { noteFor, noteKey, parseShopNotes } from '../core/shopNotes';
+import type { ShopNoteDef } from '../core/shopNotes';
 import type { ShopInteraction } from '../core/shopInteract';
 import { DEFAULT_BINDINGS, rebind } from '../core/input';
 import type { Action } from '../core/input';
@@ -61,12 +60,11 @@ export interface HubInit {
   journal?: JournalData;
 }
 
-type Target = { kind: 'npc'; npc: NpcDef } | { kind: 'item'; item: CollectibleDef } | null;
+type Target = { kind: 'item'; item: CollectibleDef } | null;
 
 export class StreetHub {
   readonly definitions: readonly QuestDefinition[];
-  readonly npcs: readonly NpcDef[];
-  readonly dialogues: DialogueFile['dialogues'];
+  readonly notes: readonly ShopNoteDef[];
   readonly collectibles: readonly CollectibleDef[];
   readonly interactions: readonly ShopInteraction[];
   log: QuestLog;
@@ -76,7 +74,6 @@ export class StreetHub {
   settings: Settings;
   private readonly keeper: JournalKeeper;
   private readonly deps: HubDeps;
-  private readonly dialogueCtl: DialogueController;
   private target: Target = null;
   private openKind: SheetKind | null = null;
   private rebinding: Action | null = null;
@@ -88,12 +85,12 @@ export class StreetHub {
     this.deps = deps;
     const shopNames = deps.shops.map((s) => s.name);
     const questResult = parseQuestData(questRaw, shopNames);
-    const dialogueResult = parseDialogueData(dialogueRaw);
+    const notesResult = parseShopNotes(shopNotesRaw, shopNames);
     const collectibleResult = parseCollectibleData(collectibleRaw);
     const interactionResult = parseShopInteractions(shopInteractionRaw, shopNames);
     const errors = [
       ...questResult.errors,
-      ...dialogueResult.errors,
+      ...notesResult.errors,
       ...collectibleResult.errors,
       ...interactionResult.errors,
     ];
@@ -102,8 +99,7 @@ export class StreetHub {
       deps.hud.toast('数据文件校验失败：' + errors[0]);
     }
     this.definitions = questResult.definitions;
-    this.npcs = dialogueResult.data.npcs;
-    this.dialogues = dialogueResult.data.dialogues;
+    this.notes = notesResult.notes;
     this.collectibles = collectibleResult.definitions;
     this.interactions = interactionResult.definitions;
     this.keeper = new JournalKeeper(init.journal, () => this.deps.persist());
@@ -113,21 +109,6 @@ export class StreetHub {
     this.achievements = [...init.achievements];
     this.weather = init.weather;
     this.settings = normalizeSettings(init.settings);
-    this.dialogueCtl = new DialogueController({
-      getTree: (id) => this.dialogues[id],
-      hasCollected: (id) => this.collected.has(id),
-      minutes: () => this.worldMinutes,
-      lang: () => this.settings.lang,
-      familiarity: (id) => this.keeper.familiarity(id),
-      bump: (id) => this.keeper.bump(id),
-      record: (kind, key, zh, en) => this.record(kind, key, zh, en),
-      onEvent: (event) => this.handleEvent(event),
-      persist: () => this.deps.persist(),
-      onClosed: () => {
-        this.openKind = null;
-      },
-      collectibles: () => this.collectibles,
-    });
   }
 
   private mergeLog(saved: QuestLog): QuestLog {
@@ -187,16 +168,6 @@ export class StreetHub {
     if (result.changed.length) this.deps.persist();
   }
 
-  /** 把 Yuka 驱动的街坊实时坐标同步到可互动清单。 */
-  syncNpcPositions(positions: Record<string, { x: number; z: number }>): void {
-    for (const npc of this.npcs) {
-      const pos = positions[npc.id];
-      if (!pos) continue;
-      npc.x = pos.x;
-      npc.z = pos.z;
-    }
-  }
-
   /** 当前足迹日记快照（供存档与 QA 读取）。 */
   get journal(): JournalData {
     return this.keeper.data;
@@ -239,37 +210,41 @@ export class StreetHub {
     return this.currentShop;
   }
 
+  /** 店主留言：按时段 × 熟悉度取当前店铺的规则文本。 */
+  noteForShop(name: string, lang = this.settings.lang): string {
+    return noteFor(this.notes, name, this.worldMinutes, this.keeper.familiarity(name), lang);
+  }
+
+  private recordNote(name: string): void {
+    const shop = this.deps.shops.find((s) => s.name === name);
+    const familiarity = this.keeper.familiarity(name);
+    const key = noteKey(name, this.worldMinutes, familiarity);
+    const zh = this.noteForShop(name, 'zh');
+    const en = this.noteForShop(name, 'en');
+    if (!zh) return;
+    this.record('note', key, `${name}：${zh}`, `${shop?.en ?? name}: ${en}`);
+  }
+
   visitShop(name: string): void {
     const shop = this.deps.shops.find((s) => s.name === name);
     this.record('visit', name, `走进${name}，在门口停了一会儿。`, `Stepped into ${shop?.en ?? name}.`);
+    this.recordNote(name);
     this.handleEvent({ type: 'visit', target: name });
   }
 
   /** 每帧（或位置刷新时）调用：选择最近可互动对象并刷新提示。 */
   update(x: number, z: number): void {
-    if (this.dialogueCtl.active || this.openKind) {
+    if (this.openKind) {
       this.target = null;
       this.deps.hud.setPrompt(null);
       return;
     }
-    let best: Target = null;
-    let bestD = 2.3 * 2.3;
-    for (const npc of this.npcs) {
-      const d = (npc.x - x) ** 2 + (npc.z - z) ** 2;
-      if (d < bestD) {
-        bestD = d;
-        best = { kind: 'npc', npc };
-      }
-    }
     const item = nearestCollectible(this.collectibles, this.collected, x, z, 1.3);
-    if (item) {
-      best = { kind: 'item', item };
-    }
-    this.target = best;
+    this.target = item ? { kind: 'item', item } : null;
     const lang = this.settings.lang;
     const key = this.deps.getInteractKeyLabel();
     const shopAct = this.currentShop ? interactionFor(this.interactions, this.currentShop) : undefined;
-    if (!best) {
+    if (!item) {
       if (shopAct && !this.shopDone(shopAct.id) && this.shopOpenNow()) {
         const title = lang === 'en' ? shopAct.titleEn : shopAct.title;
         this.deps.hud.setPrompt(t(lang, 'hud.prompt.shop', { key, title }));
@@ -278,16 +253,11 @@ export class StreetHub {
       }
       return;
     }
-    if (best.kind === 'npc') {
-      const name = lang === 'en' ? best.npc.nameEn : best.npc.name;
-      this.deps.hud.setPrompt(t(lang, 'hud.prompt.talk', { key, name }));
-    } else {
-      const name = lang === 'en' ? best.item.nameEn : best.item.name;
-      this.deps.hud.setPrompt(t(lang, 'hud.prompt.pick', { key, name }));
-    }
+    const name = lang === 'en' ? item.nameEn : item.name;
+    this.deps.hud.setPrompt(t(lang, 'hud.prompt.pick', { key, name }));
   }
 
-  /** 互动键：拾取最近收集物、与最近街坊交谈，或触发店内小互动。返回是否触发了互动。 */
+  /** 互动键：拾取最近收集物，或触发店内小互动（店主留言随之解锁）。返回是否触发了互动。 */
   interact(): boolean {
     const target = this.target;
     if (!target) {
@@ -299,32 +269,23 @@ export class StreetHub {
       this.refreshSheet();
       return true;
     }
-    if (target.kind === 'item') {
-      const item = target.item;
-      this.collected.add(item.id);
-      this.deps.applyCollected(item.id, true);
-      this.deps.hud.toast(
-        t(this.settings.lang, 'toast.collected', { name: this.settings.lang === 'en' ? item.nameEn : item.name })
-      );
-      this.target = null;
-      this.deps.hud.setPrompt(null);
-      this.record(
-        'collect',
-        item.id,
-        `拾起了${item.name}，把它放进口袋。`,
-        `Picked up ${item.nameEn} and tucked it away.`
-      );
-      this.handleEvent({ type: 'collect', target: item.id });
-      this.deps.persist();
-      return true;
-    }
-    this.openDialogue(target.npc);
+    const item = target.item;
+    this.collected.add(item.id);
+    this.deps.applyCollected(item.id, true);
+    this.deps.hud.toast(
+      t(this.settings.lang, 'toast.collected', { name: this.settings.lang === 'en' ? item.nameEn : item.name })
+    );
+    this.target = null;
+    this.deps.hud.setPrompt(null);
+    this.record(
+      'collect',
+      item.id,
+      `拾起了${item.name}，把它放进口袋。`,
+      `Picked up ${item.nameEn} and tucked it away.`
+    );
+    this.handleEvent({ type: 'collect', target: item.id });
+    this.deps.persist();
     return true;
-  }
-
-  openDialogue(npc: NpcDef): void {
-    this.openKind = 'dialogue';
-    this.dialogueCtl.open(npc);
   }
 
   // ---- 面板 ----
@@ -335,7 +296,6 @@ export class StreetHub {
     this.refreshSheet();
   }
   onSheetClosed(): void {
-    if (this.openKind === 'dialogue') this.dialogueCtl.dismiss();
     this.shopInteraction = null;
     this.openKind = null;
     this.rebinding = null;
@@ -344,10 +304,6 @@ export class StreetHub {
   refreshSheet(): void {
     const kind = this.openKind;
     if (!kind) return;
-    if (kind === 'dialogue') {
-      this.dialogueCtl.render();
-      return;
-    }
     const lang = this.settings.lang;
     let html: string;
     if (kind === 'map')
@@ -362,7 +318,8 @@ export class StreetHub {
         this.shopDone(this.shopInteraction.id),
         lang,
         this.shopOpenNow(),
-        this.currentScene()
+        this.currentScene(),
+        this.noteForShop(this.shopInteraction.shop)
       );
     else html = settingsSheetHtml(this.settings, this.rebinding, lang);
     showSheet(kind, html, lang);
@@ -371,10 +328,6 @@ export class StreetHub {
   /** 面板内点击委托：返回 true 表示点击被处理。 */
   onSheetClick(target: HTMLElement): boolean {
     const data = target.dataset;
-    if (data.choice !== undefined && this.openKind === 'dialogue') {
-      this.dialogueCtl.choose(Number(data.choice));
-      return true;
-    }
     if (data.shopAction && this.openKind === 'shop' && this.shopInteraction) {
       const act = this.shopInteraction;
       const lang = this.settings.lang;
@@ -384,6 +337,8 @@ export class StreetHub {
         `${act.shop}：${act.title}。${act.result}`,
         `${act.shop}: ${act.titleEn}. ${act.resultEn}`
       );
+      this.keeper.bump(act.shop);
+      this.recordNote(act.shop);
       this.deps.hud.toast(t(lang, 'shop.done'));
       this.refreshSheet();
       return true;

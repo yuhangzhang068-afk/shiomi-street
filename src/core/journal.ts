@@ -5,7 +5,7 @@ export const JOURNAL_KEY = 'shiomi-street.journal';
 export const JOURNAL_LIMIT = 80;
 export const FAMILIARITY_MAX = 3;
 
-export type JournalKind = 'visit' | 'collect' | 'talk' | 'shop' | 'deliver';
+export type JournalKind = 'visit' | 'collect' | 'talk' | 'shop' | 'deliver' | 'note';
 
 export interface JournalEntry {
   id: string;
@@ -39,7 +39,15 @@ export function normalizeJournal(raw: unknown): JournalData {
       const { id, at, kind, zh, en } = item;
       if (typeof id !== 'string' || typeof zh !== 'string' || typeof en !== 'string') continue;
       if (typeof at !== 'number' || !Number.isFinite(at)) continue;
-      if (kind !== 'visit' && kind !== 'collect' && kind !== 'talk' && kind !== 'shop' && kind !== 'deliver') continue;
+      if (
+        kind !== 'visit' &&
+        kind !== 'collect' &&
+        kind !== 'talk' &&
+        kind !== 'shop' &&
+        kind !== 'deliver' &&
+        kind !== 'note'
+      )
+        continue;
       entries.push({ id, at, kind, zh, en });
     }
   }

@@ -20,6 +20,7 @@ const ALLOW_URL = [
   /^https?:\/\/threejs\.org\//,
   /^https?:\/\/github\.com\//,
   /^https:\/\/kenney\.nl(\/|$)/, // CC0 素材作者官网
+  /^https:\/\/polyhaven\.com(\/|,|$)/, // CC0 素材作者官网（V2 HDRI 与贴图）
   /^https:\/\/fontsource\.org\//, // 自托管字体来源官网
   /^https:\/\/creativecommons\.org\//, // CC0 许可证说明
   /^https:\/\/cdn\.jsdelivr\.net\//, // 素材镜像下载地址（日志留档）
@@ -37,6 +38,7 @@ const ASSET_EXT = new Set([
   '.ogg',
   '.glb',
   '.gltf',
+  '.hdr',
   '.woff',
   '.woff2',
   '.ttf',
@@ -58,36 +60,45 @@ const mask = (s) => (show ? s : s.slice(0, 3) + '*'.repeat(Math.max(0, s.length 
 
 function listFiles() {
   const out = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '-z'], { encoding: 'utf8' });
-  return out.split('\0').filter((f) => f && existsSync(f));
+  return out.split('\0').filter((f) => f && existsSync(f) && !f.startsWith('.trae-html-share-packages/'));
 }
 
 let hits = 0;
 for (const file of listFiles()) {
   // docs/screenshots/ 与 docs/evidence/<里程碑>/ 下为本项目用 Playwright 实机截取的截图与录屏（自产证据），不算外部素材。
   const SELF_CAPTURED = /^(docs\/screenshots|docs\/evidence\/[a-z0-9-]+)\/[A-Za-z0-9._-]+\.(png|webm)$/;
-  const BINARY = /\.(png|jpe?g|gif|webp|ico|mp3|wav|ogg|glb|gltf|woff2?|ttf|otf|pdf|zip)$/i;
+  const BINARY = /\.(png|jpe?g|gif|webp|ico|mp3|wav|ogg|glb|gltf|hdr|webm|woff2?|ttf|otf|pdf|zip)$/i;
   const SELF_FONT = /^src\/assets\/fonts\/(noto-sans-sc-(400|700)|zcool-xiaowei)\.woff2$/;
   // public/assets/audio/ 下为本项目 scripts/generate-audio.mjs 程序化合成的 CC0 音景与脚步素材。
   const SELF_AUDIO = /^public\/assets\/audio\/[a-z0-9-]+\.wav$/;
-  // public/assets/models/ 下为 Kenney 的 CC0 低面数人物与道具模型（来源与许可证见 docs/ASSETS.md）。
+  // public/assets/models/ 下为 Kenney 的 CC0 非人物道具模型（来源与许可证见 docs/ASSETS.md）。
   const CC0_MODELS = /^public\/assets\/models\/[A-Za-z0-9/_-]+\.(glb|png)$/;
+  // public/assets/polyhaven/ 下为 Poly Haven 的 CC0 HDRI 与贴图（哈希与来源见 logs/borrow/polyhaven.txt）。
+  const CC0_POLYHAVEN = /^public\/assets\/polyhaven\/[A-Za-z0-9._-]+\.(hdr|jpg|txt)$/;
   if (
     ASSET_EXT.has(extname(file).toLowerCase()) &&
     !SELF_CAPTURED.test(file) &&
     !SELF_FONT.test(file) &&
     !SELF_AUDIO.test(file) &&
-    !CC0_MODELS.test(file)
+    !CC0_MODELS.test(file) &&
+    !CC0_POLYHAVEN.test(file)
   ) {
     console.log(`[asset] ${file}`);
     hits++;
   }
   if (SKIP.has(file)) continue;
-  if (CC0_MODELS.test(file)) continue;
+  if (CC0_MODELS.test(file) || CC0_POLYHAVEN.test(file)) continue;
   if (BINARY.test(file)) continue;
   const info = statSync(file);
   // 干净克隆演练里 .cache 可能是指向浏览器的符号链接目录；目录本身不参与文本扫描。
   if (info.isDirectory()) continue;
-  if (info.size > 2 * 1024 * 1024 && !SELF_CAPTURED.test(file) && !SELF_AUDIO.test(file) && !CC0_MODELS.test(file)) {
+  if (
+    info.size > 2 * 1024 * 1024 &&
+    !SELF_CAPTURED.test(file) &&
+    !SELF_AUDIO.test(file) &&
+    !CC0_MODELS.test(file) &&
+    !CC0_POLYHAVEN.test(file)
+  ) {
     console.log(`[large] ${file} (${info.size} bytes)`);
     hits++;
     continue;

@@ -3,11 +3,11 @@ import * as THREE from 'three';
 import { streetAudio } from '../audio/streetAudio';
 import { stepNightBlend, lightingValues } from '../core/daynight';
 import { t } from '../core/i18n';
-import { defaultJournal, readJournal, writeJournal } from '../core/journal';
+import { defaultJournal, readJournal } from '../core/journal';
 import { actionForCode, keyLabel, padToInput } from '../core/input';
 import type { Action } from '../core/input';
 import { floorHeight, stepMovement } from '../core/movement';
-import { defaultSave, readSave, writeSave } from '../core/save';
+import { defaultSave, readSave } from '../core/save';
 import type { Weather } from '../core/weather';
 import { byId } from '../ui/dom';
 import { createHud } from '../ui/hud';
@@ -17,10 +17,15 @@ import { closeSheet, isSheetOpen } from '../ui/sheets';
 import { shops } from '../world/catalog';
 import { buildCollectibles } from '../world/collectibles';
 import type { CollectibleField } from '../world/collectibles';
-import { createNpcRuntime } from './npcRuntime';
 import { createPlaceSync } from './placeSync';
+import { createWorldClock } from './worldClock';
+import { loadEnvironment } from './environment';
+import type { PostFX } from './postfx';
 import { createWorldCycle } from './cycle';
 import { buildWorld } from '../world/world';
+import type { ChunkWorld } from '../world/chunkWorld';
+import { buildTraces } from '../world/traces';
+import { auditScene } from '../world/sceneAudit';
 import { createHalos } from './halos';
 import { glassRain } from '../world/surfaces';
 import { createInteriorLamp, setupLighting } from './lighting';
@@ -31,7 +36,9 @@ import { bindStreetInput } from './inputBinding';
 import { sampleQuality } from './qualitySampler';
 import type { QualityState } from './qualitySampler';
 import { createRain } from './weather';
-import { installQa } from './qa';
+import { bindGameQa } from './qaBind';
+import { persistGame } from './persistGame';
+import { createLightPool } from './lightPool';
 import { browserStorage } from './storage';
 export async function boot(): Promise<void> {
   const bootStart = performance.now();
@@ -51,8 +58,9 @@ export async function boot(): Promise<void> {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
+  renderer.info.autoReset = false;
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(67, 1, 0.065, 240);
+  const camera = new THREE.PerspectiveCamera(67, 1, 0.065, 260);
   camera.rotation.order = 'YXZ';
   const storage = browserStorage();
   const restored = storage ? readSave(storage) : null;
@@ -60,16 +68,18 @@ export async function boot(): Promise<void> {
   const journal = storage ? readJournal(storage) : defaultJournal();
   let yaw = initial.yaw;
   let pitch = initial.pitch;
-  camera.position.set(initial.x, 1.69, initial.z);
+  camera.position.set(initial.x, 1.69 + floorHeight(initial.x, initial.z), initial.z);
   camera.rotation.set(pitch, yaw, 0);
   let night = initial.night;
   const visited = new Set<string>(initial.visited);
   let ratio = Math.min(window.devicePixelRatio || 1, 1.55);
+  let postfx: PostFX | null = null;
   function resize(): void {
     renderer.setPixelRatio(ratio);
     renderer.setSize(innerWidth, innerHeight);
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
+    postfx?.setSize(innerWidth, innerHeight);
   }
   resize();
   addEventListener('resize', resize);
@@ -79,9 +89,28 @@ export async function boot(): Promise<void> {
   const world = buildWorld(scene);
   const nightUniform = world.nightAmount;
   nightUniform.value = night ? 1 : 0;
+  const traces = buildTraces(scene);
+  let chunkWorld: ChunkWorld | null = null;
+  void import('../world/chunkWorld')
+    .then(({ createChunkWorld }) => {
+      chunkWorld = createChunkWorld(scene);
+    })
+    .catch(() => {
+      chunkWorld = null;
+    });
   hud.setLoadingProgress(62, 'zh');
   const sky = createSky(nightUniform);
   scene.add(sky);
+  loadEnvironment(scene, renderer);
+  // Bloom 后处理按需分块：不占首屏包，加载失败时直接退回 renderer.render。
+  void import('./postfx')
+    .then(({ createPostFX }) => {
+      postfx = createPostFX(renderer, scene, camera);
+      if (postfx) postfx.setSize(innerWidth, innerHeight);
+    })
+    .catch(() => {
+      postfx = null;
+    });
 
   let playing = false;
   let ever = false;
@@ -111,23 +140,7 @@ export async function boot(): Promise<void> {
   const ambient = streetAudio();
   let collectedField: CollectibleField | null = null;
   function persist(): void {
-    if (!storage) return;
-    writeSave(storage, {
-      night,
-      worldMinutes: npcRuntime.minutes(),
-      weather: hub.weather,
-      x: camera.position.x,
-      z: camera.position.z,
-      yaw,
-      pitch,
-      visited: [...visited],
-      collected: [...hub.collected],
-      achievements: [...hub.achievements],
-      quests: hub.log,
-      settings: hub.settings,
-      savedAt: Date.now(),
-    });
-    writeJournal(storage, hub.journal);
+    persistGame({ storage, hub, camera, night, minutes: clock.minutes(), yaw, pitch, visited });
   }
   const settingsApply = createSettingsApplier({
     hud,
@@ -167,8 +180,8 @@ export async function boot(): Promise<void> {
     }
   );
   hud.setLoadingProgress(74, 'zh');
-  const npcRuntime = createNpcRuntime(scene, hub, undefined, initial.worldMinutes);
-  const cycle = createWorldCycle(npcRuntime, hub, {
+  const clock = createWorldClock(initial.worldMinutes);
+  const cycle = createWorldCycle(clock, hub, {
     hud,
     ambient,
     getNight: () => night,
@@ -189,24 +202,8 @@ export async function boot(): Promise<void> {
   hud.setLoadingProgress(90, hub.settings.lang);
   const halos = createHalos(world.warmPoints.length);
   scene.add(halos.mesh);
-  const lamps = Array.from({ length: 4 }, () => {
-    const light = new THREE.PointLight(0xffcf97, 14, 8, 2);
-    scene.add(light);
-    return light;
-  });
+  const lightPool = createLightPool(scene, world.fixtures);
   const interiorLamp = createInteriorLamp(scene);
-  const lightCentre = new THREE.Vector3(1e4, 0, 0);
-  function nearLights(): void {
-    if (lightCentre.distanceToSquared(camera.position) < 0.9) return;
-    lightCentre.copy(camera.position);
-    const distance = (f: readonly [number, number, number]): number =>
-      (f[0] - camera.position.x) ** 2 + (f[2] - camera.position.z) ** 2;
-    const ordered = world.fixtures.slice().sort((a, b) => distance(a) - distance(b));
-    lamps.forEach((lamp, i) => {
-      const p = ordered[i];
-      if (p) lamp.position.set(p[0], p[1], p[2]);
-    });
-  }
   function viewState(on: boolean): void {
     playing = on;
     ambient.mix(on);
@@ -275,7 +272,7 @@ export async function boot(): Promise<void> {
 
   function setTime(): void {
     night = !night;
-    npcRuntime.setMinutes(night ? 18 * 60 + 40 : 10 * 60 + 20);
+    clock.setMinutes(night ? 18 * 60 + 40 : 10 * 60 + 20);
     hud.setNight(night);
     hud.toast(t(hub.settings.lang, night ? 'toast.night' : 'toast.day'));
     if (isSheetOpen()) hub.refreshSheet();
@@ -380,7 +377,7 @@ export async function boot(): Promise<void> {
     if (result.moved) ambient.step(run, inside);
     if ((f || r) && !hub.settings.reduceMotion) bob += dt * (run ? 12.4 : 8.6);
     const bobOffset = (f || r) && !hub.settings.reduceMotion ? Math.sin(bob) * 0.017 : 0;
-    p.y = 1.69 + floorHeight(p.x) + bobOffset;
+    p.y = 1.69 + floorHeight(p.x, p.z) + bobOffset;
   }
 
   const placeSync = createPlaceSync({
@@ -422,9 +419,11 @@ export async function boot(): Promise<void> {
     world.updateDetail(camera.position.z);
     cycle.update(dt);
     collectedField?.animate(time, hub.settings.reduceMotion);
-    nearLights();
+    lightPool.update(camera);
     const blend = (nightUniform.value = stepNightBlend(nightUniform.value, night, dt));
     for (const u of world.groundMaterials) u.value = blend;
+    chunkWorld?.update(camera.position.z, time, blend);
+    traces.update(time, dt, blend);
     halos.material.opacity = lightingValues(blend).haloOpacity;
     lighting.update(blend, camera.position.z, yaw, renderer);
     halos.aim(camera, world.warmPoints);
@@ -440,7 +439,9 @@ export async function boot(): Promise<void> {
       hudTick = 0;
     }
     updateReflection(time);
-    renderer.render(scene, camera);
+    renderer.info.reset();
+    if (postfx) postfx.render(dt);
+    else renderer.render(scene, camera);
     if (started && sampleQuality(qualityState, raw)) {
       ratio = qualityState.ratio;
       resize();
@@ -453,8 +454,8 @@ export async function boot(): Promise<void> {
     }
   }
 
-  // QA mode exposes measurements only. The normal URL has no debug interface.
-  installQa({
+  // QA 只暴露测量值；普通 URL 不挂载调试接口。
+  bindGameQa({
     camera,
     canvas,
     renderer,
@@ -464,11 +465,9 @@ export async function boot(): Promise<void> {
     location: () => byId('location-name').textContent ?? '',
     prompt: () => (byId('prompt').hidden ? '' : (byId('prompt').textContent ?? '')),
     sheet: () => byId('sheet').dataset.kind ?? null,
-    npcs: () => npcRuntime.positions(),
-    npcsReady: () => npcRuntime.ready(),
-    shopOpen: () => hub.shopOpenNow(),
-    scene: () => hub.currentScene(),
-    worldMinutes: () => npcRuntime.minutes(),
+    worldMinutes: () => clock.minutes(),
+    chunks: () => chunkWorld?.status() ?? { loaded: ['street'], fallback: [], heroLoaded: [] },
+    humanoids: () => auditScene(scene).humanoids,
     state: () => ({
       yaw,
       pitch,
@@ -483,8 +482,7 @@ export async function boot(): Promise<void> {
       bootMs,
     }),
     teleport: (x, z, newYaw) => {
-      camera.position.x = x;
-      camera.position.z = z;
+      camera.position.set(x, 1.69 + floorHeight(x, z), z);
       if (newYaw !== undefined) yaw = newYaw;
       camera.rotation.set(pitch, yaw, 0);
       placeSync.tick();

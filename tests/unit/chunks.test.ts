@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+import {
+  BRIDGE_ARCH,
+  CASTLE_HEIGHT,
+  CHUNKS,
+  chunkAt,
+  chunksNear,
+  chunksToUnload,
+  hillsideCenterX,
+  isWalkable,
+  pathCorridor,
+  pathElevation,
+  pathLength,
+  pathProgress,
+  SHRINE_PLATFORM,
+} from '../../src/core/chunks';
+
+describe('chunks 世界路径', () => {
+  it('分段覆盖街道到古堡，锚点与 WORLD_PATH 一致', () => {
+    expect(CHUNKS.map((c) => c.id)).toEqual(['street', 'bridge', 'shrine', 'hillside', 'castle']);
+    expect(chunkAt(50).id).toBe('street');
+    expect(chunkAt(-128).id).toBe('bridge');
+    expect(chunkAt(-180).id).toBe('shrine');
+    expect(chunkAt(-230).id).toBe('hillside');
+    expect(chunkAt(-280).id).toBe('castle');
+    expect(chunkAt(-400).id).toBe('castle');
+    expect(chunkAt(-128).hero).toBe('hero_bridge.glb');
+    expect(chunkAt(-180).hero).toBe('hero_torii_steps.glb');
+    expect(chunkAt(-280).hero).toBe('hero_castle.glb');
+  });
+
+  it('地面高度：桥拱、石阶、山坡与山顶连续抬升', () => {
+    expect(pathElevation(0, 99)).toBe(0);
+    expect(pathElevation(0, -100)).toBeCloseTo(0, 5);
+    expect(pathElevation(0, -128)).toBeCloseTo(BRIDGE_ARCH, 5);
+    expect(pathElevation(0, -156)).toBeCloseTo(0, 5);
+    expect(pathElevation(0, -160)).toBe(0);
+    expect(pathElevation(0, -178)).toBeCloseTo(3.2, 5);
+    expect(pathElevation(0, -196)).toBeCloseTo(6.4, 5);
+    expect(pathElevation(0, -205)).toBeCloseTo(SHRINE_PLATFORM, 5);
+    expect(pathElevation(0, -212)).toBeCloseTo(SHRINE_PLATFORM, 5);
+    expect(pathElevation(0, -236)).toBeGreaterThan(9);
+    expect(pathElevation(0, -260)).toBeCloseTo(CASTLE_HEIGHT, 5);
+    expect(pathElevation(0, -290)).toBe(CASTLE_HEIGHT);
+  });
+
+  it('可行走走廊：街道矩形 + 桥/石阶/山坡/庭院，越界被挡', () => {
+    expect(pathCorridor(0)).toBeNull();
+    expect(isWalkable(10, 0)).toBe(true);
+    expect(isWalkable(0, -128)).toBe(true);
+    expect(isWalkable(2.6, -128)).toBe(true);
+    expect(isWalkable(2.9, -128)).toBe(false);
+    expect(isWalkable(0, -178)).toBe(true);
+    expect(isWalkable(2.4, -178)).toBe(false);
+    const cx = hillsideCenterX(-236);
+    expect(cx).toBeCloseTo(6, 4);
+    expect(isWalkable(cx, -236)).toBe(true);
+    expect(isWalkable(cx + 2.3, -236)).toBe(false);
+    expect(isWalkable(0, -270)).toBe(true);
+    expect(isWalkable(0, -291)).toBe(false);
+    expect(isWalkable(0, -330)).toBe(false);
+  });
+
+  it('按需加载与卸载：street 常驻，其余在 margin 内', () => {
+    expect(chunksNear(99)).toEqual(['street']);
+    expect(chunksNear(-128, 35)).toContain('bridge');
+    expect(chunksNear(-128, 35)).not.toContain('castle');
+    expect(chunksNear(-236, 35)).toEqual(expect.arrayContaining(['shrine', 'hillside', 'castle']));
+    expect(chunksToUnload(-128, 60)).not.toContain('bridge');
+    expect(chunksToUnload(-128, 60)).toContain('castle');
+    expect(chunksToUnload(-128, 60)).not.toContain('street');
+  });
+
+  it('路径长度约 390 m，进度从 0 到 1', () => {
+    expect(pathLength()).toBe(390);
+    expect(pathProgress(100)).toBe(0);
+    expect(pathProgress(-290)).toBe(1);
+    expect(pathProgress(-128)).toBeCloseTo(228 / 390, 5);
+    expect(pathProgress(-999)).toBe(1);
+  });
+});

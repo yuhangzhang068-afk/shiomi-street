@@ -7,10 +7,10 @@
 - 检索候选：howler.js（MIT，25k★，活跃）、Tone.js（MIT，15k★，合成偏重）、pixi-sound（随 pixi）、standardized-audio-context（MIT）、Web Audio API 直用。
 - **决定**：**已替换**。Howler.js（台账 S12，adopt）接管循环音轨/脚步的加载、混音、声像与播放，`src/audio/howlerEngine.ts` 为适配层；`streetAudio.ts` 只保留产品层的混音比例与时段/天气状态机。自写 Web Audio 振荡器合成已删除。
 
-## 2. `src/world/walkers.ts` + `src/core/navigation.ts`（L2 行人移动/导航，自写）
+## 2. `src/core/navigation.ts` + `src/core/chunks.ts`（L2 区域/路径导航，自写）
 
-- 候选：three-pathfinding（MIT 活跃）、yuka（MIT 活跃，含转向/状态机）、recast-navigation-js（MIT，wasm）、rot.js（MIT，2D 网格）、自写折线插值。
-- **决定**：**已替换**。yuka（台账 S14，adopt）的 Graph + Dijkstra + FollowPathBehavior + Vehicle 驱动 12 位街坊按 `world_model.json` 作息寻路移动；`src/world/walkers.ts` 已删除。three-pathfinding 需要烘焙导航网格，本街为线性街道图，评估后保留 reference（同类只选 yuka 一个）。
+- 候选：three-pathfinding（MIT 活跃）、yuka（MIT 活跃）、recast-navigation-js（MIT，wasm）、rot.js（MIT，2D 网格）、自写解析走廊。
+- **决定**：V2 起**保留自写解析式走廊**。世界是一条线性路径（街道矩形 + 桥/石阶/山坡/古堡走廊），`chunks.ts` 的 `pathCorridor(z)` / `isWalkable` / `pathElevation` 与 `navigation.ts` 的 `districtFor` 共约 120 行纯函数、可单测且零依赖；V2 已删除全部人形与寻路（原 yuka 台账 S14 改为 reject），引入寻路库反而增加体积与状态。three-pathfinding 保留 reference。
 
 ## 3. `src/engine/controls.ts` 触屏 pad（L1 输入，自写）
 
@@ -35,7 +35,7 @@
 ## 7. 街道程序化生成 `src/world/*`（L2 场景生成，自写）
 
 - 候选：three 自带几何/材质（已借用底层）、Quaternius/Kenney CC0 素材包（素材非代码库）、Blender 离线资产（无运行时依赖）、Poly Haven 纹理（CC0）、自写生成器。
-- **决定**：生成器自写属产品内容（L3 内容层）；渲染全部基于 three。E4 已引入 Kenney CC0 人物（12 个 glb，GLTFLoader + SkeletonUtils）与 CC0 道具（灯笼/长椅/盆栽/花，GLTFLoader），来源与许可证见 `docs/ASSETS.md`、台账 S30；程序化生成器保留为兜底与街道主体。
+- **决定**：生成器自写属产品内容（L3 内容层）；渲染全部基于 three。V2 已删除全部 Kenney 人物模型，只保留 5 个 CC0 非人物道具（灯笼/长椅/盆栽/花/书堆，GLTFLoader）；桥/神社/古堡为同尺寸占位，hero 资产由作者/Claude 交付后经 GLTFLoader 替换；HDRI 与石/瓦/木贴图来自 Poly Haven CC0（台账 S48），Bloom 用 postprocessing（台账 S19），hero glb 压缩用 gltf-transform（台账 S49）。来源与许可证见 `docs/ASSETS.md`。
 
 ## 8. 存档 `src/core/save.ts`（L1 本地存档，自写 localStorage v2）
 

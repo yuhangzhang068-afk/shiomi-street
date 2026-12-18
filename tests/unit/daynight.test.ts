@@ -30,11 +30,16 @@ describe('daynight', () => {
   });
 
   it('光照参数随混合值线性插值', () => {
-    expect(lightingValues(0)).toEqual({ hemiIntensity: 2.05, sunIntensity: 2.6, fogDensity: 0.007, haloOpacity: 0.1 });
+    expect(lightingValues(0)).toEqual({
+      hemiIntensity: 2.05,
+      sunIntensity: 2.6,
+      fogDensity: 0.0065,
+      haloOpacity: 0.1,
+    });
     expect(lightingValues(1)).toEqual({
       hemiIntensity: expect.closeTo(1.2, 10),
       sunIntensity: expect.closeTo(0.88, 10),
-      fogDensity: 0.0105,
+      fogDensity: expect.closeTo(0.0085, 10),
       haloOpacity: 1,
     });
     expect(lightingValues(0.5).hemiIntensity).toBeCloseTo(2.05 - 0.425, 6);

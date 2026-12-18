@@ -1,30 +1,45 @@
 # 素材来源与许可证（ASSETS）
 
-本项目只使用 **CC0 1.0**（公有领域）外部素材与项目自产素材。所有文件与许可证逐项登记；下载记录与校验值见 `logs/borrow/kenney.txt`。
+本项目只使用 **CC0 1.0**（公有领域）外部素材与项目自产素材。所有文件与许可证逐项登记；下载记录与校验值见 `logs/borrow/kenney.txt` 与 `logs/borrow/polyhaven.txt`。
 
-## 1. 外部 3D 模型（Kenney，CC0 1.0）
+## 1. 外部 3D 模型（Kenney，CC0 1.0，仅非人物小件）
 
 - 作者：Kenney（<https://kenney.nl>）
 - 许可证：Creative Commons Zero（CC0 1.0）— <https://creativecommons.org/publicdomain/zero/1.0/>，可商用、可修改、无需署名；本项目仍主动署名与登记。
 - 获取镜像：<https://github.com/shorepine/kenney>（`3d/` 目录，CC0 全量库镜像；原包来自 kenney.nl）
 - 下载时间：2026-12-18；文件 MD5/大小见 `logs/borrow/kenney.txt`
-- 存放目录：`public/assets/models/`
+- 存放目录：`public/assets/models/props/`
 
-| 文件                                          | 来源路径（镜像内）                          | 用途                                  |
-| --------------------------------------------- | ------------------------------------------- | ------------------------------------- |
-| `characters/character-female-a…f.glb`（6 个） | `3d/mini-characters/character-female-*.glb` | 6 位女性街坊模型（含 idle/walk 动画） |
-| `characters/character-male-a…f.glb`（6 个）   | `3d/mini-characters/character-male-*.glb`   | 6 位男性街坊模型（含 idle/walk 动画） |
-| `characters/Textures/colormap.png`            | `3d/mini-characters/Textures/colormap.png`  | 人物共享调色板贴图                    |
-| `props/lantern.glb`                           | `3d/fantasy-town/lantern.glb`               | 店门口立式灯笼                        |
-| `props/bench.glb`                             | `3d/furniture/bench.glb`                    | 街边长椅                              |
-| `props/pottedPlant.glb`                       | `3d/furniture/pottedPlant.glb`              | 花室门口盆栽                          |
-| `props/flower_purpleA.glb`                    | `3d/nature/flower_purpleA.glb`              | 花室门口花束                          |
-| `props/books.glb`                             | `3d/furniture/books.glb`                    | 书房陈设（已下载登记，当前未放置）    |
-| `props/Textures/colormap.png`                 | `3d/fantasy-town/Textures/colormap.png`     | 灯笼共享调色板贴图                    |
+| 文件                          | 来源路径（镜像内）                      | 用途                               |
+| ----------------------------- | --------------------------------------- | ---------------------------------- |
+| `props/lantern.glb`           | `3d/fantasy-town/lantern.glb`           | 店门口立式灯笼                     |
+| `props/bench.glb`             | `3d/furniture/bench.glb`                | 街边长椅                           |
+| `props/pottedPlant.glb`       | `3d/furniture/pottedPlant.glb`          | 花室门口盆栽                       |
+| `props/flower_purpleA.glb`    | `3d/nature/flower_purpleA.glb`          | 花室门口花束                       |
+| `props/books.glb`             | `3d/furniture/books.glb`                | 书房陈设（已下载登记，当前未放置） |
+| `props/Textures/colormap.png` | `3d/fantasy-town/Textures/colormap.png` | 灯笼共享调色板贴图                 |
 
-集成位置：`src/world/characterModels.ts`（GLTFLoader + SkeletonUtils，按需分块）、`src/world/gltfProps.ts`（GLTFLoader）。加载失败时自动退回程序化人形与程序化街道。
+**V2 删除记录**：按作者 V2 要求「屏幕里不得出现人形模型」，`public/assets/models/characters/` 下 12 个 mini-characters 人物 glb 与 `colormap.png` 已全部删除，Yuka 寻路依赖已卸载；`src/world/sceneAudit.ts` 与 E2E/单测自动扫描场景图确认 `humanoids = 0`。
 
-## 2. 自产音频（CC0，程序化合成）
+集成位置：`src/world/gltfProps.ts`（GLTFLoader 按需分块）。加载失败时自动退回程序化街道小件。
+
+## 2. 外部 HDRI 与贴图（Poly Haven，CC0 1.0）
+
+- 作者：Poly Haven（<https://polyhaven.com>）
+- 许可证：CC0 1.0 Universal（public domain dedication），可商用、可修改、无需署名；本项目主动登记。
+- 下载时间：2026-12-19；SHA-256 与字节数见 `logs/borrow/polyhaven.txt` 与 `public/assets/polyhaven/CREDITS.txt`
+- 存放目录：`public/assets/polyhaven/`
+
+| 文件                            | 来源页面                                         | 用途                                                    |
+| ------------------------------- | ------------------------------------------------ | ------------------------------------------------------- |
+| `kloppenheim_02_puresky_1k.hdr` | <https://polyhaven.com/a/kloppenheim_02_puresky> | 黄昏天空 HDRI，经 PMREM 作为 `scene.environment` 环境光 |
+| `stone_wall_04_diff_1k.jpg`     | <https://polyhaven.com/a/stone_wall_04>          | 石桥/神社石阶/古堡石墙与庭院铺地漫反射贴图              |
+| `grey_roof_tiles_diff_1k.jpg`   | <https://polyhaven.com/a/grey_roof_tiles>        | 神社/古堡屋顶瓦片贴图                                   |
+| `oak_wood_planks_diff_1k.jpg`   | <https://polyhaven.com/a/oak_wood_planks>        | 古堡门、木构件与山坡民居木墙贴图                        |
+
+集成位置：`src/engine/environment.ts`（HDRI + PMREM）、`src/world/chunkWorld.ts`（贴图加载与材质回退）。加载失败时保留程序化颜色材质，不阻断游玩。
+
+## 3. 自产音频（CC0，程序化合成）
 
 由 `scripts/generate-audio.mjs` 生成，不包含任何外部采样；项目以 CC0 1.0 发布这些文件。
 
@@ -38,15 +53,17 @@
 
 播放由 Howler.js（MIT）完成，见 `docs/BORROW_LEDGER.csv` 的 `howler.js` 行。
 
-## 3. 字体（SIL OFL 1.1，经 Fontsource 自托管）
+## 4. 字体（SIL OFL 1.1，经 Fontsource 自托管）
 
 - Noto Sans SC 400 / 700（SIL OFL 1.1）
 - ZCOOL XiaoWei 400（SIL OFL 1.1）
 
 来源：`@fontsource/noto-sans-sc`、`@fontsource/zcool-xiaowei`（npm，Fontsource 打包），许可证随包附带；`src/assets/fonts/` 下为子集文件。
 
-## 4. 自产图形
+## 5. 自产图形与 hero 资产占位
 
 - 24 枚 24×24 线性 SVG 图标：`src/ui/icons.ts`（原创）。
 - 街道、建筑、店铺立面、室内陈设、招牌文字、天空与雨：全部由 `src/world/` 与 `src/engine/` 代码程序化生成。
+- 生活痕迹：`src/world/traces.ts`（亮窗、蒸汽/炊烟、门口小物、猫）与 `src/world/street.ts`（自行车、灯笼等）程序化生成。
+- 世界路径占位：`src/world/chunkWorld.ts` 生成石桥/鸟居石阶/山坡小径/山顶古堡的同尺寸占位几何；**hero 资产（`hero_bridge.glb` 等 7 个）由作者/Claude 在 Blender 制作交付**，规格见 `docs/design/WORLD_PATH.md` 与 `public/models/hero/manifest.json`，到货后放入 `public/models/hero/` 并把 manifest 状态改为 `delivered` 即自动替换占位。
 - 截图与录屏：`docs/screenshots/`、`docs/evidence/`，由本仓库脚本在本地真实运行后截取。

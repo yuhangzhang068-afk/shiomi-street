@@ -1,4 +1,5 @@
 // 位置 → 地段名 / 店铺归属 / 门牌号。
+import { chunkAt } from './chunks';
 import type { Shop } from './types';
 
 export interface District {
@@ -20,6 +21,10 @@ export function distanceFromSouth(z: number): number {
 }
 
 export function districtFor(z: number): District {
+  if (z < -100) {
+    const chunk = chunkAt(z);
+    return { name: chunk.label.zh, nameEn: chunk.label.en, maxDistance: Infinity };
+  }
   const d = distanceFromSouth(z);
   return DISTRICTS.find((district) => d < district.maxDistance) ?? DISTRICTS[DISTRICTS.length - 1]!;
 }

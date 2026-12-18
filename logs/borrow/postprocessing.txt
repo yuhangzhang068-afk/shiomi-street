@@ -1,0 +1,5 @@
+postprocessing smoke (2026-12-18T17:56:13Z)
+exports BloomEffect,EffectComposer,RenderPass
+shiomi-street@1.0.0 <repo>
+└── postprocessing@6.39.6
+

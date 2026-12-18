@@ -75,11 +75,44 @@ export function sceneAt(
   const mood = sceneMood(open, occupants);
   const head = periodLabel(period, 'zh') + (open === null ? '' : ' · ' + openLabel(open, 'zh'));
   const headEn = periodLabel(period, 'en') + (open === null ? '' : ' · ' + openLabel(open, 'en'));
-  const who = occupants.map((o) => `${o.name}${behaviorLabel(o.behavior, 'zh')}`);
-  const whoEn = occupants.map((o) => `${o.nameEn} is ${behaviorLabel(o.behavior, 'en')}`);
-  const tail = who.length ? who.join('，') : '这里现在没有人';
-  const tailEn = whoEn.length ? whoEn.join(', ') : 'nobody is here right now';
-  return { placeId, period, open, occupants, mood, zh: `${head}：${tail}`, en: `${headEn}: ${tailEn}` };
+  const trace = traceText(model.places[placeId]?.kind, period, open);
+  return {
+    placeId,
+    period,
+    open,
+    occupants,
+    mood,
+    zh: `${head}：${trace.zh}`,
+    en: `${headEn}: ${trace.en}`,
+  };
+}
+
+/** 没有人形的世界：用亮窗、炊烟、门口小物与店内声音描述「有人生活」的痕迹。 */
+export function traceText(
+  kind: string | undefined,
+  period: DayPeriod,
+  open: boolean | null
+): { zh: string; en: string } {
+  if (open === false) {
+    return { zh: '打烊了，只留一盏夜灯和门口的木箱', en: 'closed for now, one lamp left on and a crate by the door' };
+  }
+  if (kind === 'shop') {
+    const map: Record<DayPeriod, readonly [string, string]> = {
+      morning: [
+        '门缝里飘出刚开门的香气，窗台还带着水汽',
+        'fresh morning smells slip under the door; the sill is still damp',
+      ],
+      day: ['橱窗亮着，门口摆着今日的小物', 'the window is bright and today’s small things sit by the door'],
+      evening: ['暖灯亮起，窗上蒙着薄薄的水汽', 'warm lamps are on and the glass wears a thin fog'],
+      night: ['只留一盏灯，门边放着一只猫碗', 'one lamp stays lit and a cat bowl waits by the door'],
+    };
+    const pair = map[period];
+    return { zh: pair[0], en: pair[1] };
+  }
+  if (kind === 'home') {
+    return { zh: '窗里亮着灯，屋顶升起一缕炊烟', en: 'a window glows and a thread of smoke rises from the roof' };
+  }
+  return { zh: '街灯亮着，长椅上落着几片湿叶', en: 'street lamps are on; wet leaves rest on the bench' };
 }
 
 export interface StreetSummary {

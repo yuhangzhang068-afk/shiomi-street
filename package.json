@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "\u6c50\u89c1\u6f2b\u6b65\uff1a\u7a0b\u5e8f\u751f\u6210\u7684\u7b2c\u4e00\u4eba\u79f0 3D \u5546\u4e1a\u6b65\u884c\u8857\u63a2\u7d22\u6e38\u620f",
+  "description": "汐见漫步：程序生成的第一人称 3D 商业步行街探索游戏",
   "license": "MIT",
   "engines": {
     "node": ">=22"
@@ -28,18 +28,22 @@
     "verify": "npm run gate && npm run test:unit && npm run build && npm run check:bundle && npm run test:e2e",
     "browser:install": "playwright install chromium",
     "test:e2e:ci": "PLAYWRIGHT_BROWSERS_PATH=.cache/ms-playwright playwright test",
-    "check:borrow": "python3 scripts/borrow_check.py --ledger docs/BORROW_LEDGER.csv --profile compact"
+    "check:borrow": "python3 scripts/borrow_check.py --ledger docs/BORROW_LEDGER.csv --profile compact",
+    "check:hero": "node scripts/check-hero.mjs",
+    "assets:optimize": "node scripts/optimize-gltf.mjs"
   },
   "dependencies": {
     "@fontsource/noto-sans-sc": "^5.3.2",
     "@fontsource/zcool-xiaowei": "^5.3.1",
     "howler": "^2.2.4",
     "nipplejs": "^1.0.4",
-    "three": "0.181.2",
-    "yuka": "^0.7.8"
+    "postprocessing": "^6.39.6",
+    "three": "0.181.2"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.0",
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
     "@playwright/test": "^1.59.1",
     "@size-limit/file": "^14.3.0",
     "@types/node": "^22.0.0",

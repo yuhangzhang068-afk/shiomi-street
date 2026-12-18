@@ -26,11 +26,11 @@ type QaState = {
   perfVisible: boolean;
   bootMs: number;
   qualityTier: string;
-  npcsReady: boolean;
-  npcs: Record<string, { x: number; z: number }>;
   shop: string | null;
   shopOpen: boolean;
   scene: string;
+  humanoids: number;
+  chunks: { loaded: string[]; fallback: string[]; heroLoaded: string[] };
   journal: { entries: { id: string; kind: string; zh: string }[]; familiarity: Record<string, number> };
   settings: {
     muted: boolean;
@@ -120,7 +120,6 @@ test('入店：走到灯里咖啡门口并步入，位置名称更新', async ({
 test('新可入店铺：回声乐器可步入室内并完成店内小互动', async ({ page }) => {
   await openGame(page);
   await startWalk(page);
-  await expect.poll(async () => (await readQa(page)).npcsReady, { timeout: 45_000 }).toBe(true);
   // 回声乐器在东侧 i=8（front 9.2），门牌世界坐标 z = center + door = -49.5 + (-4.37) = -53.87。
   await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(10.2, -53.87, 0));
   await expect.poll(async () => (await readQa(page)).location).toBe('回声乐器');
@@ -221,34 +220,26 @@ test('无 QA 参数的正常地址不暴露调试接口', async ({ page }) => {
   expect(exposed).toBe(false);
 });
 
-test('对话：靠近米娜出现提示，按 E 打开对话树并逐项选择直到关闭', async ({ page }) => {
+test('店主留言：进店做小事后读到时段/熟悉度留言，并写入日记', async ({ page }) => {
   await openGame(page);
   await startWalk(page);
-  // 街坊分块按需加载，等 Yuka 驱动的 12 位街坊就绪后再取坐标。
-  await expect.poll(async () => (await readQa(page)).npcsReady, { timeout: 45_000 }).toBe(true);
-  // 街坊按作息在附近踱步，米娜会移动：每次用她的最新坐标传送到身边，直到提示命中她。
-  for (let attempt = 0; attempt < 12; attempt += 1) {
-    const mina = await page.evaluate(() => (window as unknown as QaWindow).streetQA!().npcs['mina']!);
-    await page.evaluate(({ x, z }) => (window as unknown as QaWindow).streetQA!.teleport(x, z), {
-      x: mina.x,
-      z: mina.z,
-    });
-    await page.waitForTimeout(250);
-    if ((await readQa(page)).prompt.includes('米娜')) break;
-  }
-  await expect.poll(async () => (await readQa(page)).prompt).toContain('米娜');
+  // 灯里咖啡（cafe 08:00–20:00）在初始 18:40 仍营业；站在收集物 1.3 m 外直接触发店内互动。
+  await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(-11.2, 97.2, 0));
+  await expect.poll(async () => (await readQa(page)).shop).toBe('灯里咖啡');
+  await expect.poll(async () => (await readQa(page)).prompt).toContain('按 E');
   await page.keyboard.press('KeyE');
-  await expect(page.locator('#sheet')).toBeVisible();
-  expect((await readQa(page)).sheet).toBe('dialogue');
-  // 熟悉度对话树每层第一个选项都会推进，逐层点到底直到对话关闭。
-  for (let step = 0; step < 6; step += 1) {
-    if (!(await page.locator('#sheet').isVisible())) break;
-    const choices = page.locator('#sheet [data-choice]');
-    if ((await choices.count()) === 0) break;
-    await choices.first().click();
-  }
+  await page.waitForSelector('#sheet [data-shop-action]', { timeout: 30_000 });
+  expect((await readQa(page)).sheet).toBe('shop');
+  await expect(page.locator('#sheet .keeper-note')).toContainText('灯里咖啡');
+  const strangerNote = (await page.locator('#sheet .keeper-note').textContent()) ?? '';
+  await page.locator('#sheet [data-shop-action]').first().click();
+  await expect.poll(async () => (await readQa(page)).journal.familiarity['灯里咖啡'] ?? 0).toBeGreaterThanOrEqual(1);
+  const familiarNote = (await page.locator('#sheet .keeper-note').textContent()) ?? '';
+  expect(familiarNote).not.toBe(strangerNote);
+  const notes = (await readQa(page)).journal.entries.filter((e) => e.kind === 'note');
+  expect(notes.length).toBeGreaterThanOrEqual(2);
+  await page.locator('#close').click();
   await expect(page.locator('#sheet')).toBeHidden();
-  expect((await readQa(page)).sheet).toBeNull();
 });
 
 test('收集：靠近街上明信片按 E 拾取并计入存档状态', async ({ page }) => {
@@ -333,24 +324,9 @@ test('天气与性能面板：R 切换小雨、P 显示性能读数、首屏耗�
 test('足迹日记：店内小互动写入日记，刷新后仍然存在', async ({ page }) => {
   await openGame(page);
   await startWalk(page);
-  // 初始世界时钟 18:40，灯里咖啡（cafe 08:00–20:00）仍在营业。
-  // 店里若有街坊站在 2.3 米内，互动键会优先对话；这里挑一个离所有街坊都够远的店内位置。
-  await page.waitForFunction(() => (window as unknown as QaWindow).streetQA!().npcsReady === true, null, {
-    timeout: 60_000,
-  });
-  const spot = await page.evaluate(() => {
-    const qa = (window as unknown as QaWindow).streetQA!();
-    const npcs = Object.values(qa.npcs);
-    for (const z of [95.68, 94.2, 97.2, 93.2, 98.2]) {
-      const x = -11.2;
-      if (npcs.every((n) => Math.hypot(n.x - x, n.z - z) > 2.6)) return { x, z };
-    }
-    return { x: -11.2, z: 95.68 };
-  });
-  await page.evaluate(({ x, z }) => (window as unknown as QaWindow).streetQA!.teleport(x, z, 0), spot);
-  await page.waitForFunction(() => (window as unknown as QaWindow).streetQA!().shop !== null, null, {
-    timeout: 60_000,
-  });
+  // 初始世界时钟 18:40，灯里咖啡（cafe 08:00–20:00）仍在营业；站在收集物 1.3 m 外。
+  await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(-11.2, 97.2, 0));
+  await expect.poll(async () => (await readQa(page)).shop).toBe('灯里咖啡');
   await expect.poll(async () => (await readQa(page)).shopOpen, { timeout: 30_000 }).toBe(true);
   // 店内若有可拾取物，第一次 E 会先拾取，再按一次 E 才打开店内小互动面板。
   await page.keyboard.press('KeyE');
@@ -367,6 +343,39 @@ test('足迹日记：店内小互动写入日记，刷新后仍然存在', async
   await page.waitForFunction(() => Boolean((window as unknown as QaWindow).streetQA), null, { timeout: 120_000 });
   const after = (await readQa(page)).journal.entries.map((e) => e.id);
   for (const id of before) expect(after).toContain(id);
+});
+
+test('世界路径：chunks 按需加载并回退占位，无人类模型，可走到山顶古堡', async ({ page }) => {
+  await openGame(page);
+  await startWalk(page);
+  const start = await readQa(page);
+  expect(start.humanoids).toBe(0);
+  expect(start.chunks.loaded).toContain('street');
+  expect(start.chunks.loaded).not.toContain('castle');
+  // 传送到桥面：bridge 加载、英雄资产未交付时回退占位；屏幕仍无人类。
+  await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(0, -128, 0));
+  await expect.poll(async () => (await readQa(page)).chunks.loaded).toContain('bridge');
+  await expect.poll(async () => (await readQa(page)).chunks.fallback, { timeout: 15_000 }).toContain('bridge');
+  const bridge = await readQa(page);
+  expect(bridge.y).toBeGreaterThan(3.5);
+  expect(bridge.humanoids).toBe(0);
+  expect(bridge.chunks.heroLoaded).not.toContain('bridge');
+  // 真实按键在桥面向前走：高度随拱面变化，不卡住。
+  const beforeZ = bridge.z;
+  await page.keyboard.down('KeyW');
+  await expect.poll(async () => (await readQa(page)).z, { timeout: 20_000 }).toBeLessThan(beforeZ - 1.5);
+  await page.keyboard.up('KeyW');
+  // 传送到山顶庭院：castle 加载、fallback 占位、位置显示灯守古堡、y 抬升到 15+。
+  await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(0, -270, 0));
+  await expect.poll(async () => (await readQa(page)).location).toBe('灯守古堡');
+  await expect.poll(async () => (await readQa(page)).chunks.loaded).toContain('castle');
+  await expect.poll(async () => (await readQa(page)).chunks.fallback, { timeout: 15_000 }).toContain('castle');
+  const castle = await readQa(page);
+  expect(castle.y).toBeGreaterThan(16.5);
+  expect(castle.humanoids).toBe(0);
+  // 回到街道后远处 chunk 被卸载。
+  await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(0.55, 99, 0));
+  await expect.poll(async () => (await readQa(page)).chunks.loaded).not.toContain('castle');
 });
 
 test('触屏：移动端显示双摇杆与奔跑键，拖动左摇杆前进并实时更新位置', async ({ browser }) => {

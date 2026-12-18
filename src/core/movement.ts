@@ -1,4 +1,5 @@
 // 第一人称移动：输入 → 世界坐标位移，逐轴滑动碰撞。
+import { pathElevation, STREET_NORTH } from './chunks';
 import { canPass } from './collision';
 import type { Rect } from './types';
 
@@ -32,8 +33,9 @@ function smoothstep(x: number, min: number, max: number): number {
   return t * t * (3 - 2 * t);
 }
 
-/** 路面标高：人行道比车道略高。 */
-export function floorHeight(x: number): number {
+/** 路面标高：街道人行道比车道略高；北延路径按桥拱/石阶/山坡/山顶抬升。 */
+export function floorHeight(x: number, z = 0): number {
+  if (z < STREET_NORTH) return pathElevation(x, z);
   return smoothstep(Math.abs(x), 4.74, 5.08) * 0.095 + smoothstep(Math.abs(x), 9.05, 9.55) * 0.07;
 }
 

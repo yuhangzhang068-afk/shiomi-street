@@ -1,0 +1,647 @@
+{
+  "notes": [
+    {
+      "shop": "灯里咖啡",
+      "period": {
+        "morning": [
+          "灯里咖啡刚开门，咖啡豆的味道先醒了。",
+          "AKARI COFFEE: the smell of coffee beans wakes the street."
+        ],
+        "day": ["灯里咖啡的窗边留着半杯温咖啡。", "Half a cup of warm coffee waits by the window at AKARI COFFEE."],
+        "evening": [
+          "傍晚的灯里咖啡飘出烘豆香，灯也亮了。",
+          "At dusk AKARI COFFEE smells of roasting beans, and the lamps come on."
+        ],
+        "night": [
+          "灯里咖啡只留一盏灯，咖啡豆罐子摆回架上。",
+          "One lamp stays on at AKARI COFFEE; the coffee beans jar is back on the shelf."
+        ]
+      },
+      "familiar": {
+        "acquaintance": [
+          "灯里咖啡的老主顾会先在门口闻一闻。",
+          "The regulars at AKARI COFFEE always pause to sniff the door."
+        ],
+        "familiar": [
+          "你常来，灯里咖啡的豆子给你留了浅烘的一罐。",
+          "You come often; AKARI COFFEE keeps a light-roast jar aside for you."
+        ]
+      }
+    },
+    {
+      "shop": "青禾花室",
+      "period": {
+        "morning": [
+          "青禾花室门口洒了水，鲜花还带着露气。",
+          "AO FLORIST has just been watered; the fresh flowers still smell of dew."
+        ],
+        "day": ["青禾花室把新到的鲜花搬到阳光下。", "AO FLORIST moves the new fresh flowers into the sunlight."],
+        "evening": [
+          "傍晚青禾花室收起一半花架，留一束暖色的在门边。",
+          "At dusk AO FLORIST pulls in half the racks, leaving a warm bouquet by the door."
+        ],
+        "night": [
+          "青禾花室的橱窗只留一枝白花和一盏小灯。",
+          "Only one white stem and a small lamp remain in AO FLORIST's window."
+        ]
+      },
+      "familiar": {
+        "acquaintance": [
+          "青禾花室的熟客可以自己挑一枝带露的花。",
+          "Regulars at AO FLORIST may pick a dewy stem themselves."
+        ],
+        "familiar": [
+          "你常来，青禾花室给你留了一束刚包好的暖色花。",
+          "You come often; AO FLORIST has kept a freshly wrapped warm bouquet for you."
+        ]
+      }
+    },
+    {
+      "shop": "千页书房",
+      "period": {
+        "morning": [
+          "千页书房刚卸下旧书箱，纸页有一点潮气。",
+          "SEN BOOKS has just unpacked a crate of old books; the pages smell of rain."
+        ],
+        "day": ["千页书房的翻书声比街上还轻。", "The turning pages at SEN BOOKS are quieter than the street."],
+        "evening": [
+          "傍晚千页书房的台灯亮起，旧书排在窗边。",
+          "At dusk the reading lamp at SEN BOOKS comes on and old books line the window."
+        ],
+        "night": [
+          "千页书房留着一盏阅读灯，等最后一个晚归的人。",
+          "SEN BOOKS keeps one reading lamp lit for the last late walker."
+        ]
+      },
+      "familiar": {
+        "acquaintance": [
+          "千页书房的老读者知道哪一格放着手写书签。",
+          "Old readers of SEN BOOKS know which shelf hides the handwritten bookmarks."
+        ],
+        "familiar": [
+          "你常来，千页书房把那排旧书替你留着了。",
+          "You come often; SEN BOOKS has kept that row of old books for you."
+        ]
+      }
+    },
+    {
+      "shop": "波子汽水",
+      "period": {
+        "morning": [
+          "波子汽水刚把冰汽水放进冰柜，玻璃上起了雾。",
+          "RAMUNE STAND just filled the cooler with chilled soda; the glass is fogged."
+        ],
+        "day": ["波子汽水的玻璃瓶在阳光下叮当作响。", "Glass bottles chime in the sun at RAMUNE STAND."],
+        "evening": [
+          "傍晚波子汽水收起遮阳棚，冰汽水还冒着凉气。",
+          "At dusk RAMUNE STAND folds the awning; the chilled soda still breathes cold air."
+        ],
+        "night": [
+          "波子汽水的灯箱还亮着，冰柜低低地响。",
+          "The lightbox at RAMUNE STAND stays on, and the cooler hums softly."
+        ]
+      },
+      "familiar": {
+        "acquaintance": [
+          "波子汽水的熟客会自己开一瓶弹珠汽水。",
+          "Regulars at RAMUNE STAND pop a marble soda without asking."
+        ],
+        "familiar": [
+          "你常来，波子汽水把冰得最透的一瓶留给你。",
+          "You come often; RAMUNE STAND saves the coldest bottle for you."
+        ]
+      }
+    },
+    {
+      "shop": "麺処 海鸣",
+      "period": {
+        "morning": [
+          "麺処 海鸣的汤锅从清晨就开始冒白汽。",
+          "The broth pot at UMINARI RAMEN has been steaming since dawn."
+        ],
+        "day": [
+          "麺処 海鸣门帘一掀，汤面的香气就出来了。",
+          "Lift the noren at UMINARI RAMEN and the smell of ramen broth rushes out."
+        ],
+        "evening": [
+          "傍晚麺処 海鸣的暖帘后全是吸面的声音。",
+          "At dusk the noren at UMINARI RAMEN hides a chorus of slurping."
+        ],
+        "night": ["麺処 海鸣收摊前还留着一锅热汤。", "UMINARI RAMEN keeps one pot of hot broth for the last customer."]
+      },
+      "familiar": {
+        "acquaintance": [
+          "麺処 海鸣的熟客知道要加一勺自家辣油。",
+          "Regulars at UMINARI RAMEN know to ask for the house chili oil."
+        ],
+        "familiar": [
+          "你常来，麺処 海鸣给你多加了一颗溏心蛋。",
+          "You come often; UMINARI RAMEN adds an extra soft-boiled egg for you."
+        ]
+      }
+    },
+    {
+      "shop": "余白器物",
+      "period": {
+        "morning": [
+          "余白器物把新出窑的陶杯摆在木架上。",
+          "YOHAKU OBJECTS sets the newly fired clay cups on the wooden shelf."
+        ],
+        "day": [
+          "余白器物的转盘慢慢停住，陶杯晾在窗边。",
+          "The wheel at YOHAKU OBJECTS slows to a stop; clay cups dry by the window."
+        ],
+        "evening": [
+          "傍晚余白器物亮起暖灯，釉色显得更深。",
+          "At dusk YOHAKU OBJECTS lights a warm lamp, and the glaze looks deeper."
+        ],
+        "night": [
+          "余白器物只留一盏工作灯，陶杯静静排在架上。",
+          "YOHAKU OBJECTS leaves only a work lamp on; clay cups stand quietly on the shelf."
+        ]
+      },
+      "familiar": {
+        "acquaintance": [
+          "余白器物的熟客可以摸摸杯底的手作刻痕。",
+          "Regulars at YOHAKU OBJECTS may feel the maker's mark under each cup."
+        ],
+        "familiar": [
+          "你常来，余白器物把那只灰蓝釉杯替你收着。",
+          "You come often; YOHAKU OBJECTS keeps that gray-blue cup aside for you."
+        ]
+      }
+    },
+    {
+      "shop": "八比特",
+      "period": {
+        "morning": [
+          "八比特的街机刚通电，街机亮起待机画面。",
+          "PIXEL CLUB powers up the cabinets; the arcade cabinets glow in standby."
+        ],
+        "day": [
+          "八比特里传来像素音效，门帘跟着轻轻震。",
+          "Pixel chiptune leaks from PIXEL CLUB and makes the noren tremble."
+        ],
+        "evening": [
+          "傍晚八比特的霓虹最亮，街机排成一列。",
+          "At dusk PIXEL CLUB's neon is brightest, with arcade cabinets lined up inside."
+        ],
+        "night": [
+          "八比特的机器还亮着，投币口映着一点光。",
+          "The machines at PIXEL CLUB stay lit, coin slots catching the light."
+        ]
+      },
+      "familiar": {
+        "acquaintance": [
+          "八比特的熟客知道最里面那台机器的隐藏连招。",
+          "Regulars at PIXEL CLUB know the secret combo on the back cabinet."
+        ],
+        "familiar": [
+          "你常来，八比特把最里面那台机器留给你。",
+          "You come often; PIXEL CLUB keeps the back cabinet for you."
+        ]
+      }
+    },
+    {
+      "shop": "南岸唱片",
+      "period": {
+        "morning": [
+          "南岸唱片的唱机刚落下唱针，黑胶轻轻转起来。",
+          "The needle drops at SOUTH BANK RECORDS; vinyl begin to turn."
+        ],
+        "day": [
+          "南岸唱片里放着慢拍子，黑胶排满木箱。",
+          "A slow beat drifts from SOUTH BANK RECORDS, where vinyl fill the wooden crates."
+        ],
+        "evening": [
+          "傍晚南岸唱片的试听位亮起小灯，黑胶低声响着。",
+          "At dusk the listening spot at SOUTH BANK RECORDS glows while vinyl hum softly."
+        ],
+        "night": [
+          "南岸唱片留着一张黑胶在唱机上慢慢转。",
+          "SOUTH BANK RECORDS leaves one record turning on the turntable."
+        ]
+      },
+      "familiar": {
+        "acquaintance": [
+          "南岸唱片的熟客可以点一张不插电的旧唱片。",
+          "Regulars at SOUTH BANK RECORDS may request an old acoustic record."
+        ],
+        "familiar": [
+          "你常来，南岸唱片把试听位换好了新的耳机线。",
+          "You come often; SOUTH BANK RECORDS has swapped in a fresh headphone cable at the listening spot."
+        ]
+      }
+    },
+    {
+      "shop": "小麦日和",
+      "period": {
+        "morning": [
+          "小麦日和的烤炉刚开，面包的香气飘到街角。",
+          "The oven at KOMUGI BAKERY just opens, and the smell of fresh bread reaches the corner."
+        ],
+        "day": [
+          "小麦日和把新出炉的面包一排排摆上木盘。",
+          "KOMUGI BAKERY lines up fresh fresh bread on the wooden trays."
+        ],
+        "evening": [
+          "傍晚小麦日和只剩几篮面包，窗上蒙着水汽。",
+          "At dusk only a few baskets of fresh bread remain at KOMUGI BAKERY, the windows fogged."
+        ],
+        "night": [
+          "小麦日和收炉了，门口还留着一点麦香。",
+          "The oven at KOMUGI BAKERY is off, but a trace of wheat still hangs by the door."
+        ]
+      },
+      "familiar": {
+        "acquaintance": [
+          "小麦日和的熟客知道要等刚出炉的那一炉。",
+          "Regulars at KOMUGI BAKERY know to wait for the fresh batch."
+        ],
+        "familiar": [
+          "你常来，小麦日和留了一小罐果酱给你试吃。",
+          "You come often; KOMUGI BAKERY saved a little jar of jam for you."
+        ]
+      }
+    },
+    {
+      "shop": "青屿眼镜",
+      "period": {
+        "morning": [
+          "青屿眼镜的橱窗刚擦过，镜片映着街灯。",
+          "AO OPTICAL has just wiped its window; the lenses reflect the street lamps."
+        ],
+        "day": ["青屿眼镜里传来镜片轻碰的声音。", "The soft click of lenses comes from AO OPTICAL."],
+        "evening": [
+          "傍晚青屿眼镜亮起白色工作灯，镜片排成弧线。",
+          "At dusk a white work lamp lights AO OPTICAL, and lenses arc across the display."
+        ],
+        "night": [
+          "青屿眼镜的橱窗只留一盏灯，照着几副旧镜框。",
+          "One lamp stays in AO OPTICAL's window, over a few old frames."
+        ]
+      },
+      "familiar": {
+        "acquaintance": [
+          "青屿眼镜的熟客会自己拿起试镜架看看街。",
+          "Regulars at AO OPTICAL pick up the trial frames to look at the street."
+        ],
+        "familiar": [
+          "你常来，青屿眼镜给你留着最轻的那副镜框。",
+          "You come often; AO OPTICAL keeps the lightest frame aside for you."
+        ]
+      }
+    },
+    {
+      "shop": "海风茶铺",
+      "period": {
+        "morning": [
+          "海风茶铺刚烧上第一壶水，热茶的香气散开。",
+          "UMIKAZE TEA puts the first kettle on; the scent of hot tea spreads."
+        ],
+        "day": [
+          "海风茶铺的茶杯在窗边晾着，热茶慢慢变色。",
+          "Teacups dry by the window at UMIKAZE TEA as the hot tea deepens."
+        ],
+        "evening": [
+          "傍晚海风茶铺的纸灯亮起，热茶冒着细白汽。",
+          "At dusk paper lamps glow at UMIKAZE TEA, and hot tea rises in a thin white steam."
+        ],
+        "night": [
+          "海风茶铺留着一壶温热的热茶，杯子倒扣在托盘上。",
+          "UMIKAZE TEA keeps a warm pot of hot tea with a cup waiting on the tray."
+        ]
+      },
+      "familiar": {
+        "acquaintance": [
+          "海风茶铺的熟客知道第二泡才最香。",
+          "Regulars at UMIKAZE TEA know the second steep is the best."
+        ],
+        "familiar": [
+          "你常来，海风茶铺给你留了靠窗的茶位。",
+          "You come often; UMIKAZE TEA keeps the window seat for you."
+        ]
+      }
+    },
+    {
+      "shop": "潮汐商店",
+      "period": {
+        "morning": [
+          "潮汐商店的卷帘门刚升起一半，货架已经摆满门口。",
+          "USHIO MART's shutter is half raised; groceries already crowd the doorway."
+        ],
+        "day": [
+          "潮汐商店的收音机放着早间节目，货架一排排码好。",
+          "A morning radio show plays at USHIO MART while groceries are stacked in rows."
+        ],
+        "evening": [
+          "傍晚潮汐商店亮起白灯，货架补满了货架。",
+          "At dusk white lights come on at USHIO MART and the groceries shelves are full again."
+        ],
+        "night": [
+          "潮汐商店留着一盏夜灯，门口的伞桶里插着几把伞。",
+          "USHIO MART leaves a night light on; a few umbrellas stand in the bucket by the door."
+        ]
+      },
+      "familiar": {
+        "acquaintance": [
+          "潮汐商店的熟客知道牛奶放在最里面那格。",
+          "Regulars at USHIO MART know the milk is in the far cooler."
+        ],
+        "familiar": [
+          "你常来，潮汐商店给你留了刚到的热牛奶。",
+          "You come often; USHIO MART has saved a fresh bottle of warm milk for you."
+        ]
+      }
+    },
+    {
+      "shop": "丸福食堂",
+      "period": {
+        "morning": [
+          "丸福食堂的汤锅从清晨就开始冒白汽。",
+          "The broth pot at MARUFUKU DINER has been steaming since dawn."
+        ],
+        "day": [
+          "丸福食堂门帘一掀，汤面的香气就出来了。",
+          "Lift the noren at MARUFUKU DINER and the smell of ramen broth rushes out."
+        ],
+        "evening": [
+          "傍晚丸福食堂的暖帘后全是吸面的声音。",
+          "At dusk the noren at MARUFUKU DINER hides a chorus of slurping."
+        ],
+        "night": ["丸福食堂收摊前还留着一锅热汤。", "MARUFUKU DINER keeps one pot of hot broth for the last customer."]
+      },
+      "familiar": {
+        "acquaintance": [
+          "丸福食堂的熟客知道要加一勺自家辣油。",
+          "Regulars at MARUFUKU DINER know to ask for the house chili oil."
+        ],
+        "familiar": [
+          "你常来，丸福食堂给你多加了一颗溏心蛋。",
+          "You come often; MARUFUKU DINER adds an extra soft-boiled egg for you."
+        ]
+      }
+    },
+    {
+      "shop": "雾织衣舍",
+      "period": {
+        "morning": [
+          "雾织衣舍的橱窗刚换上新一季的布料。",
+          "KIRI ATELIER has just changed its window to the new season's fabric."
+        ],
+        "day": ["雾织衣舍里传来剪刀裁布的轻响。", "The soft snip of scissors drifts from KIRI ATELIER."],
+        "evening": [
+          "傍晚雾织衣舍的射灯亮起，布料的轮廓柔和下来。",
+          "At dusk spotlights warm the fabric in KIRI ATELIER's window."
+        ],
+        "night": [
+          "雾织衣舍留着一盏橱窗灯，照着模特架上的布料。",
+          "KIRI ATELIER keeps one window lamp on the fabric on the stand."
+        ]
+      },
+      "familiar": {
+        "acquaintance": [
+          "雾织衣舍的熟客知道改衣要提前三天约。",
+          "Regulars at KIRI ATELIER know alterations need three days' notice."
+        ],
+        "familiar": [
+          "你常来，雾织衣舍把你的尺寸记在了小本子上。",
+          "You come often; KIRI ATELIER has your measurements in a little notebook."
+        ]
+      }
+    },
+    {
+      "shop": "白桃茶事",
+      "period": {
+        "morning": [
+          "白桃茶事刚烧上第一壶水，白桃茶的香气散开。",
+          "MOMO MILK TEA puts the first kettle on; the scent of peach tea spreads."
+        ],
+        "day": [
+          "白桃茶事的茶杯在窗边晾着，白桃茶慢慢变色。",
+          "Teacups dry by the window at MOMO MILK TEA as the peach tea deepens."
+        ],
+        "evening": [
+          "傍晚白桃茶事的纸灯亮起，白桃茶冒着细白汽。",
+          "At dusk paper lamps glow at MOMO MILK TEA, and peach tea rises in a thin white steam."
+        ],
+        "night": [
+          "白桃茶事留着一壶温热的白桃茶，杯子倒扣在托盘上。",
+          "MOMO MILK TEA keeps a warm pot of peach tea with a cup waiting on the tray."
+        ]
+      },
+      "familiar": {
+        "acquaintance": [
+          "白桃茶事的熟客知道第二泡才最香。",
+          "Regulars at MOMO MILK TEA know the second steep is the best."
+        ],
+        "familiar": [
+          "你常来，白桃茶事给你留了靠窗的茶位。",
+          "You come often; MOMO MILK TEA keeps the window seat for you."
+        ]
+      }
+    },
+    {
+      "shop": "汐见写真馆",
+      "period": {
+        "morning": [
+          "汐见写真馆的暗房刚亮起红灯，相纸还挂在绳上。",
+          "The darkroom at SHIOMI CAMERA glows red; film hang on the line."
+        ],
+        "day": [
+          "汐见写真馆的橱窗里摆着旧相机，相纸晒在玻璃后。",
+          "Old cameras sit in SHIOMI CAMERA's window, with film drying behind the glass."
+        ],
+        "evening": [
+          "傍晚汐见写真馆亮起暖灯，相纸的影子落在墙上。",
+          "At dusk warm lamps come on at SHIOMI CAMERA, casting film shadows on the wall."
+        ],
+        "night": [
+          "汐见写真馆留着一盏暗房灯，门缝里透出一点红。",
+          "SHIOMI CAMERA keeps one darkroom lamp on; a sliver of red shows under the door."
+        ]
+      },
+      "familiar": {
+        "acquaintance": [
+          "汐见写真馆的熟客知道冲印要等一个下午。",
+          "Regulars at SHIOMI CAMERA know prints take an afternoon."
+        ],
+        "familiar": [
+          "你常来，汐见写真馆给你留了一卷没拆封的相纸。",
+          "You come often; SHIOMI CAMERA has kept an unopened roll of film for you."
+        ]
+      }
+    },
+    {
+      "shop": "露台冰室",
+      "period": {
+        "morning": [
+          "露台冰室刚把海盐冰放进冰柜，玻璃上起了雾。",
+          "SORA GELATO just filled the cooler with sea-salt gelato; the glass is fogged."
+        ],
+        "day": ["露台冰室的玻璃瓶在阳光下叮当作响。", "Glass bottles chime in the sun at SORA GELATO."],
+        "evening": [
+          "傍晚露台冰室收起遮阳棚，海盐冰还冒着凉气。",
+          "At dusk SORA GELATO folds the awning; the sea-salt gelato still breathes cold air."
+        ],
+        "night": [
+          "露台冰室的灯箱还亮着，冰柜低低地响。",
+          "The lightbox at SORA GELATO stays on, and the cooler hums softly."
+        ]
+      },
+      "familiar": {
+        "acquaintance": [
+          "露台冰室的熟客会自己开一瓶弹珠汽水。",
+          "Regulars at SORA GELATO pop a marble soda without asking."
+        ],
+        "familiar": [
+          "你常来，露台冰室把冰得最透的一瓶留给你。",
+          "You come often; SORA GELATO saves the coldest bottle for you."
+        ]
+      }
+    },
+    {
+      "shop": "落日放映室",
+      "period": {
+        "morning": [
+          "落日放映室的海报刚换，胶片在门厅里轻轻转。",
+          "SUNSET CINEMA has a new poster; film reels turn slowly in the lobby."
+        ],
+        "day": [
+          "落日放映室的售票窗亮着，胶片箱靠在墙边。",
+          "The ticket window at SUNSET CINEMA is lit, film reels boxes stacked by the wall."
+        ],
+        "evening": [
+          "傍晚落日放映室的灯牌亮起，晚场快开始了。",
+          "At dusk the marquee at SUNSET CINEMA glows; the evening show is about to start."
+        ],
+        "night": [
+          "落日放映室散场了，门口只留一盏灯和几张胶片。",
+          "The show at SUNSET CINEMA is over; one lamp and a few film reels remain at the door."
+        ]
+      },
+      "familiar": {
+        "acquaintance": [
+          "落日放映室的熟客知道最后一排中间的位置最好。",
+          "Regulars at SUNSET CINEMA know the middle of the back row is best."
+        ],
+        "familiar": [
+          "你常来，落日放映室给你留了一张靠过道的票。",
+          "You come often; SUNSET CINEMA keeps an aisle seat for you."
+        ]
+      }
+    },
+    {
+      "shop": "木野工房",
+      "period": {
+        "morning": [
+          "木野工房把新出窑的木器摆在木架上。",
+          "KINO STUDIO sets the newly fired woodwork on the wooden shelf."
+        ],
+        "day": [
+          "木野工房的转盘慢慢停住，木器晾在窗边。",
+          "The wheel at KINO STUDIO slows to a stop; woodwork dry by the window."
+        ],
+        "evening": [
+          "傍晚木野工房亮起暖灯，釉色显得更深。",
+          "At dusk KINO STUDIO lights a warm lamp, and the glaze looks deeper."
+        ],
+        "night": [
+          "木野工房只留一盏工作灯，木器静静排在架上。",
+          "KINO STUDIO leaves only a work lamp on; woodwork stand quietly on the shelf."
+        ]
+      },
+      "familiar": {
+        "acquaintance": [
+          "木野工房的熟客可以摸摸杯底的手作刻痕。",
+          "Regulars at KINO STUDIO may feel the maker's mark under each cup."
+        ],
+        "familiar": [
+          "你常来，木野工房把那只灰蓝釉杯替你收着。",
+          "You come often; KINO STUDIO keeps that gray-blue cup aside for you."
+        ]
+      }
+    },
+    {
+      "shop": "回声乐器",
+      "period": {
+        "morning": [
+          "回声乐器的唱机刚落下唱针，琴弦轻轻转起来。",
+          "The needle drops at ECHO MUSIC; guitar strings begin to turn."
+        ],
+        "day": [
+          "回声乐器里放着慢拍子，琴弦排满木箱。",
+          "A slow beat drifts from ECHO MUSIC, where guitar strings fill the wooden crates."
+        ],
+        "evening": [
+          "傍晚回声乐器的试听位亮起小灯，琴弦低声响着。",
+          "At dusk the listening spot at ECHO MUSIC glows while guitar strings hum softly."
+        ],
+        "night": ["回声乐器留着一张黑胶在唱机上慢慢转。", "ECHO MUSIC leaves one record turning on the turntable."]
+      },
+      "familiar": {
+        "acquaintance": [
+          "回声乐器的熟客可以点一张不插电的旧唱片。",
+          "Regulars at ECHO MUSIC may request an old acoustic record."
+        ],
+        "familiar": [
+          "你常来，回声乐器把试听位换好了新的耳机线。",
+          "You come often; ECHO MUSIC has swapped in a fresh headphone cable at the listening spot."
+        ]
+      }
+    },
+    {
+      "shop": "泊岸洋服",
+      "period": {
+        "morning": [
+          "泊岸洋服的橱窗刚换上新一季的西装。",
+          "PORT TAILOR has just changed its window to the new season's suits."
+        ],
+        "day": ["泊岸洋服里传来剪刀裁布的轻响。", "The soft snip of scissors drifts from PORT TAILOR."],
+        "evening": [
+          "傍晚泊岸洋服的射灯亮起，西装的轮廓柔和下来。",
+          "At dusk spotlights warm the suits in PORT TAILOR's window."
+        ],
+        "night": [
+          "泊岸洋服留着一盏橱窗灯，照着模特架上的西装。",
+          "PORT TAILOR keeps one window lamp on the suits on the stand."
+        ]
+      },
+      "familiar": {
+        "acquaintance": [
+          "泊岸洋服的熟客知道改衣要提前三天约。",
+          "Regulars at PORT TAILOR know alterations need three days' notice."
+        ],
+        "familiar": [
+          "你常来，泊岸洋服把你的尺寸记在了小本子上。",
+          "You come often; PORT TAILOR has your measurements in a little notebook."
+        ]
+      }
+    },
+    {
+      "shop": "月灯酒场",
+      "period": {
+        "morning": ["月灯酒场的招牌刚亮，清酒在架上排成一列。", "TSUKI BAR's sign just comes on; sake line the shelf."],
+        "day": ["月灯酒场里传来冰块碰杯的声音。", "Ice clicks against glass inside TSUKI BAR."],
+        "evening": [
+          "傍晚月灯酒场的灯笼最暖，清酒映着木吧台。",
+          "At dusk TSUKI BAR's lanterns glow warmest, sake reflected on the wooden counter."
+        ],
+        "night": [
+          "月灯酒场打烊前还留着半盏灯，清酒收进了柜里。",
+          "Before closing, TSUKI BAR leaves half a lamp on and puts the sake away."
+        ]
+      },
+      "familiar": {
+        "acquaintance": [
+          "月灯酒场的熟客知道靠窗那杯是老板特调。",
+          "Regulars at TSUKI BAR know the window seat gets the owner's special."
+        ],
+        "familiar": [
+          "你常来，月灯酒场给你留了靠吧台的位置。",
+          "You come often; TSUKI BAR keeps a seat at the counter for you."
+        ]
+      }
+    }
+  ]
+}

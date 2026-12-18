@@ -5,7 +5,6 @@ import { t } from '../core/i18n';
 import type { TextKey } from '../core/i18n';
 import { directoryOrder, padNumber } from '../core/navigation';
 import type { DialogueChoice, DialogueNode } from '../core/dialogue';
-import { rememberedPeople } from '../core/journal';
 import type { JournalEntry } from '../core/journal';
 import type { ShopInteraction } from '../core/shopInteract';
 import type { QuestDefinition, QuestLog } from '../core/quests';
@@ -13,7 +12,6 @@ import type { Settings } from '../core/settings';
 import type { Shop } from '../core/types';
 import { clockMinutes, isShopOpen, openLabel } from '../core/weather';
 import type { Lang, Weather } from '../core/weather';
-import { WORLD_MODEL } from '../core/worldModel';
 import { byId } from './dom';
 
 export type SheetKind = 'map' | 'help' | 'quests' | 'settings' | 'dialogue' | 'shop' | 'journal';
@@ -289,7 +287,8 @@ export function shopSheetHtml(
   done: boolean,
   lang: Lang,
   open = true,
-  scene = ''
+  scene = '',
+  note = ''
 ): string {
   const en = lang === 'en';
   const title = en ? interaction.titleEn : interaction.title;
@@ -306,6 +305,13 @@ export function shopSheetHtml(
         t(lang, 'shop.try') +
         '</button>'
       : '<p class="note">' + t(lang, 'shop.closed') + '</p>';
+  const noteBlock = note
+    ? '<div class="keeper-note"><p class="note-label">' +
+      t(lang, 'shop.note') +
+      '</p><p class="note">' +
+      esc(note) +
+      '</p></div>'
+    : '';
   return (
     '<div class="shop-act"><p class="speaker">' +
     esc(shopName) +
@@ -313,6 +319,7 @@ export function shopSheetHtml(
     esc(title) +
     '</h3>' +
     (scene ? '<p class="scene">' + esc(scene) + '</p>' : '') +
+    noteBlock +
     action +
     '</div>'
   );
@@ -324,16 +331,13 @@ export function journalSheetHtml(
   lang: Lang
 ): string {
   const en = lang === 'en';
-  const peopleRows = rememberedPeople(familiarity, (id) => WORLD_MODEL.npcs.find((n) => n.id === id)).map(
-    (p) =>
-      '<li><b>' +
-      esc(en ? p.nameEn : p.name) +
-      '</b><span>' +
-      esc(en ? p.roleEn : p.role) +
-      '</span><em>' +
-      p.level +
-      ' / 3</em></li>'
-  );
+  const noteRows = entries
+    .filter((e) => e.kind === 'note')
+    .slice(0, 8)
+    .map(
+      (e) => '<li><b>' + esc(e.zh.split('：')[0].split(':')[0]) + '</b><span>' + esc(en ? e.en : e.zh) + '</span></li>'
+    );
+  const known = Object.keys(familiarity).filter((k) => (familiarity[k] ?? 0) > 0).length;
   const timeline = entries.length
     ? '<ol class="journal-timeline">' +
       entries
@@ -351,10 +355,10 @@ export function journalSheetHtml(
     '<div class="journal-page"><p class="note">' +
     t(lang, 'journal.intro') +
     '</p><h3 class="section">' +
-    t(lang, 'journal.people', { count: peopleRows.length }) +
+    t(lang, 'journal.people', { count: Math.max(noteRows.length, known) }) +
     '</h3>' +
-    (peopleRows.length
-      ? '<ul class="journal-people">' + peopleRows.join('') + '</ul>'
+    (noteRows.length
+      ? '<ul class="journal-people">' + noteRows.join('') + '</ul>'
       : '<p class="note">' + t(lang, 'journal.peopleEmpty') + '</p>') +
     '<h3 class="section">' +
     t(lang, 'title.journal') +

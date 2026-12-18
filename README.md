@@ -79,16 +79,19 @@ npm run verify       # = gate + test:unit + build + check:bundle + test:e2e
 
 ## 已验证（有证据）
 
-| 项目                        | 结果                                                                                                   | 证据                                 |
-| --------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------ |
-| `npm run gate`              | 通过（隐私 0 命中、ESLint/Prettier/行数/依赖方向/世界模型/借用台账/类型检查全绿）                      | 本机 2026-12-18 实测                 |
-| `npm run test:unit`         | 14 文件 128/128 通过（含对比度 AA 单测、世界模型单测）                                                 | `coverage/`                          |
-| `npm run test:e2e`          | 15/15 通过（含触屏双摇杆仿真）                                                                         | 本机 2026-12-18 实测                 |
-| 真机 GPU（Apple M5，Metal） | 首屏约 0.6–0.8 s；街面 60 fps；draws ≈205–208；12 街坊 4 s 内 6 人移动；5 个音频文件均被请求           | `docs/evidence/m1/playtest.json`     |
-| 30 分钟长走内存采样         | 见 `docs/evidence/m1/memory-30min.json`（`summary.verdict`）                                           | `docs/evidence/m1/memory-30min.json` |
-| 体积预算                    | 首屏 JS 208.61 kB / 215 kB gzip；按需分块 33.77 / 40；3D 分块 15.12 / 20；CSS 4.55 / 15；HTML 1.46 / 5 | `npm run check:bundle`               |
+| 项目                        | 结果                                                                                                           | 证据                                 |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `npm run gate`              | 通过（隐私 0 命中、ESLint/Prettier/行数/依赖方向/世界模型/借用台账/类型检查全绿）                              | 本机 2026-12-18 实测                 |
+| `npm run test:unit`         | 14 文件 128/128 通过（含对比度 AA 单测、世界模型单测）                                                         | `coverage/`                          |
+| `npm run test:e2e`          | 16/16 通过，连续 3 遍（干净克隆 7.0m + 主仓库 `npm run verify` 7.9m / 7.5m；含触屏 CDP 拖动摇杆）              | `docs/evidence/m1/hardening.txt`     |
+| 干净克隆演练                | `git clone → npm ci → gate → 128 单测 → build → bundle → 16 E2E` 全通过；发现并修复隐私扫描符号链接目录 EISDIR | `docs/evidence/m1/hardening.txt`     |
+| 真机 GPU（Apple M5，Metal） | 首屏约 0.6–1.3 s（移动端 0.47 s）；街面 60 fps；draws ≈209；12 街坊 4 s 内 6 人移动；5 个音频文件均被请求      | `docs/evidence/m1/playtest.json`     |
+| 30 分钟长走内存采样         | 60 采样点，堆前 1/3 22.39 MB → 后 1/3 24.09 MB（+1.70 MB），fps 59–60，0 错误，`verdict=pass`                  | `docs/evidence/m1/memory-30min.json` |
+| 破坏性检查                  | 13/13 通过（缩放 / 切后台 / 面板 / 快速按键 / 暂停恢复 / 刷新恢复）                                            | `docs/evidence/m1/destructive.json`  |
+| 60 秒预告片                 | `docs/evidence/m1/trailer-60s.webm`（Metal 有头自动录制；分镜见 `docs/product/TRAILER_60S.md`）                | `docs/evidence/m1/trailer-60s.webm`  |
+| 体积预算                    | 首屏 JS 208.61 kB / 215 kB gzip；按需分块 33.77 / 40；3D 分块 15.12 / 20；CSS 4.55 / 15；HTML 1.46 / 5         | `npm run check:bundle`               |
 
-**未验证 / 已知限制**：未在实体手机、实体手柄、读屏软件上人工验收；GitHub Actions 远端未在本机触发；仅 4 家店可入室内；对话为确定性规则文本；在线试玩依赖 GitHub Pages 部署状态。
+**未验证 / 已知限制**：中配 30 fps 档位无实体机数据；未在实体手机、实体手柄、读屏软件上人工验收；30 分钟真人新手演练未执行；GitHub Actions 与 Pages 远端未在本机触发；仅 4 家店可入室内；对话为确定性规则文本；在线试玩依赖 GitHub Pages 部署状态。
 
 ## 文档
 

@@ -4,7 +4,7 @@
 
 - 机型：Apple M5（8 核 GPU，Metal 4）；浏览器：Chromium 160.0.8195.19 有头模式，`--use-angle=metal`。
 - WebGL 渲染器：`ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)`（WebGL 2.0），**非软件渲染**。
-- 桌面 1440×900（多次运行）：首屏 `bootMs = 605–1283 ms`（最近一次 1283 ms）；站立 rAF 60.2 fps（`streetQA().fps ≈ 60.0`，draws 209，triangles 486,430）；走街 rAF 60.17 fps（`fps ≈ 60.0`，draws 209，triangles 486,430）；qualityTier=high。
+- 桌面 1440×900（多次运行）：首屏 `bootMs = 475–1283 ms`（最近一次 1283 ms）；站立 rAF 60.2 fps（`streetQA().fps ≈ 60.0`，draws 209，triangles 486,430）；走街 rAF 60.17 fps（`fps ≈ 60.0`，draws 209，triangles 486,430）；qualityTier=high。
 - 12 位街坊：4 秒采样 6 人发生位移（`npcs.movedWithin4s = 6`）；灯里咖啡店内小互动写入 3 条日记；与米娜对话熟悉度 1、日记 4 条；5 个音频文件均被请求（`audio.requestedFiles`）。
 - 移动端 390×844（触屏仿真）：`bootMs = 473 ms`，draws 194，triangles 461,574，qualityTier=high，触屏控件可见。
 - 档位说明：high / medium / low 三档与自动降档由 `src/core/performance.ts`、`src/engine/qualitySampler.ts` 实现并有单测；**未在独立中配实体设备上实测 30 fps 档位**（当前 M5 在高档即达 60 fps，自动降档不会触发），该缺口记录在 `docs/KNOWN_ISSUES.md`。

@@ -85,7 +85,7 @@ npm run verify       # = gate + test:unit + build + check:bundle + test:e2e
 | `npm run test:unit`         | 14 文件 128/128 通过（含对比度 AA 单测、世界模型单测）                                                         | `coverage/`                          |
 | `npm run test:e2e`          | 16/16 通过，连续 3 遍（干净克隆 7.0m + 主仓库 `npm run verify` 7.9m / 7.5m；含触屏 CDP 拖动摇杆）              | `docs/evidence/m1/hardening.txt`     |
 | 干净克隆演练                | `git clone → npm ci → gate → 128 单测 → build → bundle → 16 E2E` 全通过；发现并修复隐私扫描符号链接目录 EISDIR | `docs/evidence/m1/hardening.txt`     |
-| 真机 GPU（Apple M5，Metal） | 首屏约 0.6–1.3 s（移动端 0.47 s）；街面 60 fps；draws ≈209；12 街坊 4 s 内 6 人移动；5 个音频文件均被请求      | `docs/evidence/m1/playtest.json`     |
+| 真机 GPU（Apple M5，Metal） | 首屏约 0.5–1.3 s（移动端 0.47 s）；街面 60 fps；draws ≈209；12 街坊 4 s 内 6 人移动；5 个音频文件均被请求      | `docs/evidence/m1/playtest.json`     |
 | 30 分钟长走内存采样         | 60 采样点，堆前 1/3 22.39 MB → 后 1/3 24.09 MB（+1.70 MB），fps 59–60，0 错误，`verdict=pass`                  | `docs/evidence/m1/memory-30min.json` |
 | 破坏性检查                  | 13/13 通过（缩放 / 切后台 / 面板 / 快速按键 / 暂停恢复 / 刷新恢复）                                            | `docs/evidence/m1/destructive.json`  |
 | 60 秒预告片                 | `docs/evidence/m1/trailer-60s.webm`（Metal 有头自动录制；分镜见 `docs/product/TRAILER_60S.md`）                | `docs/evidence/m1/trailer-60s.webm`  |

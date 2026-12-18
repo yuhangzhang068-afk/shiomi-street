@@ -72,6 +72,7 @@ header {
   font:
     600 22px/1.3 'Songti SC',
     serif;
+  white-space: nowrap;
 }
 .brand small {
   font: bold 8px/1.4 Arial;
@@ -215,10 +216,12 @@ h1 span {
   gap: 7px;
   padding: 0 11px;
   border-bottom: 1px solid #e4d3b02d;
+  white-space: nowrap;
 }
 .strip b {
   font-size: 11px;
   letter-spacing: 1px;
+  white-space: nowrap;
 }
 .live {
   background: #eac391;
@@ -232,12 +235,14 @@ h1 span {
 .strip #progress {
   font: 10px monospace;
   color: #d1c8b4;
+  white-space: nowrap;
 }
 .minimap {
   position: relative;
   height: 62px;
 }
 .minimap canvas {
+  display: block;
   width: 100%;
   height: 100%;
 }
@@ -1037,18 +1042,68 @@ body.contrast .vignette {
     top: 10px;
     left: 10px;
     right: 10px;
+    gap: 6px;
   }
   .brand small {
     display: none;
   }
+  .brand {
+    gap: 6px;
+    flex: none;
+  }
+  .brand strong {
+    font-size: 15px;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .mark {
+    width: 30px;
+    height: 32px;
+    line-height: 32px;
+    font-size: 20px;
+    flex: none;
+  }
   nav {
     gap: 0;
-    padding: 4px 5px;
+    padding: 3px;
   }
   nav button,
   #audio {
-    min-width: 38px;
-    height: 38px;
+    min-width: 34px;
+    height: 36px;
+    padding: 0 6px;
+  }
+  nav svg {
+    width: 16px;
+    height: 16px;
+  }
+  #hour {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+  .strip {
+    gap: 5px;
+    padding: 0 8px;
+  }
+  .strip b {
+    font-size: 10.5px;
+    letter-spacing: 0.4px;
+  }
+  .strip #progress {
+    font-size: 9px;
+  }
+  .strip .sep {
+    flex: none;
+  }
+  #active-location {
+    left: 16px;
+    top: 64px;
+    bottom: auto;
+  }
+  .perf {
+    top: 132px;
+    left: 16px;
   }
   #sheet section {
     width: 94vw;

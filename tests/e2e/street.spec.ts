@@ -354,9 +354,57 @@ test('触屏：移动端显示双摇杆与奔跑键，拖动左摇杆前进并�
   await page.goto('/?qa');
   await page.waitForFunction(() => Boolean((window as unknown as QaWindow).streetQA), null, { timeout: 120_000 });
   await expect(page.locator('#loading')).toBeHidden();
+  // 手机端 HUD：390×844 下字标、地点名与距离单行显示，且不超出视口或被裁切。
+  const hud = await page.evaluate(() => {
+    const lines = (sel: string): number => document.querySelector(sel)?.getClientRects().length ?? 0;
+    const fits = (sel: string): boolean => {
+      const el = document.querySelector(sel);
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      return (
+        r.left >= 0 &&
+        r.top >= 0 &&
+        r.right <= innerWidth + 0.5 &&
+        r.bottom <= innerHeight + 0.5 &&
+        el.scrollWidth <= el.clientWidth + 1 &&
+        el.scrollHeight <= el.clientHeight + 1
+      );
+    };
+    return {
+      brandLines: lines('.brand strong'),
+      stripLines: lines('.strip'),
+      districtLines: lines('#district'),
+      progressLines: lines('#progress'),
+      brandFits: fits('.brand strong'),
+      navFits: fits('nav'),
+      hudFits: fits('.hud'),
+      stripFits: fits('.strip'),
+      introFits: fits('#intro'),
+    };
+  });
+  expect(hud).toEqual({
+    brandLines: 1,
+    stripLines: 1,
+    districtLines: 1,
+    progressLines: 1,
+    brandFits: true,
+    navFits: true,
+    hudFits: true,
+    stripFits: true,
+    introFits: true,
+  });
   await page.locator('#start').click();
   await expect.poll(async () => (await readQa(page)).playing, { timeout: 15_000 }).toBe(true);
   await expect(page.locator('#touch')).toBeVisible();
+  // 行走时左上当前位置不与左下移动摇杆重叠。
+  const overlap = await page.evaluate(() => {
+    const loc = document.querySelector('#active-location')!.getBoundingClientRect();
+    const move = document.querySelector('#move-zone')!.getBoundingClientRect();
+    return { locBottom: loc.bottom, moveTop: move.top, locLeft: loc.left, locRight: loc.right };
+  });
+  expect(overlap.locBottom).toBeLessThanOrEqual(overlap.moveTop);
+  expect(overlap.locLeft).toBeGreaterThanOrEqual(0);
+  expect(overlap.locRight).toBeLessThanOrEqual(390);
   await expect(page.locator('#move-zone')).toBeVisible();
   await expect(page.locator('#look-zone')).toBeVisible();
   await expect(page.locator('#run')).toBeVisible();

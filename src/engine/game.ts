@@ -22,7 +22,8 @@ import { createPlaceSync } from './placeSync';
 import { createWorldCycle } from './cycle';
 import { buildWorld } from '../world/world';
 import { createHalos } from './halos';
-import { setupLighting } from './lighting';
+import { glassRain } from '../world/surfaces';
+import { createInteriorLamp, setupLighting } from './lighting';
 import { createSky } from './sky';
 import { createSettingsApplier } from './settingsApply';
 import { StreetHub } from './streetHub';
@@ -193,6 +194,7 @@ export async function boot(): Promise<void> {
     scene.add(light);
     return light;
   });
+  const interiorLamp = createInteriorLamp(scene);
   const lightCentre = new THREE.Vector3(1e4, 0, 0);
   function nearLights(): void {
     if (lightCentre.distanceToSquared(camera.position) < 0.9) return;
@@ -430,6 +432,8 @@ export async function boot(): Promise<void> {
     rainBlend += (rainGoal - rainBlend) * Math.min(1, dt * 1.6);
     rain.setStrength(rainBlend);
     rain.update(dt, camera);
+    glassRain.value = rainBlend;
+    interiorLamp.update(dt, Boolean(hub.currentShopName()), camera);
     if ((hudTick += dt) > 0.1) {
       placeSync.tick();
       placeSync.perf();

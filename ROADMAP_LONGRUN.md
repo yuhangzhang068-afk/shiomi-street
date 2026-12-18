@@ -16,7 +16,7 @@
 - [x] EB.2 `docs/BORROW_LEDGER.csv`：seen ≥40、deep ≥14、smoke ≥10（真实 `logs/borrow/*.txt`）、load_bearing ≥7（真实依赖 + 集成路径）、base ≥2、skill_mcp ≥2
 - [x] EB.3 `docs/OWN_CODE_JUSTIFICATION.md`（每个自写 L0–L2 的 ≥5 候选与理由）
 - [x] EB.4 `docs/FUSION_ARCHITECTURE.md` + `docs/BORROW_RETRO.md`
-- [ ] EB.5 实际采用并接入：人物/道具（CC0 glTF 或成熟库）、寻路（three-pathfinding 或 yuka）、音频（Howler.js）、字体（Fontsource 自托管）、图标与 UI 组件；每个替换独立提交、测试全绿
+- [x] EB.5 实际采用并接入：人物/道具（CC0 glTF 或成熟库）、寻路（three-pathfinding 或 yuka）、音频（Howler.js）、字体（Fontsource 自托管）、图标与 UI 组件；每个替换独立提交、测试全绿（yuka/howler/nipplejs/Kenney CC0/Fontsource/ajv 已接入，见 `docs/FUSION_ARCHITECTURE.md`；图标为 24 枚原创 SVG，控件自绘无原生默认外观）
 - [x] EB.6 `make check`（或 `npm run gate`）调用 borrow_check 且通过
 
 ## E1 设计【约 2h】
@@ -25,44 +25,44 @@
 - [x] E1.2 `docs/design/BRIEF.md`：一句话视觉主张、3 个识别元素、1 个只此一家的交互
 - [x] E1.3 `docs/design/WIREFRAMES.md`：标题、HUD、对话、日记、地图、设置、暂停、店内互动，≥5 种原型、同原型 ≤40%；过 G1 红队线框评审
 - [x] E1.4 `docs/design/TOKENS.md` + 字体自托管 + `docs/design/ICONS.md`（≥24 原创/二次定制 SVG 图标）
-- [ ] E1.5 控件全部重绘（无原生默认控件）
+- [x] E1.5 控件全部重绘（无原生默认控件）（开关/滑杆/下拉/改键/滚动条/焦点环均为自绘样式，见 `style.css` 与 `docs/ACCESSIBILITY.md`）
 
 ## E2 世界系统【约 3h】
 
-- [ ] E2.1 `docs/WORLD_MODEL.md` + JSON schema：人物、作息表、关系、记忆、事件（可被 Otherline 引用）
-- [ ] E2.2 ≥12 个有名字人物按时间在街上/店里/家里移动（寻路库驱动）
-- [ ] E2.3 昼夜与天气循环 + 同一地点随时段变化的生活场景
-- [ ] E2.4 足迹日记：自动记录 + 存档（localStorage/IndexedDB），重开续上
+- [x] E2.1 `docs/WORLD_MODEL.md` + JSON schema：人物、作息表、关系、记忆、事件（可被 Otherline 引用）（`src/core/data/world_model.json` + schema，ajv 校验入 gate）
+- [x] E2.2 ≥12 个有名字人物按时间在街上/店里/家里移动（寻路库驱动）（Yuka 驱动 12 人；真机 4 秒采样 6 人移动，见 `docs/evidence/m1/playtest.json`）
+- [x] E2.3 昼夜与天气循环 + 同一地点随时段变化的生活场景（`src/engine/cycle.ts` + `src/core/scene.ts`，面板与 QA 同源）
+- [x] E2.4 足迹日记：自动记录 + 存档（localStorage/IndexedDB），重开续上（`src/core/journal.ts` + `src/engine/journalKeeper.ts`，E2E 刷新续上）
 
 ## E3 内容与互动【约 2h】
 
-- [ ] E3.1 每家店 ≥1 个小互动，共 ≥14 个
-- [ ] E3.2 每个有名字人物 ≥3 段对话，随熟悉度与时段变化
-- [ ] E3.3 对话面板对比度修复（锁定选项 ≥4.5:1）
-- [ ] E3.4 确定性规则内容；AI 接口默认关闭（假提供者），不编造店铺设定
+- [x] E3.1 每家店 ≥1 个小互动，共 ≥14 个（`src/core/data/shop_interactions.json` 22 家店各 1 条）
+- [x] E3.2 每个有名字人物 ≥3 段对话，随熟悉度与时段变化（`src/core/chat.ts` 规则树：时段开场 + 熟悉度分支 + 记忆）
+- [x] E3.3 对话面板对比度修复（锁定选项 ≥4.5:1）（锁定选项 8.49:1、提示 7.32:1；单测 `tests/unit/contrast.test.ts`）
+- [x] E3.4 确定性规则内容；AI 接口默认关闭（假提供者），不编造店铺设定（`src/core/chat.ts` 纯规则，无外部 AI 调用）
 
 ## E4 美术与声音【约 2h】
 
-- [ ] E4.1 替换低模人物与道具（成熟素材/库，登记来源与许可证）
-- [ ] E4.2 路灯/招牌/雨水/积水/玻璃反射/店内灯光升级
-- [ ] E4.3 音频系统：脚步随地面材质、环境声随位置/时段混合、店内 CC0 音乐，全部登记许可证
+- [x] E4.1 替换低模人物与道具（成熟素材/库，登记来源与许可证）（Kenney CC0 12 角色 + 5 道具，`docs/ASSETS.md`、台账 S30）
+- [x] E4.2 路灯/招牌/雨水/积水/玻璃反射/店内灯光升级（雨点涟漪粒子、玻璃雨痕、室内暖光、既有湿路面反射/暖灯/光晕）
+- [x] E4.3 音频系统：脚步随地面材质、环境声随位置/时段混合、店内 CC0 音乐，全部登记许可证（Howler；石材/木地板脚步、街景/雨/店内音乐随时段与内外混合；5 个自产 CC0 WAV）
 
 ## E5 手机与手柄【约 1h】
 
-- [ ] E5.1 触屏双摇杆（nipplejs 或成熟库）、手柄、灵敏度可调、低配画质档
-- [ ] E5.2 移动端 UI 自适应
+- [x] E5.1 触屏双摇杆（nipplejs 或成熟库）、手柄、灵敏度可调、低配画质档（nipplejs 双摇杆 + 手柄映射 + 灵敏度滑杆 + high/medium/low 档位与自动降档）
+- [x] E5.2 移动端 UI 自适应（390×844 布局与触屏控件，E2E 触屏用例 + `LATEST_HOME_mobile.png`）
 
 ## E6 性能【约 1h】
 
-- [ ] E6.1 真机 GPU 下 M 系列 Mac 60 fps、中配 30 fps 档位数据，写入 `docs/PERFORMANCE.md`（机型 + 渲染器）
-- [ ] E6.2 首屏加载 <5 s（本机）
+- [~] E6.1 真机 GPU 下 M 系列 Mac 60 fps、中配 30 fps 档位数据，写入 `docs/PERFORMANCE.md`（机型 + 渲染器）（Apple M5 Metal 60 fps 数据已写入；中配 30 fps 档位无实体机实测，原因见 `docs/KNOWN_ISSUES.md` 第 1 条）
+- [x] E6.2 首屏加载 <5 s（本机）（真机 Metal bootMs 约 0.6–0.8 s，见 `docs/evidence/m1/playtest.json`）
 - [ ] E6.3 30 分钟漫步内存不增长（自动化采样 + 证据）
 
 ## E7 工程化【约 1h】
 
-- [ ] E7.1 覆盖率阈值 + E2E（桌面 + 触屏仿真）+ CI
-- [ ] E7.2 `docs/THIRD_PARTY_LICENSES.md`（每个依赖：协议、可否商用、是否只调用）
-- [ ] E7.3 无障碍：字幕、键位重映射、对比度（axe-core 或等价检查）
+- [x] E7.1 覆盖率阈值 + E2E（桌面 + 触屏仿真）+ CI（15 条 E2E 含触屏 CDP 拖动；CI 增世界模型与借用台账步骤）
+- [x] E7.2 `docs/THIRD_PARTY_LICENSES.md`（每个依赖：协议、可否商用、是否只调用）
+- [x] E7.3 无障碍：字幕、键位重映射、对比度（axe-core 或等价检查）（自写 WCAG 公式单测覆盖 10 组配色，锁定选项 ≥4.5:1；未引入 axe-core，已在文档如实记录）
 
 ## E8 包装【约 1h】
 

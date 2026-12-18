@@ -9,6 +9,22 @@ export interface Lighting {
   update(blend: number, cameraZ: number, yaw: number, renderer: THREE.WebGLRenderer): void;
 }
 
+/** 店内暖光：进入可进店铺后随相机淡入，补足室内主光不足的角落。 */
+export function createInteriorLamp(scene: THREE.Scene): {
+  update(dt: number, inside: boolean, camera: THREE.Camera): void;
+} {
+  const lamp = new THREE.PointLight(0xffc98a, 0, 10, 2);
+  scene.add(lamp);
+  let mix = 0;
+  return {
+    update(dt, inside, camera) {
+      mix += ((inside ? 1 : 0) - mix) * Math.min(1, dt * 3);
+      lamp.intensity = mix * 9;
+      lamp.position.set(camera.position.x, 2.35, camera.position.z);
+    },
+  };
+}
+
 export function setupLighting(scene: THREE.Scene): Lighting {
   const hemi = new THREE.HemisphereLight(0xc1d4f2, 0xa98674, 1.05);
   scene.add(hemi);

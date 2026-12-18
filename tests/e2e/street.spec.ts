@@ -203,11 +203,16 @@ test('对话：靠近米娜出现提示，按 E 打开对话树并逐项选择�
   await startWalk(page);
   // 街坊分块按需加载，等 Yuka 驱动的 12 位街坊就绪后再取坐标。
   await expect.poll(async () => (await readQa(page)).npcsReady, { timeout: 45_000 }).toBe(true);
-  const mina = await page.evaluate(() => (window as unknown as QaWindow).streetQA!().npcs['mina']!);
-  await page.evaluate(({ x, z }) => (window as unknown as QaWindow).streetQA!.teleport(x + 0.9, z + 0.9), {
-    x: mina.x,
-    z: mina.z,
-  });
+  // 街坊按作息在附近踱步，米娜会移动：每次用她的最新坐标传送到身边，直到提示命中她。
+  for (let attempt = 0; attempt < 12; attempt += 1) {
+    const mina = await page.evaluate(() => (window as unknown as QaWindow).streetQA!().npcs['mina']!);
+    await page.evaluate(({ x, z }) => (window as unknown as QaWindow).streetQA!.teleport(x, z), {
+      x: mina.x,
+      z: mina.z,
+    });
+    await page.waitForTimeout(250);
+    if ((await readQa(page)).prompt.includes('米娜')) break;
+  }
   await expect.poll(async () => (await readQa(page)).prompt).toContain('米娜');
   await page.keyboard.press('KeyE');
   await expect(page.locator('#sheet')).toBeVisible();
@@ -226,7 +231,12 @@ test('对话：靠近米娜出现提示，按 E 打开对话树并逐项选择�
 test('收集：靠近街上明信片按 E 拾取并计入存档状态', async ({ page }) => {
   await openGame(page);
   await startWalk(page);
-  await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(3.2, 72));
+  // 明信片在街边，踱步的街坊偶尔会靠近；若提示被街坊占用则重新传送，直到明信片成为最近目标。
+  for (let attempt = 0; attempt < 15; attempt += 1) {
+    await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(3.2, 72));
+    await page.waitForTimeout(300);
+    if ((await readQa(page)).prompt.includes('明信片')) break;
+  }
   await expect.poll(async () => (await readQa(page)).prompt).toContain('明信片');
   await page.keyboard.press('KeyE');
   await expect.poll(async () => (await readQa(page)).collected).toContain('street-postcard');
@@ -334,4 +344,40 @@ test('足迹日记：店内小互动写入日记，刷新后仍然存在', async
   await page.waitForFunction(() => Boolean((window as unknown as QaWindow).streetQA), null, { timeout: 120_000 });
   const after = (await readQa(page)).journal.entries.map((e) => e.id);
   for (const id of before) expect(after).toContain(id);
+});
+
+test('触屏：移动端显示双摇杆与奔跑键，拖动左摇杆前进并实时更新位置', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await context.newPage();
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('/?qa');
+  await page.waitForFunction(() => Boolean((window as unknown as QaWindow).streetQA), null, { timeout: 120_000 });
+  await expect(page.locator('#loading')).toBeHidden();
+  await page.locator('#start').click();
+  await expect.poll(async () => (await readQa(page)).playing, { timeout: 15_000 }).toBe(true);
+  await expect(page.locator('#touch')).toBeVisible();
+  await expect(page.locator('#move-zone')).toBeVisible();
+  await expect(page.locator('#look-zone')).toBeVisible();
+  await expect(page.locator('#run')).toBeVisible();
+  const box = await page.locator('#move-zone').boundingBox();
+  if (!box) throw new Error('move zone has no box');
+  const cdp = await context.newCDPSession(page);
+  const cx = box.x + box.width / 2;
+  const cy = box.y + box.height / 2;
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: cx, y: cy, id: 1 }] });
+  await expect(page.locator('#move-zone .joystick').first()).toBeAttached({ timeout: 15_000 });
+  const z0 = (await readQa(page)).z;
+  // 持续推住摇杆并轮询位移，避免软件渲染/机器繁忙时固定等待时间不够造成误判。
+  for (let i = 0; i < 8; i += 1) {
+    await cdp.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x: cx, y: cy - 40 - i * 3, id: 1 }],
+    });
+    await page.waitForTimeout(150);
+  }
+  await expect.poll(async () => Math.abs((await readQa(page)).z - z0), { timeout: 20_000 }).toBeGreaterThan(0.15);
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  expect(errors).toEqual([]);
+  await context.close();
 });

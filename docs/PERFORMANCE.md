@@ -1,6 +1,16 @@
-# 性能报告（D1）
+# 性能报告（G1）
 
-## 真机 GPU 实测（2026-12-18，E0）
+## 真机 GPU 实测（2026-12-18，G1 · `docs/evidence/m1/playtest.json`）
+
+- 机型：Apple M5（8 核 GPU，Metal 4）；浏览器：Chromium 160.0.8195.19 有头模式，`--use-angle=metal`。
+- WebGL 渲染器：`ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)`（WebGL 2.0），**非软件渲染**。
+- 桌面 1440×900：首屏 `bootMs = 657 ms`；站立 rAF 60.05 fps（`streetQA().fps = 60.0`，draws 205，triangles 464,222）；走街 rAF 60.08 fps（`fps = 60.03`，draws 208，triangles 486,430）；qualityTier=high。
+- 12 位街坊：4 秒采样 6 人发生位移（`npcs.movedWithin4s = 6`）；灯里咖啡店内小互动写入 3 条日记；与米娜对话熟悉度 1、日记 4 条；5 个音频文件均被请求。
+- 移动端 390×844（触屏仿真）：`bootMs = 601 ms`，draws 193，triangles 461,574，qualityTier=high，触屏控件可见。
+- 档位说明：high / medium / low 三档与自动降档由 `src/core/performance.ts`、`src/engine/qualitySampler.ts` 实现并有单测；**未在独立中配实体设备上实测 30 fps 档位**（当前 M5 在高档即达 60 fps，自动降档不会触发），该缺口记录在 `docs/KNOWN_ISSUES.md`。
+- 证据：`docs/evidence/m1/playtest.json`、`docs/evidence/m1/01-title-desktop.png` … `05-mobile-walk.png`、`docs/screenshots/LATEST_*.png`。
+
+## 真机 GPU 实测（2026-12-18，E0 基线，保留对照）
 
 - 机型：Apple M5（8 核 GPU，Metal 4）；浏览器：Chromium 160.0.8195.19 有头模式，`--use-angle=metal`。
 - WebGL 渲染器：`ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)`（WebGL 2.0），**非软件渲染**。
@@ -48,15 +58,15 @@
 
 | 指标             | 实测      | 预算   | 说明                                                                                            |
 | ---------------- | --------- | ------ | ----------------------------------------------------------------------------------------------- |
-| JS 首屏包 gzip   | 208.15 kB | 215 kB | 通过；含 three、世界模型、12 位街坊作息、22 家店互动与日记面板                                  |
-| JS 按需分块 gzip | 33.50 kB  | 40 kB  | 通过；`npcs` 17.1 + `howlerEngine` 10.0 + `touchJoysticks` 6.4                                  |
-| 3D 模型分块 gzip | 14.91 kB  | 20 kB  | 通过；`GLTFLoader` 13.2 + `characterModels` 1.0 + `gltfProps` 0.7（模型本体在 `public/assets`） |
+| JS 首屏包 gzip   | 208.61 kB | 215 kB | 通过；含 three、世界模型、12 位街坊作息、22 家店互动与日记面板                                  |
+| JS 按需分块 gzip | 33.77 kB  | 40 kB  | 通过；`npcs` 17.1 + `howlerEngine` 10.0 + `touchJoysticks` 6.4                                  |
+| 3D 模型分块 gzip | 15.13 kB  | 20 kB  | 通过；`GLTFLoader` 13.2 + `characterModels` 1.0 + `gltfProps` 0.7（模型本体在 `public/assets`） |
 | CSS gzip         | 4.55 kB   | 15 kB  | 通过                                                                                            |
 | HTML gzip        | 1.46 kB   | 5 kB   | 通过                                                                                            |
 
-预算变更记录：首屏包由 200 kB 调至 215 kB（实测 208.15 kB）。原因是 E2/E3 新增世界模型与 22 家店互动/日记内容，
+预算变更记录：首屏包由 200 kB 调至 215 kB（实测 208.61 kB）。原因是 E2/E3 新增世界模型与 22 家店互动/日记内容，
 较上一轮 190.84 kB 增长约 17 kB gzip（约 9%），仍属内容增量；已在此记录，不做「未超原预算」宣称。
-3D 模型加载拆成独立分块（GLTFLoader + 两个适配层共 14.91 kB），不进入首屏。
+3D 模型加载拆成独立分块（GLTFLoader + 两个适配层共 15.13 kB），不进入首屏。
 模型本体为 12 个角色 glb（约 3.0 MB）与 5 个道具 glb（约 48 kB），在首帧后按需并行加载；
 加载完成前街坊以程序化人形呈现，不阻塞首屏与操作。
 

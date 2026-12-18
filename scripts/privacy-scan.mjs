@@ -20,6 +20,7 @@ const ALLOW_URL = [
   /^https?:\/\/threejs\.org\//,
   /^https?:\/\/github\.com\//,
   /^https:\/\/kenney\.nl(\/|$)/, // CC0 素材作者官网
+  /^https:\/\/fontsource\.org\//, // 自托管字体来源官网
   /^https:\/\/creativecommons\.org\//, // CC0 许可证说明
   /^https:\/\/cdn\.jsdelivr\.net\//, // 素材镜像下载地址（日志留档）
   /^https:\/\/yuhangzhang068-afk\.github\.io\//, // 作者自己公开发布的 GitHub Pages 站点

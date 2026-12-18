@@ -354,7 +354,7 @@ kbd:first-child {
   justify-content: space-between;
 }
 .sheet-top .kicker {
-  color: #8c6855;
+  color: #7d5a47;
 }
 .sheet-top button {
   background: none;
@@ -387,13 +387,13 @@ h2 {
 }
 .directory small {
   font: 11px monospace;
-  color: #8e7459;
+  color: #7a5f45;
   margin-right: 8px;
 }
 .directory em {
   font-style: normal;
   font-size: 10px;
-  color: #38766c;
+  color: #2f6a60;
   margin-left: 6px;
 }
 #sheet-body dl {

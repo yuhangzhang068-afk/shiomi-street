@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 
 export const panes: THREE.Mesh[] = [];
+/** 玻璃上的雨痕强度（0 晴..1 雨），由主循环随天气插值写入。 */
+export const glassRain = { value: 0 };
 const glazings: number[][] = [];
 
 export function addGlass(x: number, z: number, y: number, w: number, h: number, side: number): void {
@@ -25,10 +27,10 @@ export function createGlass(scene: THREE.Scene, night: { value: number }): void 
     side: THREE.DoubleSide,
     transparent: true,
     depthWrite: false,
-    uniforms: { night },
+    uniforms: { night, rain: glassRain },
     vertexShader: `
  varying vec3 p;void main(){p=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
-    fragmentShader: `varying vec3 p;uniform float night;
+    fragmentShader: `varying vec3 p;uniform float night;uniform float rain;
  void main(){
  vec3 d=normalize(p-cameraPosition);d.x=-d.x;
  float t=(-sign(p.x)*9.-p.x)/(abs(d.x)<.001?.001:d.x);
@@ -40,7 +42,11 @@ export function createGlass(scene: THREE.Scene, night: { value: number }): void 
  vec3 wall=mix(vec3(.18,.24,.28),vec3(.68,.60,.47),win*glow);
  vec3 reflected=mix(wall,mix(vec3(.19,.24,.25),vec3(.82,.59,.37),smoothstep(.1,.8,cell.x)),ground);
  float fres=pow(1.-abs(d.x),2.);
- float alpha=.075+.28*fres;
+ // 雨天：玻璃上增加冷色纵向雨痕与轻微雾化，晴夜保持原有暖窗反射
+ float streak=smoothstep(.55,.95,sin(hit.z*38.+sin(hit.y*2.6+night*5.)*1.4)*.5+.5);
+ vec3 rainy=reflected*vec3(.82,.90,1.)+vec3(.06,.08,.10)*streak;
+ reflected=mix(reflected,rainy,rain*.75);
+ float alpha=.075+.28*fres+rain*.05;
  gl_FragColor=vec4(reflected*(1.-.20*night),alpha);
  }`,
   });

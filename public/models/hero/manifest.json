@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "units": "meters",
+  "up": "+Y",
+  "forward": "+Z (south, facing arriving walker)",
+  "origin": "bottom-center",
+  "maxTrianglesPerAsset": 30000,
+  "textureMaxSize": 2048,
+  "compression": "draco + ktx2 (or webp fallback)",
+  "assets": [
+    {
+      "name": "bridge",
+      "file": "hero_bridge.glb",
+      "anchor": [0, 0, -128],
+      "bbox": [7.6, 9.5, 58],
+      "triangles": 0,
+      "license": "CC0-1.0",
+      "source": "author/Claude Blender original (pending)",
+      "status": "placeholder"
+    },
+    {
+      "name": "torii_steps",
+      "file": "hero_torii_steps.glb",
+      "anchor": [0, 0, -160],
+      "bbox": [9.0, 8.5, 48],
+      "triangles": 0,
+      "license": "CC0-1.0",
+      "source": "author/Claude Blender original (pending)",
+      "status": "placeholder"
+    },
+    {
+      "name": "castle",
+      "file": "hero_castle.glb",
+      "anchor": [0, 15, -304],
+      "bbox": [26, 20, 26],
+      "triangles": 0,
+      "license": "CC0-1.0",
+      "source": "author/Claude Blender original (pending)",
+      "status": "placeholder"
+    },
+    {
+      "name": "lamps",
+      "file": "hero_lamps.glb",
+      "anchor": [0, 0, -128],
+      "bbox": [8.0, 4.5, 2.0],
+      "triangles": 0,
+      "license": "CC0-1.0",
+      "source": "author/Claude Blender original (pending)",
+      "status": "placeholder"
+    },
+    {
+      "name": "shop_akari",
+      "file": "hero_shop_akari.glb",
+      "anchor": [-9.2, 0, 92],
+      "bbox": [4.0, 12.5, 16.0],
+      "triangles": 0,
+      "license": "CC0-1.0",
+      "source": "author/Claude Blender original (pending)",
+      "status": "placeholder"
+    },
+    {
+      "name": "shop_sen",
+      "file": "hero_shop_sen.glb",
+      "anchor": [-9.2, 0, 59.5],
+      "bbox": [4.0, 14.0, 21.0],
+      "triangles": 0,
+      "license": "CC0-1.0",
+      "source": "author/Claude Blender original (pending)",
+      "status": "placeholder"
+    },
+    {
+      "name": "shop_ushio",
+      "file": "hero_shop_ushio.glb",
+      "anchor": [9.2, 0, 91],
+      "bbox": [4.0, 11.0, 18.0],
+      "triangles": 0,
+      "license": "CC0-1.0",
+      "source": "author/Claude Blender original (pending)",
+      "status": "placeholder"
+    }
+  ]
+}

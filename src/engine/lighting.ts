@@ -60,7 +60,8 @@ export function setupLighting(scene: THREE.Scene): Lighting {
         shadowZ = cameraZ;
         const z = shadowZ - 8 * Math.cos(yaw);
         sun.target.position.set(0, 0, z);
-        sun.position.set(-34, 52, z + 25);
+        // 高角度侧光：让西侧楼影落在人行道与路缘，而不是横跨整条街面（见 docs/design/SHADOWS.md）。
+        sun.position.set(-12, 62, z + 16);
         renderer.shadowMap.needsUpdate = true;
       }
     },

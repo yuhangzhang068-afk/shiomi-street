@@ -1,0 +1,153 @@
+{
+  "milestone": "v2",
+  "startedAt": "2026-12-18T17:59:24.419Z",
+  "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
+    "vendor": "Google Inc. (Apple)",
+    "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+  },
+  "steps": [],
+  "browserVersion": "160.0.8195.19",
+  "isMetal": true,
+  "bootMs": 783,
+  "title": {
+    "shops": 22,
+    "qualityTier": "high",
+    "ratio": 1
+  },
+  "rafFpsIdle": {
+    "frames": 241,
+    "ms": 4005,
+    "fps": 60.17
+  },
+  "idle": {
+    "fps": 60.02242596134822,
+    "draws": 251,
+    "triangles": 459067,
+    "qualityTier": "high",
+    "humanoids": 0
+  },
+  "rafFpsWalk": {
+    "frames": 181,
+    "ms": 3011,
+    "fps": 60.11
+  },
+  "walk": {
+    "x": -0.439753508863016,
+    "z": 95.04134494407589,
+    "location": "南街入口",
+    "draws": 252,
+    "triangles": 483463,
+    "fps": 59.996000266648906
+  },
+  "shop": {
+    "name": "灯里咖啡",
+    "strangerNote": "店主留言傍晚的灯里咖啡飘出烘豆香，灯也亮了。",
+    "familiarNote": "店主留言灯里咖啡的老主顾会先在门口闻一闻。傍晚的灯里咖啡飘出烘豆香，灯也亮了。",
+    "journalEntries": 4,
+    "familiarity": 1
+  },
+  "path": {
+    "bridge": {
+      "y": 1.69,
+      "location": "北街广场",
+      "chunks": {
+        "loaded": [
+          "street",
+          "bridge"
+        ],
+        "fallback": [
+          "bridge"
+        ],
+        "heroLoaded": []
+      },
+      "humanoids": 0,
+      "draws": 79,
+      "triangles": 136257,
+      "fps": 57.29513657561626
+    },
+    "shrine": {
+      "y": 3.82,
+      "location": "潮见神社",
+      "chunks": {
+        "loaded": [
+          "street",
+          "bridge",
+          "shrine"
+        ],
+        "fallback": [
+          "bridge",
+          "shrine"
+        ],
+        "heroLoaded": []
+      },
+      "humanoids": 0,
+      "draws": 46,
+      "triangles": 4847,
+      "fps": 60.077903215158294
+    },
+    "hillside": {
+      "y": 10.95,
+      "location": "山坡小径",
+      "chunks": {
+        "loaded": [
+          "street",
+          "shrine",
+          "hillside",
+          "castle"
+        ],
+        "fallback": [
+          "bridge",
+          "shrine",
+          "castle"
+        ],
+        "heroLoaded": []
+      },
+      "humanoids": 0,
+      "draws": 48,
+      "triangles": 5469,
+      "fps": 54.66666666666664
+    },
+    "castle": {
+      "y": 16.69,
+      "location": "灯守古堡",
+      "chunks": {
+        "loaded": [
+          "street",
+          "shrine",
+          "hillside",
+          "castle"
+        ],
+        "fallback": [
+          "bridge",
+          "shrine",
+          "castle"
+        ],
+        "heroLoaded": []
+      },
+      "humanoids": 0,
+      "draws": 38,
+      "triangles": 3717,
+      "fps": 55.99999999999999
+    }
+  },
+  "audio": {
+    "requestedFiles": [
+      "street-loop.wav",
+      "rain-loop.wav",
+      "interior-music.wav",
+      "step-stone.wav",
+      "step-wood.wav"
+    ]
+  },
+  "mobile": {
+    "bootMs": 418,
+    "draws": 222,
+    "triangles": 455741,
+    "qualityTier": "high",
+    "touchVisible": true,
+    "joystickCount": 0,
+    "humanoids": 0
+  },
+  "finishedAt": "2026-12-18T17:59:55.649Z"
+}

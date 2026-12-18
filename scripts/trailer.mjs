@@ -69,26 +69,13 @@ try {
   await sleep(2600);
   await page.keyboard.press('Escape');
   await sleep(500);
-  // 34–42 s：与米娜对话
-  for (let i = 0; i < 10; i += 1) {
-    const mina = await page.evaluate(() => window.streetQA().npcs['mina']);
-    await page.evaluate(({ x, z }) => window.streetQA.teleport(x, z), { x: mina.x, z: mina.z });
-    await sleep(220);
-    if ((await page.evaluate(() => window.streetQA().prompt)).includes('米娜')) break;
-  }
-  await page.keyboard.press('KeyE');
-  await sleep(1400);
-  const choices = page.locator('#sheet .choice:not(:disabled)');
-  if ((await choices.count()) > 0) {
-    await choices.first().click();
-    await sleep(1600);
-    if ((await page.locator('#sheet .choice:not(:disabled)').count()) > 0) {
-      await page.locator('#sheet .choice:not(:disabled)').first().click();
-      await sleep(1400);
-    }
-  }
-  await page.keyboard.press('Escape');
-  await sleep(500);
+  // 34–42 s：走上石桥，看鸟居与山顶古堡
+  await page.evaluate(() => window.streetQA.teleport(0, -92, 0));
+  await sleep(900);
+  await page.keyboard.down('KeyW');
+  await sleep(3200);
+  await page.keyboard.up('KeyW');
+  await sleep(1200);
   // 42–50 s：足迹日记 + 街区导览
   await page.keyboard.press('KeyB');
   await sleep(3200);

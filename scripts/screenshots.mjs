@@ -14,17 +14,6 @@ async function qa(page) {
   return page.evaluate(() => (window.streetQA ? window.streetQA() : null));
 }
 
-async function approachMina(page) {
-  await page.waitForFunction(() => window.streetQA().npcsReady === true, null, { timeout: 45000 });
-  for (let attempt = 0; attempt < 15; attempt += 1) {
-    const mina = await page.evaluate(() => window.streetQA().npcs.mina);
-    await page.evaluate(({ x, z }) => window.streetQA.teleport(x, z, 0), mina);
-    await page.waitForTimeout(250);
-    if ((await qa(page)).prompt.includes('米娜')) return true;
-  }
-  return false;
-}
-
 const log = [];
 try {
   await sleep(2500);
@@ -45,7 +34,6 @@ try {
 
   await page.locator('#start').click();
   await page.waitForFunction(() => window.streetQA().playing === true, null, { timeout: 15000 });
-  await page.waitForFunction(() => window.streetQA().npcsReady === true, null, { timeout: 45000 });
 
   // 02 室内：灯里咖啡（等“雨中漫步”成就提示淡出）
   await page.evaluate(() => window.streetQA.teleport(-11.2, 97.2, Math.PI / 2));
@@ -53,16 +41,21 @@ try {
   await page.screenshot({ path: `${SHOTS}/02-cafe-interior.png` });
   log.push(`02-cafe-interior (${(await qa(page)).shop})`);
 
-  // 03 对话：靠近米娜打开对话树
-  if (await approachMina(page)) {
-    await page.keyboard.press('KeyE');
-    await page.waitForSelector('#sheet [data-choice]', { timeout: 15000 });
-    await sleep(350);
-    await page.screenshot({ path: `${SHOTS}/03-dialogue.png` });
-    log.push('03-dialogue');
-    await page.keyboard.press('Escape');
-    await page.waitForFunction(() => window.streetQA().sheet === null, null, { timeout: 15000 });
-  }
+  // 03 店主留言：店内小互动面板（替代已删除的 NPC 对话）
+  await page.evaluate(() => window.streetQA.teleport(-11.2, 97.2, Math.PI / 2));
+  await sleep(600);
+  await page.keyboard.press('KeyE');
+  await page.waitForSelector('#sheet [data-shop-action]', { timeout: 15000 });
+  await sleep(500);
+  await page
+    .locator('#sheet [data-shop-action]')
+    .first()
+    .evaluate((el) => el.click());
+  await sleep(500);
+  await page.screenshot({ path: `${SHOTS}/03-keeper-note.png` });
+  log.push('03-keeper-note');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => window.streetQA().sheet === null, null, { timeout: 15000 });
 
   // 04 任务面板
   await page.keyboard.press('KeyJ');
@@ -128,7 +121,6 @@ try {
   await mpage.locator('#loading').waitFor({ state: 'hidden', timeout: 60000 });
   await mpage.locator('#start').click();
   await mpage.waitForFunction(() => window.streetQA().playing === true, null, { timeout: 15000 });
-  await mpage.waitForFunction(() => window.streetQA().npcsReady === true, null, { timeout: 45000 });
   await mpage.evaluate(() => window.streetQA.teleport(-11.2, 97.2, Math.PI / 2));
   await sleep(2600);
   await mpage.screenshot({ path: `${SHOTS}/09-mobile-interior.png` });

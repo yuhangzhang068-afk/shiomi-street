@@ -1,11 +1,11 @@
-// 里程碑真机取证：有头 Chromium + Metal，记录渲染器、首屏、帧率、街坊作息、店内互动、对话与音频资源请求，
-// 并刷新 docs/screenshots/LATEST_*.png（真实运行产物，不是示意图）。
-// 用法：node scripts/milestone-playtest.mjs <里程碑目录名，默认 m1>
+// V2 里程碑真机取证：有头 Chromium + Metal，记录渲染器、首屏、帧率、生活痕迹、店主留言、世界路径 chunks 与音频请求，
+// 并刷新 docs/screenshots/LATEST_*.png、V2_VISTA_*.png 与 docs/evidence/<milestone>/ 截图。
+// 用法：node scripts/milestone-playtest.mjs <里程碑目录名，默认 v2>
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
 import { writeFileSync, mkdirSync } from 'node:fs';
 
-const MILESTONE = process.argv[2] ?? 'm1';
+const MILESTONE = process.argv[2] ?? 'v2';
 const PORT = 4340;
 const OUT = `docs/evidence/${MILESTONE}`;
 const SHOTS = 'docs/screenshots';
@@ -69,7 +69,7 @@ try {
   });
   result.isMetal = Boolean(result.gpu && /Metal/i.test(String(result.gpu.renderer)));
   await page.locator('#loading').waitFor({ state: 'hidden', timeout: 30000 });
-  await sleep(500);
+  await sleep(600);
   let st = await qa(page);
   result.bootMs = st?.bootMs ?? null;
   result.title = { shops: st?.shops, qualityTier: st?.qualityTier, ratio: st?.ratio };
@@ -78,71 +78,87 @@ try {
 
   await page.locator('#start').click();
   await page.waitForFunction(() => window.streetQA && window.streetQA().playing === true, null, { timeout: 15000 });
-  await page.waitForFunction(() => window.streetQA && window.streetQA().npcsReady === true, null, { timeout: 15000 });
+  await page.waitForFunction(() => window.streetQA && window.streetQA().chunks.loaded.includes('street'), null, {
+    timeout: 15000,
+  });
   result.rafFpsIdle = await rafFps(page);
   st = await qa(page);
-  result.idle = { fps: st.fps, draws: st.draws, triangles: st.triangles, qualityTier: st.qualityTier };
+  result.idle = {
+    fps: st.fps,
+    draws: st.draws,
+    triangles: st.triangles,
+    qualityTier: st.qualityTier,
+    humanoids: st.humanoids,
+  };
 
-  // 街坊作息：间隔 4 秒两次采样，统计发生位移的人数
-  const before = st.npcs;
+  // 街面行走 + 街景 vista
   await page.keyboard.down('KeyW');
   await sleep(1600);
   await page.keyboard.up('KeyW');
   result.rafFpsWalk = await rafFps(page, 3000);
   st = await qa(page);
-  const after = st.npcs;
-  const moved = Object.keys(after).filter((id) => {
-    const a = before[id];
-    const b = after[id];
-    return a && b && Math.hypot(b.x - a.x, b.z - a.z) > 0.05;
-  });
-  result.npcs = {
-    count: Object.keys(after).length,
-    movedWithin4s: moved.length,
-    sample: Object.fromEntries(Object.entries(after).slice(0, 4)),
-    worldMinutes: st.worldMinutes,
-  };
   result.walk = { x: st.x, z: st.z, location: st.location, draws: st.draws, triangles: st.triangles, fps: st.fps };
+  await page.evaluate(() => window.streetQA.teleport(0.55, 95, 0));
+  await sleep(900);
   await page.screenshot({ path: `${SHOTS}/LATEST_CORE_desktop.png` });
+  await page.screenshot({ path: `${SHOTS}/V2_VISTA_street.png` });
   await page.screenshot({ path: `${OUT}/02-street-desktop.png` });
 
-  // 店内小互动：传送到灯里咖啡店内，按 E 打开互动面板并执行
-  await page.evaluate(() => window.streetQA.teleport(-10.9, 95.68, 0));
+  // 店内小互动 + 店主留言
+  await page.evaluate(() => window.streetQA.teleport(-11.2, 97.2, 0));
   await page.waitForFunction(() => window.streetQA().shop !== null, null, { timeout: 10000 });
   const shopName = (await qa(page)).shop;
   await page.keyboard.press('KeyE');
-  await sleep(600);
-  if ((await page.locator('#sheet [data-shop-action]').count()) === 0) await page.keyboard.press('KeyE');
   await page.waitForSelector('#sheet [data-shop-action]', { timeout: 10000 });
   await page.screenshot({ path: `${OUT}/03-shop-interaction.png` });
+  const strangerNote = (await page.locator('#sheet .keeper-note').textContent()) ?? '';
   await page.locator('#sheet [data-shop-action]').first().click();
   await sleep(400);
+  await page.screenshot({ path: `${OUT}/04-keeper-note.png` });
   st = await qa(page);
   result.shop = {
     name: shopName,
+    strangerNote,
+    familiarNote: (await page.locator('#sheet .keeper-note').textContent()) ?? '',
     journalEntries: st.journal.entries.length,
-    latest: st.journal.entries[0] ?? null,
+    familiarity: st.journal.familiarity[shopName ?? ''] ?? 0,
   };
   await page.locator('#close').click();
   await sleep(300);
 
-  // 对话：靠近第一位街坊，按 E 打开熟悉度对话树并逐层选择
-  const first = Object.entries((await qa(page)).npcs)[0];
-  await page.evaluate(({ x, z }) => window.streetQA.teleport(x + 0.9, z + 0.9, 0), { x: first[1].x, z: first[1].z });
-  await page.waitForFunction(() => (window.streetQA().prompt || '').length > 0, null, { timeout: 10000 });
-  result.dialogue = { npc: first[0], prompt: (await qa(page)).prompt };
-  await page.keyboard.press('KeyE');
-  await page.waitForSelector('#sheet [data-choice]', { timeout: 10000 });
-  await page.screenshot({ path: `${OUT}/04-dialogue.png` });
-  for (let i = 0; i < 6; i += 1) {
-    if (!(await page.locator('#sheet').isVisible())) break;
-    const choices = page.locator('#sheet [data-choice]');
-    if ((await choices.count()) === 0) break;
-    await choices.first().click();
+  // 世界路径：桥 / 神社 / 山坡 / 古堡（chunk 加载、回退与无人类）
+  const vistas = [
+    ['bridge', 0, -92, 0],
+    ['shrine', 0, -172, 0],
+    ['hillside', 2.5, -230, 0],
+    ['castle', 0, -264, 0],
+  ];
+  result.path = {};
+  for (const [name, x, z, yaw] of vistas) {
+    await page.evaluate(([px, pz, py]) => window.streetQA.teleport(px, pz, py), [x, z, yaw]);
+    await sleep(1300);
+    const s = await qa(page);
+    result.path[name] = {
+      y: Number(s.y.toFixed(2)),
+      location: s.location,
+      chunks: s.chunks,
+      humanoids: s.humanoids,
+      draws: s.draws,
+      triangles: s.triangles,
+      fps: s.fps,
+    };
+    const file =
+      name === 'bridge'
+        ? '06-bridge'
+        : name === 'shrine'
+          ? '07-shrine'
+          : name === 'hillside'
+            ? '08-hillside'
+            : '09-castle';
+    await page.screenshot({ path: `${OUT}/${file}.png` });
+    if (name === 'bridge') await page.screenshot({ path: `${SHOTS}/V2_VISTA_bridge.png` });
+    if (name === 'castle') await page.screenshot({ path: `${SHOTS}/V2_VISTA_castle.png` });
   }
-  st = await qa(page);
-  result.dialogue.familiarity = st.journal.familiarity[first[0]] ?? 0;
-  result.dialogue.journalEntries = st.journal.entries.length;
 
   // 音频：点击环境声按钮，Howler 引擎按需加载并请求 CC0 素材
   await page.locator('#audio').click();
@@ -161,7 +177,7 @@ try {
   mpage.on('pageerror', (e) => result.steps.push({ step: 'mobile-pageerror', error: String(e) }));
   await mpage.goto(`http://127.0.0.1:${PORT}/?qa`);
   await mpage.locator('#loading').waitFor({ state: 'hidden', timeout: 30000 });
-  await sleep(500);
+  await sleep(600);
   await mpage.screenshot({ path: `${SHOTS}/LATEST_HOME_mobile.png` });
   await mpage.locator('#start').click();
   await mpage.waitForFunction(() => window.streetQA && window.streetQA().playing === true, null, { timeout: 15000 });
@@ -174,6 +190,7 @@ try {
     qualityTier: mst.qualityTier,
     touchVisible: await mpage.locator('#touch').isVisible(),
     joystickCount: await mpage.locator('#touch .nipple').count(),
+    humanoids: mst.humanoids,
   };
   await mpage.screenshot({ path: `${OUT}/05-mobile-walk.png` });
   await mobile.close();

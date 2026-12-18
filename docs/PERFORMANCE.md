@@ -1,6 +1,18 @@
-# 性能报告（G1）
+# 性能报告（V2）
 
-## 真机 GPU 实测（2026-12-18，G1 · `docs/evidence/m1/playtest.json`）
+## 真机 GPU 实测（2026-12-19，V2 · `docs/evidence/v2/playtest.json`）
+
+- 机型：Apple M5（8 核 GPU，Metal 4）；浏览器：Chromium 160.0.8195.19 有头模式，`--use-angle=metal`。
+- WebGL 渲染器：`ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)`（WebGL 2.0），**非软件渲染**。
+- 桌面 1440×900：首屏 `bootMs = 783 ms`；站立 rAF 60.17 fps（`fps 60.02`，draws 251，triangles 459,067）；走街 rAF 60.11 fps；qualityTier=high；`humanoids: 0`。
+- 世界路径各机位：石桥 57.3 fps（draws 79，tris 136,257）、神社 60.1 fps（46 / 4,847）、山坡 54.7 fps（48 / 5,469）、古堡 56.0 fps（38 / 3,717）；`chunks.fallback = [bridge, shrine, castle]`、`heroLoaded = []` 符合 hero 未交付预期。
+- 生活痕迹与店主留言：灯里咖啡陌生档→点头档留言变化并写入日记；5 个音频文件均被请求。
+- 移动端 390×844（触屏仿真）：`bootMs = 418 ms`，draws 222，triangles 455,741，qualityTier=high，触屏控件可见，`humanoids: 0`。
+- 路径自动走通：`scripts/path-walk.mjs` 77.14 s 到古堡庭院（z=-288.64，y 1.67→16.71），0 错误；步行 2.55 m/s 约 152 s。
+- 证据：`docs/evidence/v2/playtest.json`、`path-walk.json`、`stranger-loop.json`、`teaser.json`、`teaser-10s.webm`、`06-bridge.png`…`09-castle.png`。
+- 说明：Bloom 由 postprocessing 动态导入，`renderer.info.autoReset=false` 后每帧 reset，draws 读数含 composer 多 pass，故较 G1 的 ~210 增至 ~251（预算 220 的 withinBudget 判定仅影响性能面板提示，不触发降档；是否上调预算见 `KNOWN_ISSUES.md`）。
+
+## 真机 GPU 实测（2026-12-18，G1 · `docs/evidence/m1/playtest.json`，历史对照）
 
 - 机型：Apple M5（8 核 GPU，Metal 4）；浏览器：Chromium 160.0.8195.19 有头模式，`--use-angle=metal`。
 - WebGL 渲染器：`ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)`（WebGL 2.0），**非软件渲染**。
@@ -23,16 +35,16 @@
 
 ## 预算（`src/core/performance.ts`）
 
-| 指标                     | 预算                             | 说明                                                                    |
-| ------------------------ | -------------------------------- | ----------------------------------------------------------------------- |
-| 帧率目标                 | 45 FPS                           | 低于时计入慢帧并触发降档                                                |
-| 绘制调用                 | ≤ 220 / 帧                       | 超限判定 withinBudget=false                                             |
-| JS 堆内存                | ≤ 256 MB                         | 仅 Chromium `performance.memory` 可用时读取                             |
-| 画质档位 pixelRatio 上限 | high 1.55 / medium 1.1 / low 0.8 | 只降不升；连续慢帧再乘 0.85，下限 0.76                                  |
-| JS 首屏包                | 215 kB gzip                      | size-limit 门禁（`dist/assets/index-*.js`，2026-12-18 由 200 调至 215） |
-| JS 按需分块              | 40 kB gzip                       | 街坊(Yuka) / 音频(Howler) / 触屏摇杆(nipplejs)                          |
-| 3D 模型按需分块          | 20 kB gzip                       | GLTFLoader / CC0 人物 / CC0 道具（模型本体在 `public/assets`）          |
-| CSS / HTML               | 15 kB / 5 kB gzip                | size-limit 门禁                                                         |
+| 指标                     | 预算                             | 说明                                                                            |
+| ------------------------ | -------------------------------- | ------------------------------------------------------------------------------- |
+| 帧率目标                 | 45 FPS                           | 低于时计入慢帧并触发降档                                                        |
+| 绘制调用                 | ≤ 220 / 帧                       | 超限判定 withinBudget=false                                                     |
+| JS 堆内存                | ≤ 256 MB                         | 仅 Chromium `performance.memory` 可用时读取                                     |
+| 画质档位 pixelRatio 上限 | high 1.55 / medium 1.1 / low 0.8 | 只降不升；连续慢帧再乘 0.85，下限 0.76                                          |
+| JS 首屏包                | 215 kB gzip                      | size-limit 门禁（`dist/assets/index-*.js`，2026-12-18 由 200 调至 215）         |
+| JS 按需分块              | 40 kB gzip                       | chunkWorld / postfx / 音频(Howler) / 触屏摇杆(nipplejs) / RGBELoader            |
+| 3D 模型按需分块          | 20 kB gzip                       | GLTFLoader / BufferGeometryUtils / CC0 非人物道具（模型本体在 `public/assets`） |
+| CSS / HTML               | 15 kB / 5 kB gzip                | size-limit 门禁                                                                 |
 
 ## 自动降档逻辑（`src/engine/qualitySampler.ts`）
 
@@ -53,23 +65,22 @@
 | CSS gzip    | 3.05 kB / 15 kB      | 通过                                                                 |
 | HTML gzip   | 1.38 kB / 5 kB       | 通过                                                                 |
 
-## 体积实测（2026-12-18，E2/E3/E4 接入后）
+## 体积实测（2026-12-19，V2 接入后）
 
 命令：`npm run build && npm run check:bundle`（size-limit 实际读数）。
 
-| 指标             | 实测      | 预算   | 说明                                                                                            |
-| ---------------- | --------- | ------ | ----------------------------------------------------------------------------------------------- |
-| JS 首屏包 gzip   | 210.08 kB | 215 kB | 通过；含 three、世界模型、12 位街坊作息、22 家店互动与日记面板（第二轮 2026-12-19 实测）        |
-| JS 按需分块 gzip | 33.77 kB  | 40 kB  | 通过；`npcs` 17.1 + `howlerEngine` 10.0 + `touchJoysticks` 6.4                                  |
-| 3D 模型分块 gzip | 15.12 kB  | 20 kB  | 通过；`GLTFLoader` 13.2 + `characterModels` 1.0 + `gltfProps` 0.7（模型本体在 `public/assets`） |
-| CSS gzip         | 4.67 kB   | 15 kB  | 通过（含手机端 HUD 单行/避让规则）                                                              |
-| HTML gzip        | 1.46 kB   | 5 kB   | 通过                                                                                            |
+| 指标             | 实测      | 预算   | 说明                                                                                   |
+| ---------------- | --------- | ------ | -------------------------------------------------------------------------------------- |
+| JS 首屏包 gzip   | 212.18 kB | 215 kB | 通过；含 three、世界模型、店主留言、chunks 逻辑与 HUD（V2 2026-12-19 实测）            |
+| JS 按需分块 gzip | 37.11 kB  | 40 kB  | 通过；`chunkWorld` + `postfx` + `howlerEngine` + `touchJoysticks` + `RGBELoader`       |
+| 3D 模型分块 gzip | 15.1 kB   | 20 kB  | 通过；`GLTFLoader` + `BufferGeometryUtils` + `gltfProps`（模型本体在 `public/assets`） |
+| CSS gzip         | 4.67 kB   | 15 kB  | 通过（含手机端 HUD 单行/避让规则）                                                     |
+| HTML gzip        | 1.46 kB   | 5 kB   | 通过                                                                                   |
 
-预算变更记录：首屏包由 200 kB 调至 215 kB（实测 208.61 kB）。原因是 E2/E3 新增世界模型与 22 家店互动/日记内容，
-较上一轮 190.84 kB 增长约 17 kB gzip（约 9%），仍属内容增量；已在此记录，不做「未超原预算」宣称。
-3D 模型加载拆成独立分块（GLTFLoader + 两个适配层共 15.12 kB），不进入首屏。
-模型本体为 12 个角色 glb（约 3.0 MB）与 5 个道具 glb（约 48 kB），在首帧后按需并行加载；
-加载完成前街坊以程序化人形呈现，不阻塞首屏与操作。
+预算变更记录：首屏包由 200 kB 调至 215 kB（第二轮实测 210.08 kB）；V2 因新增 chunks/店主留言/QA 字段升至 212.18 kB，仍低于 215 kB。
+按需分块加入 `chunkWorld` 与 `postfx` 后由 33.77 升至 37.11 kB（仍低于 40 kB），Bloom 与世界路径均不进入首屏。
+静态素材：Poly Haven 1 HDR + 3 JPG（约 3.5 MB）与 Kenney 5 个非人物道具 glb（约 48 kB）放在 `public/assets`，按需加载；
+世界路径占位几何由 `chunkWorld` 程序化生成，hero 资产交付后按需加载并替换占位。
 
 ## 加载体验（C2）
 
@@ -77,5 +88,6 @@
 
 ## 结论与未验证
 
-- 体积预算、绘制调用预算通过；降档逻辑有单元测试（`nextQualityTier` / `evaluatePerformance`）。
-- **未在真实 GPU 设备上测量帧率、首屏时间与降档实际触发效果**；现有 fps/bootMs 只作软件渲染环境的流水线冒烟记录，不作对外性能宣称。
+- 体积预算通过；降档逻辑有单元测试（`nextQualityTier` / `evaluatePerformance`）。
+- 真机 Apple M5 Metal 实测 54.7–60.2 fps（V2，含 Bloom 与世界路径）；**集成显卡 ≥45 fps、实体手机帧率与中配 30 fps 档位未验证**（`[~]`，见 `NEEDS_AUTHOR.md` 第 6 节）。
+- 早期 C 阶段 SwiftShader 数据仅作历史流水线记录，不作性能结论。

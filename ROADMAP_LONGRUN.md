@@ -88,32 +88,32 @@
 
 ## V1 去人群与生活痕迹
 
-- [ ] V1.1 删除 12 个 Kenney 人形角色、Yuka 寻路/动画、程序化人形回退；场景图自动扫描人形 = 0
-- [ ] V1.2 生活痕迹系统：亮窗、炊烟/蒸汽、猫、自行车、灯笼、门口小物、店内声音、店主留言（22 店 × 时段 × 熟悉度）
-- [ ] V1.3 10 秒试片（街口傍晚小雨）录制并交作者确认 `[~]`（见 `NEEDS_AUTHOR.md`）
-- [ ] V1.4 店主留言替换 NPC 对话（06b 第 3 条作废）；足迹日记记录留言；任务/成就/存档迁移
+- [x] V1.1 删除 12 个 Kenney 人形角色、Yuka 寻路/动画、程序化人形回退；场景图自动扫描人形 = 0（`src/world/sceneAudit.ts` + 单测 `sceneAudit.test.ts` + E2E 断言 `humanoids === 0`；Yuka 已卸载，台账 S14 改为 reject）
+- [x] V1.2 生活痕迹系统：亮窗、炊烟/蒸汽、猫、自行车、灯笼、门口小物、店内声音、店主留言（22 店 × 时段 × 熟悉度）（`src/world/traces.ts`：12 亮窗 / 6 蒸汽发射器 / 8 处门口小物 / 4 只猫；自行车/灯笼沿用 `street.ts`；店主留言 `shop_notes.json` + `shopNotes.ts`，每家最多 12 种组合）
+- [x] V1.3 10 秒试片（街口傍晚小雨）录制并交作者确认 `[~]`（`docs/evidence/v2/teaser-10s.webm` 9.13 s + 两张抽帧；确认状态 `[~]` 见 `NEEDS_AUTHOR.md` 第 1 节）
+- [x] V1.4 店主留言替换 NPC 对话（06b 第 3 条作废）；足迹日记记录留言；任务/成就/存档迁移（`journal.kind = note`；进店/做小事 `keeper.bump(shop)`；旧档兼容；单测 `shopNotes.test.ts`、E2E 店主留言）
 
 ## V2 世界路径
 
-- [ ] V2.1 `docs/design/WORLD_PATH.md` 先写定坐标/锚点/占位包围盒/资产规格（第一天完成）
-- [ ] V2.2 商业街 → 石拱桥 → 鸟居石阶 → 山坡小径 → 山顶古堡（约 3 分钟步行）
-- [ ] V2.3 5 个 chunk 按需加载/卸载 + 占位体 + LOD + 英雄资产失败回退；新增 chunk 加载与回退测试
-- [ ] V2.4 三张主 vista：街景、石桥、古堡（傍晚小雨，真机 Metal）
+- [x] V2.1 `docs/design/WORLD_PATH.md` 先写定坐标/锚点/占位包围盒/资产规格（第一天完成，提交 `docs(v2)`）
+- [x] V2.2 商业街 → 石拱桥 → 鸟居石阶 → 山坡小径 → 山顶古堡（约 3 分钟步行）（总路径 390 m；步行 2.55 m/s ≈ 152 s，奔跑自动走通 77.14 s）
+- [x] V2.3 5 个 chunk 按需加载/卸载 + 占位体 + LOD + 英雄资产失败回退；新增 chunk 加载与回退测试（`chunks.ts`、`chunkWorld.ts`、`heroAssets.ts`；单测 `chunks/shopNotes/heroAssets/sceneAudit`；E2E 世界路径）
+- [x] V2.4 三张主 vista：街景、石桥、古堡（傍晚小雨，真机 Metal）（`docs/screenshots/V2_VISTA_street.png`、`V2_VISTA_bridge.png`、`V2_VISTA_castle.png`；G2 盲评 `[~]`）
 
 ## V3 渲染与素材
 
-- [ ] V3.1 借用 Poly Haven CC0 贴图/HDRI，登记 ASSETS / BORROW_LEDGER
-- [ ] V3.2 Three.js 后处理：Bloom（灯笼/窗光）+ 体积雾/雨；集成显卡 ≥45 fps
-- [ ] V3.3 glTF 压缩（gltf-transform）集成与校验；英雄资产交付后自动校验 `[~]`
+- [x] V3.1 借用 Poly Haven CC0 贴图/HDRI，登记 ASSETS / BORROW_LEDGER（1 HDR + 3 JPG，台账 S48，烟测 `logs/borrow/polyhaven.txt`）
+- [x] V3.2 Three.js 后处理：Bloom（灯笼/窗光）+ 体积雾/雨；集成显卡 ≥45 fps（`postprocessing` Bloom 动态导入，台账 S19；真机 Metal 街面 60.0 fps、各 vista 54.7–60.1 fps；集成显卡数据 `[~]`）
+- [x] V3.3 glTF 压缩（gltf-transform）集成与校验；英雄资产交付后自动校验 `[~]`（`scripts/optimize-gltf.mjs` + `scripts/check-hero.mjs`；当前 hero glb 未交付自动跳过，见 `docs/evidence/v2/gltf-transform.json`）
 
 ## V4 英雄资产交接（Claude 负责建模，本窗口不建英雄模型）
 
-- [~] V4.1 `hero_bridge / hero_torii_steps / hero_castle / hero_lamps / hero_shop_*` 交付到 `public/models/hero/` 并更新 manifest
-- [~] V4.2 替换占位体并重拍三张 vista
+- [~] V4.1 `hero_bridge / hero_torii_steps / hero_castle / hero_lamps / hero_shop_*` 交付到 `public/models/hero/` 并更新 manifest（`[~]` 待作者/Claude 交付，manifest 7 项占位就绪）
+- [~] V4.2 替换占位体并重拍三张 vista（`[~]` 依赖 V4.1；替换逻辑与 `chunks.heroLoaded` 已就绪）
 
 ## V5 验收
 
-- [ ] V5.1 现有单测与 E2E 不退步（130 单测 / 17 E2E 基线），新增 chunk/回退/无人类/留言测试
-- [ ] V5.2 3 分钟路径走通（自动化记录用时，不卡不穿模）
-- [ ] V5.3 无人类自动扫描为 0；三张 vista 截图 + 联系表 + 证据
-- [ ] V5.4 G2 盲评与 G3-V2 身份（由评审者给出）
+- [x] V5.1 现有单测与 E2E 不退步（130 单测 / 17 E2E 基线），新增 chunk/回退/无人类/留言测试（单测 18 文件 144/144；E2E 18 条）
+- [x] V5.2 3 分钟路径走通（自动化记录用时，不卡不穿模）（`scripts/path-walk.mjs`：77.14 s 跑到古堡庭院，y 1.67→16.71，0 错误；证据 `docs/evidence/v2/path-walk.json`）
+- [x] V5.3 无人类自动扫描为 0；三张 vista 截图 + 联系表 + 证据（`docs/evidence/v2/playtest.json` humanoids 0；`V2_VISTA_*.png`；`docs/screenshots/CONTACT_SHEET.md`）
+- [~] V5.4 G2 盲评与 G3-V2 身份（由评审者给出）（`[~]` 待作者/评审者执行，见 `NEEDS_AUTHOR.md` 第 3 节）

@@ -43,3 +43,9 @@
 | 功能：规则对话   | 3    | 开场 = 熟悉度前缀（陌生/点头/熟悉）× 时段台词，同一人物最多 12 种；另补「把明信片交给米娜」交付选项文案 | `world_model.json`、`chat.ts`、单测 `e3-content.test.ts`、`03-dialogue.png` |
 | 功能：3 分钟闭环 | 3    | 自动化走查脚本 + 计分表，4/4、16.52 s；真人版 `[~]` 写入 `NEEDS_AUTHOR.md`                              | `docs/STRANGER_LOOP.md`、`docs/evidence/m1/stranger-loop.json`              |
 | 补评截图         | —    | 重拍 01–08，新增 09 手机端室内，联系表入库                                                              | `docs/screenshots/CONTACT_SHEET.md`                                         |
+
+## 2026-12-19 · V2（去人群、世界路径、生活痕迹）
+
+- 作者新架构：删除全部人形模型；生活痕迹替代人群；商业街→石拱桥→神社石阶→山坡小径→山顶古堡 390 m；5 chunk 按需加载与回退；hero 资产由作者/Claude 在 Blender 交付（本窗口只写 `docs/design/WORLD_PATH.md` 与占位）。
+- 自动验证：单测 18 文件 144/144；E2E 18/18（新增世界路径 chunk 加载/回退/无人类）；路径自动走通 77.14 s；陌生人闭环 4/4、4.24 s；真机 Metal 54.7–60.2 fps、`humanoids: 0`；借用台账 compact 达标（49/46/19/11/2/2）。
+- 待作者/评审 `[~]`：10 秒试片确认；hero 资产交付；三张 vista 的 G2 盲评与 G3-V2 身份；3 分钟陌生人闭环真人版；推送部署与线上核对；实体手机/手柄/读屏/集成显卡。详见 `NEEDS_AUTHOR.md`。

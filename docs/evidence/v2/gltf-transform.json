@@ -1,0 +1,6 @@
+{
+  "tool": "@gltf-transform/core + @gltf-transform/functions",
+  "results": [],
+  "skipped": true,
+  "reason": "public/models/hero/ 暂无 hero_*.glb（等待作者/Claude 交付，见 NEEDS_AUTHOR.md [~]）"
+}

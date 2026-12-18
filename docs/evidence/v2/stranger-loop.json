@@ -1,0 +1,48 @@
+{
+  "milestone": "v2",
+  "startedAt": "2026-12-18T18:17:23.979Z",
+  "gpu": {
+    "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)"
+  },
+  "steps": [
+    {
+      "step": "start",
+      "elapsedMs": 1627
+    },
+    {
+      "step": "shop",
+      "elapsedMs": 2033,
+      "location": "灯里咖啡"
+    },
+    {
+      "step": "smallThing",
+      "elapsedMs": 2805,
+      "interactionTitle": "闻一闻今日咖啡豆"
+    },
+    {
+      "step": "note",
+      "elapsedMs": 2809,
+      "strangerNote": "店主留言傍晚的灯里咖啡飘出烘豆香，灯也亮了。",
+      "familiarNote": "店主留言灯里咖啡的老主顾会先在门口闻一闻。傍晚的灯里咖啡飘出烘豆香，灯也亮了。",
+      "familiarity": 1
+    },
+    {
+      "step": "remembered",
+      "elapsedMs": 3858,
+      "secondNote": "\n      \n        \n          SHIOMI STREET GUIDE×\n        \n        足迹日记\n        这本小本子自动记下你读到的店主留言与去过的店。店主留言（2）灯里咖啡灯里咖啡：灯里咖啡的老主顾会先在门口闻一闻。傍晚的灯里咖啡飘出烘豆香，灯也亮了。灯里咖啡灯里咖啡：傍晚的灯里咖啡飘出烘豆香，灯也亮了。足迹日记02:17灯里咖啡：灯里咖啡的老主顾会先在门口闻一闻。傍晚的灯里咖啡飘出烘豆香，灯也亮了。02:17灯里咖啡：闻一闻今日咖啡豆。烘焙机余温还在，浅烘的豆子",
+      "journalEntries": 5,
+      "familiarity": 1
+    }
+  ],
+  "score": {
+    "shop": true,
+    "smallThing": true,
+    "note": true,
+    "remembered": true
+  },
+  "elapsedMs": 4237,
+  "budgetMs": 180000,
+  "pass": true,
+  "errors": [],
+  "finishedAt": "2026-12-18T18:17:31.343Z"
+}

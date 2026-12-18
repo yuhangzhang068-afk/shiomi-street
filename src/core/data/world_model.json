@@ -1,0 +1,395 @@
+{
+  "schemaVersion": 1,
+  "places": {
+    "south-gate": { "name": "南街入口", "nameEn": "South Gate", "x": 0.6, "z": 95.5, "kind": "street" },
+    "street-south": { "name": "灯町商街", "nameEn": "Akari Row", "x": 2.2, "z": 86.5, "kind": "street" },
+    "street-mid": { "name": "中央商街", "nameEn": "Central Row", "x": -2.2, "z": 68, "kind": "street" },
+    "street-north": { "name": "北街口", "nameEn": "North Row", "x": 2.0, "z": 48, "kind": "street" },
+    "north-plaza": { "name": "北街广场", "nameEn": "North Plaza", "x": 0, "z": 21, "kind": "street" },
+    "akari-cafe": { "name": "灯里咖啡", "nameEn": "Akari Coffee", "x": -10.9, "z": 92, "kind": "shop" },
+    "ao-florist": { "name": "青禾花室", "nameEn": "Ao Florist", "x": -10.8, "z": 77, "kind": "shop" },
+    "sen-books": { "name": "千页书房", "nameEn": "Sen Books", "x": -10.8, "z": 59.5, "kind": "shop" },
+    "ramune-stand": { "name": "波子汽水", "nameEn": "Ramune Stand", "x": -10.8, "z": 42.5, "kind": "shop" },
+    "yohaku-ceramic": { "name": "余白器物", "nameEn": "Yohaku Objects", "x": -10.8, "z": -4, "kind": "shop" },
+    "pixel-club": { "name": "八比特", "nameEn": "Pixel Club", "x": -10.8, "z": -13, "kind": "shop" },
+    "ushio-market": { "name": "潮汐商店", "nameEn": "Ushio Mart", "x": 10.8, "z": 91, "kind": "shop" },
+    "sunset-cinema": { "name": "落日放映室", "nameEn": "Sunset Cinema", "x": 10.8, "z": -11.5, "kind": "shop" },
+    "sen-record": { "name": "南岸唱片", "nameEn": "South Bank Records", "x": -10.8, "z": -30.5, "kind": "shop" },
+    "komugi-bakery": { "name": "小麦日和", "nameEn": "Komugi Bakery", "x": -10.8, "z": -49, "kind": "shop" },
+    "west-homes": { "name": "西侧巷口", "nameEn": "West Homes", "x": -6.6, "z": 9, "kind": "home" },
+    "east-homes": { "name": "东侧巷口", "nameEn": "East Homes", "x": 6.6, "z": 9, "kind": "home" },
+    "south-homes": { "name": "南街住处", "nameEn": "South Homes", "x": 6.5, "z": 95, "kind": "home" }
+  },
+  "relations": [
+    { "from": "mina", "to": "haru", "kind": "colleague", "familiarity": 3 },
+    { "from": "mina", "to": "sho", "kind": "neighbors", "familiarity": 2 },
+    { "from": "sho", "to": "nana", "kind": "colleague", "familiarity": 3 },
+    { "from": "rin", "to": "sora", "kind": "colleague", "familiarity": 2 },
+    { "from": "kaito", "to": "gen", "kind": "night-friends", "familiarity": 2 },
+    { "from": "yui", "to": "tsumugi", "kind": "neighbors", "familiarity": 2 },
+    { "from": "ren", "to": "mika", "kind": "neighbors", "familiarity": 1 },
+    { "from": "tsumugi", "to": "haru", "kind": "suppliers", "familiarity": 2 }
+  ],
+  "npcs": [
+    {
+      "id": "mina",
+      "name": "米娜",
+      "nameEn": "Mina",
+      "role": "灯里咖啡的咖啡师",
+      "roleEn": "Akari Coffee barista",
+      "home": "west-homes",
+      "schedule": [
+        { "start": "05:00", "end": "11:00", "place": "akari-cafe", "behavior": "prepare" },
+        { "start": "11:00", "end": "17:00", "place": "akari-cafe", "behavior": "serve" },
+        { "start": "17:00", "end": "21:00", "place": "street-south", "behavior": "stroll" },
+        { "start": "21:00", "end": "05:00", "place": "west-homes", "behavior": "rest" }
+      ],
+      "lines": {
+        "morning": ["早上好，第一壶手冲正在闷蒸。", "Morning. The first pour-over is blooming."],
+        "day": ["午后光线正好，靠窗的位置空着。", "The afternoon light is just right. The window seat is free."],
+        "evening": [
+          "傍晚好，豆子刚磨好，街灯也快亮了。",
+          "Good evening. I just ground a fresh batch, and the lamps are about to come on."
+        ],
+        "night": ["夜里只留一盏吧台灯，慢慢坐。", "Only one counter lamp stays on at night. Take your time."]
+      },
+      "notes": [
+        ["今天用的是浅烘的街角拼配，带一点柑橘香。", "Today's is a light-roast corner blend with a hint of citrus."],
+        ["如果看到街角明信片，替我带回来好吗？", "If you find the street postcard, could you bring it back for me?"]
+      ]
+    },
+    {
+      "id": "sho",
+      "name": "小翔",
+      "nameEn": "Sho",
+      "role": "青禾花室的学徒",
+      "roleEn": "Ao Florist apprentice",
+      "home": "west-homes",
+      "schedule": [
+        { "start": "05:00", "end": "11:00", "place": "ao-florist", "behavior": "arrange" },
+        { "start": "11:00", "end": "17:00", "place": "ao-florist", "behavior": "serve" },
+        { "start": "17:00", "end": "21:00", "place": "street-mid", "behavior": "stroll" },
+        { "start": "21:00", "end": "05:00", "place": "west-homes", "behavior": "rest" }
+      ],
+      "lines": {
+        "morning": [
+          "这些花都是今天早上新到的，还带着水汽。",
+          "These flowers arrived this morning, still cool with mist."
+        ],
+        "day": ["正午的绣球最精神，叶片都舒展开了。", "The hydrangeas look their best at noon, leaves fully open."],
+        "evening": [
+          "傍晚包一束暖色的花，回去的路上正好。",
+          "An evening bouquet in warm colors is nice for the walk home."
+        ],
+        "night": ["夜里花也会呼吸，只是声音很轻。", "Flowers breathe at night too, only very quietly."]
+      },
+      "notes": [
+        [
+          "我在街边捡到过一枚贝壳，正想找人收着。",
+          "I once picked up a shell by the street and hoped someone could keep it."
+        ],
+        ["店里后排水养着今天刚修剪的洋桔梗。", "The back row holds lisianthus trimmed fresh today."]
+      ]
+    },
+    {
+      "id": "rin",
+      "name": "凛",
+      "nameEn": "Rin",
+      "role": "千页书房的店主",
+      "roleEn": "Sen Books keeper",
+      "home": "west-homes",
+      "schedule": [
+        { "start": "05:00", "end": "11:00", "place": "sen-books", "behavior": "open" },
+        { "start": "11:00", "end": "17:00", "place": "sen-books", "behavior": "serve" },
+        { "start": "17:00", "end": "21:00", "place": "street-mid", "behavior": "read" },
+        { "start": "21:00", "end": "05:00", "place": "west-homes", "behavior": "rest" }
+      ],
+      "lines": {
+        "morning": [
+          "刚开门，旧纸和木头的味道还没散。",
+          "Just opened. The smell of old paper and wood still hangs in the air."
+        ],
+        "day": [
+          "白天适合翻新到的诗集，字里都是光。",
+          "Daytime is for the new poetry arrivals. Every line holds light."
+        ],
+        "evening": [
+          "旧书有旧书的气味。你手里那本是新到的？",
+          "Old books smell like old books. Is that a new arrival in your hand?"
+        ],
+        "night": [
+          "夜里读短篇最好，灯下几页就是一个世界。",
+          "Short stories are best at night. A few pages under a lamp become a world."
+        ]
+      },
+      "notes": [
+        [
+          "二楼靠窗那排下午和傍晚的光都很好。",
+          "The window row upstairs catches wonderful afternoon and evening light."
+        ],
+        ["书页角上偶尔会有上一位读者留下的铅笔印。", "Page corners sometimes carry a previous reader's pencil marks."]
+      ]
+    },
+    {
+      "id": "kaito",
+      "name": "海斗",
+      "nameEn": "Kaito",
+      "role": "夜班巡街人",
+      "roleEn": "Night watchman",
+      "home": "east-homes",
+      "schedule": [
+        { "start": "05:00", "end": "11:00", "place": "east-homes", "behavior": "rest" },
+        { "start": "11:00", "end": "17:00", "place": "street-north", "behavior": "walk" },
+        { "start": "17:00", "end": "21:00", "place": "north-plaza", "behavior": "patrol" },
+        { "start": "21:00", "end": "05:00", "place": "street-north", "behavior": "patrol" }
+      ],
+      "lines": {
+        "morning": ["我刚下夜班，这时候的街最安静。", "I just came off the night shift. The street is quietest now."],
+        "day": ["白天我沿着北段走一圈，看看谁家要帮忙。", "By day I walk the north stretch to see who needs a hand."],
+        "evening": [
+          "傍晚我负责巡街，北边广场的灯由我来关。",
+          "I walk the street at dusk. I'm the one who turns off the plaza lamps."
+        ],
+        "night": ["夜深了，路滑，慢点走。", "It's late and the stones are slick. Walk slowly."]
+      },
+      "notes": [
+        [
+          "北边广场的路灯是旧式的手动闸，我总要多看两眼。",
+          "The plaza lamps have an old manual switch. I always check twice."
+        ],
+        ["我有一张傍晚在长椅上捡到的明信片。", "I have a postcard I found on a bench at dusk."]
+      ]
+    },
+    {
+      "id": "haru",
+      "name": "春",
+      "nameEn": "Haru",
+      "role": "灯里咖啡的店主",
+      "roleEn": "Akari Coffee owner",
+      "home": "west-homes",
+      "schedule": [
+        { "start": "05:00", "end": "11:00", "place": "ushio-market", "behavior": "shop" },
+        { "start": "11:00", "end": "17:00", "place": "akari-cafe", "behavior": "serve" },
+        { "start": "17:00", "end": "21:00", "place": "akari-cafe", "behavior": "close" },
+        { "start": "21:00", "end": "05:00", "place": "west-homes", "behavior": "rest" }
+      ],
+      "lines": {
+        "morning": [
+          "我一早去潮汐商店挑鲜奶，回来正好开门。",
+          "I pick up fresh milk at Ushio Mart early, then come back to open."
+        ],
+        "day": ["柜台后的黑板今天写的是季节限定。", "The board behind the counter lists today's seasonal special."],
+        "evening": [
+          "傍晚客人多起来，杯子和笑声一起响。",
+          "The café fills at dusk, cups and laughter ringing together."
+        ],
+        "night": ["打烊后我会擦一遍磨豆机，再锁门。", "After closing I wipe the grinder and lock up."]
+      },
+      "notes": [
+        ["店里的木桌是开店那年请木野工房做的。", "Our wooden tables were made by Kino Studio the year we opened."],
+        ["雨天我们会把门口地垫换厚一些。", "On rainy days we put out a thicker mat at the door."]
+      ]
+    },
+    {
+      "id": "nana",
+      "name": "奈奈",
+      "nameEn": "Nana",
+      "role": "青禾花室的店主",
+      "roleEn": "Ao Florist owner",
+      "home": "west-homes",
+      "schedule": [
+        { "start": "05:00", "end": "11:00", "place": "street-south", "behavior": "deliver" },
+        { "start": "11:00", "end": "17:00", "place": "ao-florist", "behavior": "serve" },
+        { "start": "17:00", "end": "21:00", "place": "ao-florist", "behavior": "arrange" },
+        { "start": "21:00", "end": "05:00", "place": "west-homes", "behavior": "rest" }
+      ],
+      "lines": {
+        "morning": [
+          "清晨送花走南街，露水还挂在包装纸上。",
+          "I deliver along South Row at dawn, dew still on the wrapping."
+        ],
+        "day": [
+          "花室的玻璃反着街景，像一幅会动的画。",
+          "The florist glass reflects the street like a moving painting."
+        ],
+        "evening": ["下班的人爱带一小束洋甘菊回家。", "People heading home love to take a small bunch of chamomile."],
+        "night": ["晚上关门后我会把水桶都冲洗干净。", "After closing I rinse every bucket clean."]
+      },
+      "notes": [
+        ["雨天我们会提前把门口的花搬进来。", "When it rains we bring the pavement flowers in early."],
+        ["新到的花材都记在柜台的小本子上。", "New arrivals are logged in the little notebook on the counter."]
+      ]
+    },
+    {
+      "id": "sora",
+      "name": "空",
+      "nameEn": "Sora",
+      "role": "千页书房的店员",
+      "roleEn": "Sen Books clerk",
+      "home": "west-homes",
+      "schedule": [
+        { "start": "05:00", "end": "11:00", "place": "street-south", "behavior": "walk" },
+        { "start": "11:00", "end": "17:00", "place": "sen-books", "behavior": "stock" },
+        { "start": "17:00", "end": "21:00", "place": "sen-books", "behavior": "serve" },
+        { "start": "21:00", "end": "05:00", "place": "west-homes", "behavior": "rest" }
+      ],
+      "lines": {
+        "morning": ["早上先沿街把预订的书送到几家门口。", "First thing, I deliver reserved books to a few doorsteps."],
+        "day": ["我在整理旧书区，按出版社和年代排。", "I'm sorting the used books by publisher and decade."],
+        "evening": [
+          "柜台前排了几本今天常被翻开的书。",
+          "A few books have been picked up most often at the counter today."
+        ],
+        "night": ["灯一暗，书架看起来比白天更高。", "When the lights dim, the shelves look taller than by day."]
+      },
+      "notes": [
+        ["新书和旧书中间那排，是我最喜欢的转角。", "The corner between new and used is my favorite spot."],
+        ["有人会在书里夹落叶做书签。", "Some people tuck fallen leaves between pages as bookmarks."]
+      ]
+    },
+    {
+      "id": "yui",
+      "name": "结衣",
+      "nameEn": "Yui",
+      "role": "波子汽水的店员",
+      "roleEn": "Ramune Stand clerk",
+      "home": "south-homes",
+      "schedule": [
+        { "start": "05:00", "end": "11:00", "place": "south-homes", "behavior": "rest" },
+        { "start": "11:00", "end": "17:00", "place": "ramune-stand", "behavior": "serve" },
+        { "start": "17:00", "end": "21:00", "place": "street-south", "behavior": "walk" },
+        { "start": "21:00", "end": "05:00", "place": "south-homes", "behavior": "rest" }
+      ],
+      "lines": {
+        "morning": [
+          "我住得近，早上常先去南入口看看天气。",
+          "I live nearby. Mornings I check the weather at the South Gate."
+        ],
+        "day": ["玻璃瓶里的汽泡在阳光下特别好看。", "The bubbles in the glass bottles look lovely in sunlight."],
+        "evening": ["傍晚去街上走走，顺便看看各家的灯。", "I walk the street at dusk and see which lamps are on."],
+        "night": ["夜里的波子汽水是给晚归的人留的。", "Nighttime ramune is for people coming home late."]
+      },
+      "notes": [
+        ["开瓶要用掌心按下去，听到“啵”一声。", "You press the marble down with your palm until it pops."],
+        ["每瓶盖内侧都有不同的颜色。", "Every cap has a different color inside."]
+      ]
+    },
+    {
+      "id": "ren",
+      "name": "莲",
+      "nameEn": "Ren",
+      "role": "余白器物的陶艺师",
+      "roleEn": "Yohaku ceramicist",
+      "home": "west-homes",
+      "schedule": [
+        { "start": "05:00", "end": "11:00", "place": "yohaku-ceramic", "behavior": "fire" },
+        { "start": "11:00", "end": "17:00", "place": "yohaku-ceramic", "behavior": "serve" },
+        { "start": "17:00", "end": "21:00", "place": "street-mid", "behavior": "walk" },
+        { "start": "21:00", "end": "05:00", "place": "west-homes", "behavior": "rest" }
+      ],
+      "lines": {
+        "morning": ["窑火早上最稳，适合烧薄胎。", "The kiln is steadiest in the morning, good for thin pieces."],
+        "day": ["午后的光能照出釉面的细纹。", "Afternoon light shows the fine lines in the glaze."],
+        "evening": [
+          "傍晚收工，手上总还留着一点泥。",
+          "When I finish at dusk there's always a little clay left on my hands."
+        ],
+        "night": ["夜里听不到窑声，反而不太习惯。", "It feels odd not hearing the kiln at night."]
+      },
+      "notes": [
+        ["柜台上那只灰蓝釉杯是试烧了七次才留下的。", "That gray-blue cup on the counter took seven test firings."],
+        ["陶土是从北边河岸取回来的。", "The clay comes from the riverbank up north."]
+      ]
+    },
+    {
+      "id": "mika",
+      "name": "美香",
+      "nameEn": "Mika",
+      "role": "八比特的店主",
+      "roleEn": "Pixel Club owner",
+      "home": "east-homes",
+      "schedule": [
+        { "start": "05:00", "end": "11:00", "place": "east-homes", "behavior": "rest" },
+        { "start": "11:00", "end": "17:00", "place": "street-north", "behavior": "walk" },
+        { "start": "17:00", "end": "21:00", "place": "pixel-club", "behavior": "serve" },
+        { "start": "21:00", "end": "05:00", "place": "pixel-club", "behavior": "close" }
+      ],
+      "lines": {
+        "morning": ["我起得晚，上午基本都在补觉。", "I'm a late riser. Most mornings I'm catching up on sleep."],
+        "day": ["白天街上光线好，适合去北边看新招牌。", "Good daylight makes it nice to check the new signs up north."],
+        "evening": ["傍晚开机，老机器的声音很踏实。", "The old cabinets warm up at dusk. Their hum is comforting."],
+        "night": [
+          "夜场最热闹，不过我只留一盏屏幕灯。",
+          "Night sessions are liveliest, though I keep just one screen glowing."
+        ]
+      },
+      "notes": [
+        ["最里面那台机器的按钮手感是整条街最好的。", "The cabinet at the back has the best buttons on the street."],
+        ["通关的人可以在柜台留言本上写一句。", "Players who finish can leave a line in the counter book."]
+      ]
+    },
+    {
+      "id": "gen",
+      "name": "玄",
+      "nameEn": "Gen",
+      "role": "南岸唱片与回声乐器的店主",
+      "roleEn": "South Bank Records owner",
+      "home": "east-homes",
+      "schedule": [
+        { "start": "05:00", "end": "11:00", "place": "east-homes", "behavior": "rest" },
+        { "start": "11:00", "end": "17:00", "place": "sen-record", "behavior": "listen" },
+        { "start": "17:00", "end": "21:00", "place": "sen-record", "behavior": "serve" },
+        { "start": "21:00", "end": "05:00", "place": "north-plaza", "behavior": "listen" }
+      ],
+      "lines": {
+        "morning": [
+          "上午店里放得轻，主要是木吉他的旧录音。",
+          "Mornings are quiet here, mostly old acoustic guitar recordings."
+        ],
+        "day": [
+          "我在试一张新到的爵士唱片，底噪很有味道。",
+          "I'm auditioning a new jazz record. The crackle has character."
+        ],
+        "evening": ["傍晚客人爱在试听位多待一会儿。", "At dusk people like to linger at the listening counter."],
+        "night": [
+          "夜里去广场听风，跟听黑胶有点像。",
+          "At night I listen to the wind in the plaza. It's a bit like vinyl."
+        ]
+      },
+      "notes": [
+        ["柜台上摆着几张洗得很干净的老唱片。", "A few carefully cleaned old records sit on the counter."],
+        ["试听位的耳机线换过三次了。", "The headphone cable at the listening spot has been replaced three times."]
+      ]
+    },
+    {
+      "id": "tsumugi",
+      "name": "紬",
+      "nameEn": "Tsumugi",
+      "role": "小麦日和的烘焙师",
+      "roleEn": "Komugi Bakery baker",
+      "home": "west-homes",
+      "schedule": [
+        { "start": "05:00", "end": "11:00", "place": "komugi-bakery", "behavior": "bake" },
+        { "start": "11:00", "end": "17:00", "place": "street-south", "behavior": "deliver" },
+        { "start": "17:00", "end": "21:00", "place": "street-mid", "behavior": "walk" },
+        { "start": "21:00", "end": "05:00", "place": "west-homes", "behavior": "rest" }
+      ],
+      "lines": {
+        "morning": [
+          "第一炉面包五点就进炉了，香气先醒。",
+          "The first loaves go in at five. Their scent wakes the street."
+        ],
+        "day": ["中午前要把订好的面包送到街坊手里。", "Before noon I deliver orders to neighbors along the street."],
+        "evening": ["傍晚散步时会想好明天的面团。", "On my evening walk I plan tomorrow's dough."],
+        "night": [
+          "夜里只留一点老面在盆里慢慢发酵。",
+          "At night a little starter is left to ferment slowly in its bowl."
+        ]
+      },
+      "notes": [
+        ["今天的长棍割了三道口，烤出来很挺。", "Today's baguettes got three scores and baked up tall."],
+        ["柜台边常备一小罐果酱给试吃。", "There's always a small jar of jam for tasting by the counter."]
+      ]
+    }
+  ]
+}

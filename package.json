@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "汐见漫步：程序生成的第一人称 3D 商业步行街探索游戏",
+  "description": "\u6c50\u89c1\u6f2b\u6b65\uff1a\u7a0b\u5e8f\u751f\u6210\u7684\u7b2c\u4e00\u4eba\u79f0 3D \u5546\u4e1a\u6b65\u884c\u8857\u63a2\u7d22\u6e38\u620f",
   "license": "MIT",
   "engines": {
     "node": ">=22"
@@ -19,9 +19,10 @@
     "format:check": "prettier --check .",
     "check:lines": "node scripts/check-lines.mjs",
     "check:arch": "depcruise src --config .dependency-cruiser.cjs --output-type err",
+    "check:world": "node scripts/check-world-model.mjs",
     "check:bundle": "size-limit",
     "privacy": "node scripts/privacy-scan.mjs",
-    "gate": "npm run privacy && npm run lint && npm run format:check && npm run check:lines && npm run check:arch && npm run check:borrow && npm run typecheck",
+    "gate": "npm run privacy && npm run lint && npm run format:check && npm run check:lines && npm run check:arch && npm run check:world && npm run check:borrow && npm run typecheck",
     "test:unit": "vitest run --coverage",
     "test:e2e": "PLAYWRIGHT_BROWSERS_PATH=.cache/ms-playwright playwright test",
     "verify": "npm run gate && npm run test:unit && npm run build && npm run check:bundle && npm run test:e2e",
@@ -44,6 +45,7 @@
     "@types/node": "^22.0.0",
     "@types/three": "0.181.0",
     "@vitest/coverage-v8": "^3.2.7",
+    "ajv": "^8.20.0",
     "dependency-cruiser": "^18.9.1",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.2.0",

@@ -1,0 +1,108 @@
+{
+  "title": "Shiomi Street World Model (JSON Schema draft 2020-12)",
+  "description": "街道世界模型契约：地点、人物、作息、关系与时段台词。Otherline 等外部系统可直接引用本 schema 与 src/core/data/world_model.json。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "places", "npcs", "relations"],
+  "properties": {
+    "schemaVersion": {
+      "const": 1,
+      "description": "契约版本；破坏性变更时递增。"
+    },
+    "places": {
+      "type": "object",
+      "description": "地点表，键为地点 id。坐标为街道平面坐标（x 横向、z 纵向，单位米）。",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "nameEn", "x", "z", "kind"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "nameEn": { "type": "string", "minLength": 1 },
+          "x": { "type": "number" },
+          "z": { "type": "number" },
+          "kind": { "enum": ["street", "shop", "home"] }
+        }
+      }
+    },
+    "npcs": {
+      "type": "array",
+      "description": "有名字的人物；id 唯一，home 与 schedule[].place 必须指向 places 中的键。",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "nameEn", "role", "roleEn", "home", "schedule", "lines", "notes"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "name": { "type": "string", "minLength": 1 },
+          "nameEn": { "type": "string", "minLength": 1 },
+          "role": { "type": "string", "minLength": 1 },
+          "roleEn": { "type": "string", "minLength": 1 },
+          "home": { "type": "string", "minLength": 1 },
+          "schedule": {
+            "type": "array",
+            "description": "作息时间块；start > end 表示跨午夜（例如 21:00–05:00）。",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["start", "end", "place", "behavior"],
+              "properties": {
+                "start": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+                "end": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$" },
+                "place": { "type": "string", "minLength": 1 },
+                "behavior": {
+                  "type": "string",
+                  "description": "行为标签：prepare / serve / stroll / rest 等，供动画与对话规则使用。"
+                }
+              }
+            }
+          },
+          "lines": {
+            "type": "object",
+            "description": "四段时段的问候台词，每段为 [中文, English]。",
+            "additionalProperties": false,
+            "required": ["morning", "day", "evening", "night"],
+            "properties": {
+              "morning": { "$ref": "#/$defs/bilingual" },
+              "day": { "$ref": "#/$defs/bilingual" },
+              "evening": { "$ref": "#/$defs/bilingual" },
+              "night": { "$ref": "#/$defs/bilingual" }
+            }
+          },
+          "notes": {
+            "type": "array",
+            "description": "随熟悉度解锁的小事（notes[0] 熟悉度≥1，notes[1] 熟悉度≥2）。",
+            "minItems": 1,
+            "items": { "$ref": "#/$defs/bilingual" }
+          }
+        }
+      }
+    },
+    "relations": {
+      "type": "array",
+      "description": "人物之间的关系；from/to 必须是 npcs 中的 id。",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["from", "to", "kind", "familiarity"],
+        "properties": {
+          "from": { "type": "string", "minLength": 1 },
+          "to": { "type": "string", "minLength": 1 },
+          "kind": { "type": "string", "minLength": 1 },
+          "familiarity": { "type": "integer", "minimum": 0, "maximum": 5 }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "bilingual": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "type": "string" }
+    }
+  }
+}

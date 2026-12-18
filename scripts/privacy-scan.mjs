@@ -85,6 +85,8 @@ for (const file of listFiles()) {
   if (CC0_MODELS.test(file)) continue;
   if (BINARY.test(file)) continue;
   const info = statSync(file);
+  // 干净克隆演练里 .cache 可能是指向浏览器的符号链接目录；目录本身不参与文本扫描。
+  if (info.isDirectory()) continue;
   if (info.size > 2 * 1024 * 1024 && !SELF_CAPTURED.test(file) && !SELF_AUDIO.test(file) && !CC0_MODELS.test(file)) {
     console.log(`[large] ${file} (${info.size} bytes)`);
     hits++;

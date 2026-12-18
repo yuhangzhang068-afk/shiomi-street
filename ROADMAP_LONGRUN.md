@@ -56,7 +56,7 @@
 
 - [~] E6.1 真机 GPU 下 M 系列 Mac 60 fps、中配 30 fps 档位数据，写入 `docs/PERFORMANCE.md`（机型 + 渲染器）（Apple M5 Metal 60 fps 数据已写入；中配 30 fps 档位无实体机实测，原因见 `docs/KNOWN_ISSUES.md` 第 1 条）
 - [x] E6.2 首屏加载 <5 s（本机）（真机 Metal bootMs 约 0.6–0.8 s，见 `docs/evidence/m1/playtest.json`）
-- [ ] E6.3 30 分钟漫步内存不增长（自动化采样 + 证据）
+- [x] E6.3 30 分钟漫步内存不增长（自动化采样 + 证据）（`docs/evidence/m1/memory-30min.json`：60 采样点，堆前 1/3 22.39 MB → 后 1/3 24.09 MB，+1.70 MB，峰值 30.75 MB，fps 59–60，0 错误，verdict=pass）
 
 ## E7 工程化【约 1h】
 
@@ -66,7 +66,7 @@
 
 ## E8 包装【约 1h】
 
-- [ ] E8.1 README 首屏（一句话 + 30 秒录屏 + 在线试玩）、一页纸 `docs/product/ONE_PAGER.md`、60 秒预告片脚本与录屏、已验证/未验证清单
+- [x] E8.1 README 首屏（一句话 + 30 秒录屏 + 在线试玩）、一页纸 `docs/product/ONE_PAGER.md`、60 秒预告片脚本与录屏、已验证/未验证清单（60 秒录屏 `docs/evidence/m1/trailer-60s.webm`，脚本 `docs/product/TRAILER_60S.md`）
 
 ## E9 红队 + 加固轮
 

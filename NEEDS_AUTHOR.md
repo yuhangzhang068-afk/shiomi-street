@@ -21,6 +21,13 @@
 
 - 当前状态：本地 `main` 已提交；远端 `origin` 与 GitHub Pages 部署状态在本机未验证（`[~]`）。
 - 部署方式：仓库已带 `.github/workflows/pages.yml`，推送到 `main` 后自动构建 `dist/` 并发布到 GitHub Pages；产物 `base: './'`，也可直接放到任意静态服务器/子路径。
+- 本地静态托管自检（可选，推送前确认 `dist/` 不依赖 Vite preview；本机已验证见 `docs/evidence/m1/static-host.txt`）：
+  ```sh
+  npm ci && npm run build
+  rm -rf /tmp/shiomi-static && mkdir -p /tmp/shiomi-static/shiomi-street && cp -r dist /tmp/shiomi-static/shiomi-street/
+  (cd /tmp/shiomi-static && python3 -m http.server 4360 --bind 127.0.0.1 &) ; sleep 1
+  curl -sS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:4360/shiomi-street/   # 期望 200
+  ```
 - 推送步骤（在仓库根目录）：
   ```sh
   git status --short          # 应为空

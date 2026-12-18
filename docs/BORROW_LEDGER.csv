@@ -22,7 +22,7 @@ S20,simplex-noise,https://github.com/jwagner/simplex-noise.js,MIT,,2024-07-26,L2
 S21,Tone.js,https://github.com/Tonejs/Tone.js,MIT,,2026-12-17,L1,L1,reference,reference,defer,,,,,店内背景音乐合成候选；体积较 howler 大
 S22,stats.js,https://github.com/mrdoob/stats.js,MIT,,2024-10-11,L0,L0,utility,embed,reject,,,,,已有自写 perfPanel 与 ?qa 接口，无需重复面板
 S23,axe-core,https://github.com/dequelabs/axe-core,MPL-2.0,,2026-12-17,L0,L0,skill_mcp,embed,defer,,,,,E7 无障碍自动审计候选
-S24,fontsource,https://github.com/fontsource/fontsource,MIT,,2026-12-17,L1,L1,load_bearing,embed,defer,,,,,E1/E4 自托管字体候选（中文宋/黑体）
+S24,fontsource,https://github.com/fontsource/fontsource,MIT,5.3.2,2026-12-17,L1,L1,load_bearing,embed,adopt,logs/borrow/fontsource.txt,package.json;style.css,移除后中文与品牌字体无法离线自托管，页面回退系统字体,自写 @font-face 与手工字体子集文件,Noto Sans SC 400/700 + ZCOOL XiaoWei 400 Chinese Simplified；OFL-1.1
 S25,lucide,https://github.com/lucide-icons/lucide,NOASSERTION,,2026-12-17,L1,L1,reference,reference,defer,,,,,E1 图标二次定制候选（需按准则改造，不整套套用）
 S26,phosphor-icons,https://github.com/phosphor-icons/core,MIT,,2026-01-06,L1,L1,reference,reference,defer,,,,,E1 图标候选备选
 S27,troika,https://github.com/protectwise/troika,MIT,,2026-11-28,L1,L1,reference,reference,defer,,,,,3D 文本店招候选，体积大

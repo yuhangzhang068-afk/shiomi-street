@@ -1,0 +1,15 @@
+Fontsource smoke test - 2026-12-18
+
+Command:
+  npm run build
+
+Key output:
+  ✓ 56 modules transformed.
+  dist/assets/noto-sans-sc-chinese-simplified-400-normal-*.woff2
+  dist/assets/noto-sans-sc-chinese-simplified-700-normal-*.woff2
+  dist/assets/zcool-xiaowei-chinese-simplified-400-normal-*.woff2
+  ✓ built in 758ms
+
+Integration:
+  style.css imports @fontsource/noto-sans-sc and @fontsource/zcool-xiaowei Chinese Simplified CSS.
+  Local hand-subsetted WOFF2 files and @font-face declarations were removed.

@@ -8,7 +8,7 @@
       "role": "灯里咖啡的咖啡师",
       "roleEn": "corner barista",
       "x": -6.3,
-      "z": 95.0,
+      "z": 95,
       "dialogue": "mina"
     },
     {
@@ -28,7 +28,7 @@
       "role": "千页书房的店主",
       "roleEn": "bookshop keeper",
       "x": -6.2,
-      "z": 57.0,
+      "z": 57,
       "dialogue": "rin"
     },
     {
@@ -38,8 +38,88 @@
       "role": "夜班巡街人",
       "roleEn": "night watchman",
       "x": 5.8,
-      "z": 40.0,
+      "z": 40,
       "dialogue": "kaito"
+    },
+    {
+      "id": "haru",
+      "name": "春",
+      "nameEn": "Haru",
+      "role": "灯里咖啡的店主",
+      "roleEn": "Akari Coffee owner",
+      "x": -10.9,
+      "z": 92,
+      "dialogue": "neighbor"
+    },
+    {
+      "id": "nana",
+      "name": "奈奈",
+      "nameEn": "Nana",
+      "role": "青禾花室的店主",
+      "roleEn": "Ao Florist owner",
+      "x": -10.8,
+      "z": 77,
+      "dialogue": "neighbor"
+    },
+    {
+      "id": "sora",
+      "name": "空",
+      "nameEn": "Sora",
+      "role": "千页书房的店员",
+      "roleEn": "Sen Books clerk",
+      "x": -10.8,
+      "z": 59.5,
+      "dialogue": "neighbor"
+    },
+    {
+      "id": "yui",
+      "name": "结衣",
+      "nameEn": "Yui",
+      "role": "波子汽水的店员",
+      "roleEn": "Ramune Stand clerk",
+      "x": -10.8,
+      "z": 42.5,
+      "dialogue": "neighbor"
+    },
+    {
+      "id": "ren",
+      "name": "莲",
+      "nameEn": "Ren",
+      "role": "余白器物的陶艺师",
+      "roleEn": "Yohaku ceramicist",
+      "x": -10.8,
+      "z": -4,
+      "dialogue": "neighbor"
+    },
+    {
+      "id": "mika",
+      "name": "美香",
+      "nameEn": "Mika",
+      "role": "八比特的店主",
+      "roleEn": "Pixel Club owner",
+      "x": -10.8,
+      "z": -13,
+      "dialogue": "neighbor"
+    },
+    {
+      "id": "gen",
+      "name": "玄",
+      "nameEn": "Gen",
+      "role": "南岸唱片与回声乐器的店主",
+      "roleEn": "South Bank Records owner",
+      "x": -10.8,
+      "z": -30.5,
+      "dialogue": "neighbor"
+    },
+    {
+      "id": "tsumugi",
+      "name": "紬",
+      "nameEn": "Tsumugi",
+      "role": "小麦日和的烘焙师",
+      "roleEn": "Komugi Bakery baker",
+      "x": -10.8,
+      "z": -49,
+      "dialogue": "neighbor"
     }
   ],
   "dialogues": {
@@ -245,6 +325,55 @@
             {
               "label": "再见。",
               "labelEn": "Good night.",
+              "end": true
+            }
+          ]
+        }
+      }
+    },
+    "neighbor": {
+      "start": "root",
+      "nodes": {
+        "root": {
+          "id": "root",
+          "speaker": "neighbor",
+          "text": "今天街上安静吗？",
+          "textEn": "Is the street quiet today?",
+          "choices": [
+            {
+              "label": "想听你多说一点。",
+              "labelEn": "Tell me a little more.",
+              "next": "more"
+            },
+            {
+              "label": "先逛一圈，回头见。",
+              "labelEn": "I will walk around first. See you.",
+              "next": "bye"
+            }
+          ]
+        },
+        "more": {
+          "id": "more",
+          "speaker": "neighbor",
+          "text": "这条街的日常，藏在这些小地方。",
+          "textEn": "The everyday life of this street hides in little places.",
+          "choices": [
+            {
+              "label": "我记下了。",
+              "labelEn": "I will remember that.",
+              "next": "bye"
+            }
+          ]
+        },
+        "bye": {
+          "id": "bye",
+          "speaker": "neighbor",
+          "text": "慢走，夜里路滑。",
+          "textEn": "Walk slowly. The stones get slick at night.",
+          "choices": [
+            {
+              "label": "再见。",
+              "labelEn": "See you.",
               "end": true
             }
           ]

@@ -1,6 +1,7 @@
-// 键盘事件接线：改键捕获、Esc、动作键与移动键的按下/抬起。
+// 输入接线：键盘改键、鼠标环顾、手写跑键与 nipplejs 双摇杆都在这里汇合。
 import { actionForCode } from '../core/input';
 import type { Action, Bindings } from '../core/input';
+import type { Joysticks } from './touchJoysticks';
 
 export interface KeyboardDeps {
   isStarted(): boolean;
@@ -83,41 +84,58 @@ export function bindPointerLook(deps: PointerLookDeps): void {
 }
 
 export interface TouchControlDeps {
-  pad: HTMLElement;
+  moveZone: HTMLElement;
+  lookZone: HTMLElement;
   run: HTMLElement;
+  /** 左右摇杆的归一化向量：x 向右为正，y 向下为正（nipplejs 约定）。 */
   setJoy(x: number, y: number): void;
+  setLook(x: number, y: number): void;
   setTouchRun(value: boolean): void;
 }
 
-function clamp(v: number, lo: number, hi: number): number {
-  return Math.max(lo, Math.min(hi, v));
+export interface TouchControls {
+  destroy(): void;
 }
 
-export function bindTouchControls(deps: TouchControlDeps): void {
-  const { pad, run } = deps;
-  function stick(e: PointerEvent): void {
-    const r = pad.getBoundingClientRect();
-    const x = clamp((e.clientX - r.left - r.width / 2) / 34, -1, 1);
-    const y = clamp((e.clientY - r.top - r.height / 2) / 34, -1, 1);
-    deps.setJoy(x, y);
-    const knob = pad.firstElementChild;
-    if (knob instanceof HTMLElement) knob.style.transform = `translate(${x * 20}px,${y * 20}px)`;
-  }
-  pad.addEventListener('pointerdown', (e) => {
-    pad.setPointerCapture(e.pointerId);
-    stick(e);
-  });
-  pad.addEventListener('pointermove', (e) => {
-    if (pad.hasPointerCapture(e.pointerId)) stick(e);
-  });
-  pad.addEventListener('lostpointercapture', () => {
-    deps.setJoy(0, 0);
-    const knob = pad.firstElementChild;
-    if (knob instanceof HTMLElement) knob.style.transform = '';
-  });
-  run.addEventListener('pointerdown', (e) => {
-    run.setPointerCapture(e.pointerId);
+/**
+ * 用 nipplejs 替换手写触屏摇杆：左下移动、右下视角均由成熟库做触摸捕获。
+ * 摇杆库按需动态加载（桌面端首屏不下载），跑键是无依赖的普通指针事件，立即绑定。
+ */
+export function bindTouchControls(deps: TouchControlDeps): TouchControls {
+  let destroyed = false;
+  let joysticks: Joysticks | null = null;
+  void import('./touchJoysticks')
+    .then((mod) => {
+      if (destroyed) return;
+      joysticks = mod.createTouchJoysticks({
+        moveZone: deps.moveZone,
+        lookZone: deps.lookZone,
+        setJoy: deps.setJoy,
+        setLook: deps.setLook,
+      });
+    })
+    .catch(() => {
+      // 触屏库加载失败时保持键盘/鼠标可用，不阻断游戏启动
+    });
+  const runDown = (e: PointerEvent): void => {
+    e.preventDefault();
+    deps.run.setPointerCapture(e.pointerId);
     deps.setTouchRun(true);
-  });
-  run.addEventListener('lostpointercapture', () => deps.setTouchRun(false));
+  };
+  const runUp = (): void => deps.setTouchRun(false);
+  deps.run.addEventListener('pointerdown', runDown);
+  deps.run.addEventListener('pointerup', runUp);
+  deps.run.addEventListener('pointercancel', runUp);
+  deps.run.addEventListener('lostpointercapture', runUp);
+  return {
+    destroy() {
+      destroyed = true;
+      joysticks?.destroy();
+      joysticks = null;
+      deps.run.removeEventListener('pointerdown', runDown);
+      deps.run.removeEventListener('pointerup', runUp);
+      deps.run.removeEventListener('pointercancel', runUp);
+      deps.run.removeEventListener('lostpointercapture', runUp);
+    },
+  };
 }

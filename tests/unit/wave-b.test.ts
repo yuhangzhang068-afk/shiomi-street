@@ -104,10 +104,23 @@ describe('B1 任务数据文件', () => {
 });
 
 describe('B2 对话树与 NPC', () => {
-  it('dialogues.json 通过校验：4 个 NPC、跳转目标都存在', () => {
+  it('dialogues.json 通过校验：12 位有名街坊、跳转目标都存在', () => {
     const { data, errors } = parseDialogueData(dialogueRaw);
     expect(errors).toEqual([]);
-    expect(data.npcs.map((n) => n.id)).toEqual(['mina', 'sho', 'rin', 'kaito']);
+    expect(data.npcs.map((n) => n.id)).toEqual([
+      'mina',
+      'sho',
+      'rin',
+      'kaito',
+      'haru',
+      'nana',
+      'sora',
+      'yui',
+      'ren',
+      'mika',
+      'gen',
+      'tsumugi',
+    ]);
     for (const npc of data.npcs) {
       const tree = data.dialogues[npc.dialogue];
       expect(tree, npc.id).toBeDefined();

@@ -45,6 +45,7 @@ const validV1 = {
 const validV2: SaveData = {
   version: SAVE_VERSION,
   night: false,
+  worldMinutes: 620,
   weather: 'clear',
   x: 1.5,
   z: 60,
@@ -68,6 +69,7 @@ describe('save.migrateSave', () => {
     expect(result).toEqual({
       version: SAVE_VERSION,
       night: false,
+      worldMinutes: 620,
       weather: 'rain',
       x: 1.5,
       z: 60,

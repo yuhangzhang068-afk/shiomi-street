@@ -3,52 +3,42 @@ import * as THREE from 'three';
 import { streetAudio } from '../audio/streetAudio';
 import { stepNightBlend, lightingValues } from '../core/daynight';
 import { t } from '../core/i18n';
+import { defaultJournal, readJournal, writeJournal } from '../core/journal';
 import { actionForCode, keyLabel, padToInput } from '../core/input';
 import type { Action } from '../core/input';
 import { floorHeight, stepMovement } from '../core/movement';
-import { districtFor, formatProgress, shopAt } from '../core/navigation';
 import { defaultSave, readSave, writeSave } from '../core/save';
 import type { Weather } from '../core/weather';
 import { byId } from '../ui/dom';
 import { createHud } from '../ui/hud';
 import { applyDomLanguage } from '../ui/i18nDom';
 import { iconSvg } from '../ui/icons';
-import { drawMinimap } from '../ui/minimap';
 import { closeSheet, isSheetOpen } from '../ui/sheets';
-import { renderPerfPanel } from '../ui/perfPanel';
 import { shops } from '../world/catalog';
 import { buildCollectibles } from '../world/collectibles';
 import type { CollectibleField } from '../world/collectibles';
-import { buildNpcs } from '../world/npcs';
+import { createNpcRuntime } from './npcRuntime';
+import { createPlaceSync } from './placeSync';
+import { createWorldCycle } from './cycle';
 import { buildWorld } from '../world/world';
 import { createHalos } from './halos';
 import { setupLighting } from './lighting';
 import { createSky } from './sky';
 import { createSettingsApplier } from './settingsApply';
 import { StreetHub } from './streetHub';
-import { bindKeyboard, bindPointerLook, bindTouchControls } from './controls';
+import { bindStreetInput } from './inputBinding';
 import { sampleQuality } from './qualitySampler';
 import type { QualityState } from './qualitySampler';
 import { createRain } from './weather';
 import { installQa } from './qa';
-
-function browserStorage(): Storage | null {
-  try {
-    const storage = window.localStorage;
-    const probe = '__shiomi_probe__';
-    storage.setItem(probe, '1');
-    storage.removeItem(probe);
-    return storage;
-  } catch {
-    return null;
-  }
-}
+import { browserStorage } from './storage';
 export async function boot(): Promise<void> {
   const bootStart = performance.now();
   const hud = createHud();
   hud.setLoadingProgress(8, 'zh');
   byId('audio').innerHTML = iconSvg('mute');
   byId('map-btn').innerHTML = iconSvg('map');
+  byId('journal-btn').innerHTML = iconSvg('book');
   byId('help-btn').innerHTML = iconSvg('help');
   byId('set-btn').innerHTML = iconSvg('gear');
   byId('time-icon').innerHTML = iconSvg('moon');
@@ -66,6 +56,7 @@ export async function boot(): Promise<void> {
   const storage = browserStorage();
   const restored = storage ? readSave(storage) : null;
   const initial = restored ?? defaultSave();
+  const journal = storage ? readJournal(storage) : defaultJournal();
   let yaw = initial.yaw;
   let pitch = initial.pitch;
   camera.position.set(initial.x, 1.69, initial.z);
@@ -101,6 +92,8 @@ export async function boot(): Promise<void> {
   let bob = 0;
   let joyX = 0;
   let joyY = 0;
+  let lookX = 0;
+  let lookY = 0;
   let touchRun = false;
   let started = false;
   let bootMs = 0;
@@ -116,11 +109,11 @@ export async function boot(): Promise<void> {
   const mini = byId<HTMLCanvasElement>('mini');
   const ambient = streetAudio();
   let collectedField: CollectibleField | null = null;
-
   function persist(): void {
     if (!storage) return;
     writeSave(storage, {
       night,
+      worldMinutes: npcRuntime.minutes(),
       weather: hub.weather,
       x: camera.position.x,
       z: camera.position.z,
@@ -133,8 +126,8 @@ export async function boot(): Promise<void> {
       settings: hub.settings,
       savedAt: Date.now(),
     });
+    writeJournal(storage, hub.journal);
   }
-
   const settingsApply = createSettingsApplier({
     hud,
     ambient,
@@ -142,17 +135,14 @@ export async function boot(): Promise<void> {
     getView: () => ({ night, playing, touch, ever, subCue }),
     resize,
   });
-
   function applyWeather(weather: Weather): void {
     ambient.setWeather(weather === 'rain');
     subCue = weather === 'rain' ? 'sub.rain' : 'sub.wind';
     settingsApply.refreshSubtitle();
   }
-
   function applyCollected(id: string, isCollected: boolean): void {
     if (collectedField) collectedField.setCollected(id, isCollected);
   }
-
   const hub: StreetHub = new StreetHub(
     {
       shops,
@@ -172,10 +162,19 @@ export async function boot(): Promise<void> {
       achievements: initial.achievements,
       weather: initial.weather,
       settings: initial.settings,
+      journal,
     }
   );
   hud.setLoadingProgress(74, 'zh');
-  buildNpcs(scene, hub.npcs);
+  const npcRuntime = createNpcRuntime(scene, hub, undefined, initial.worldMinutes);
+  const cycle = createWorldCycle(npcRuntime, hub, {
+    hud,
+    ambient,
+    getNight: () => night,
+    setNight: (value) => {
+      night = value;
+    },
+  });
   collectedField = buildCollectibles(scene, hub.collectibles);
   for (const id of hub.collected) collectedField.setCollected(id, true);
   const rain = createRain(scene);
@@ -189,7 +188,6 @@ export async function boot(): Promise<void> {
   hud.setLoadingProgress(90, hub.settings.lang);
   const halos = createHalos(world.warmPoints.length);
   scene.add(halos.mesh);
-
   const lamps = Array.from({ length: 4 }, () => {
     const light = new THREE.PointLight(0xffcf97, 14, 8, 2);
     scene.add(light);
@@ -207,7 +205,6 @@ export async function boot(): Promise<void> {
       if (p) lamp.position.set(p[0], p[1], p[2]);
     });
   }
-
   function viewState(on: boolean): void {
     playing = on;
     ambient.mix(on);
@@ -230,13 +227,11 @@ export async function boot(): Promise<void> {
       }
     }
   }
-
   function pause(): void {
     viewState(false);
     if (document.pointerLockElement === canvas) document.exitPointerLock();
     persist();
   }
-
   byId('start').addEventListener('click', () => {
     void play();
   });
@@ -247,29 +242,7 @@ export async function boot(): Promise<void> {
     if (document.pointerLockElement === canvas) manual = false;
     else if (playing && !manual) pause();
   });
-  bindPointerLook({
-    canvas,
-    isPlaying: () => playing,
-    isLocked: () => document.pointerLockElement === canvas,
-    look: (dx, dy) => {
-      yaw -= dx * 0.0021;
-      pitch = THREE.MathUtils.clamp(pitch - dy * 0.0021, -1.28, 1.31);
-    },
-  });
-
-  bindTouchControls({
-    pad: byId('pad'),
-    run: byId('run'),
-    setJoy: (x, y) => {
-      joyX = x;
-      joyY = y;
-    },
-    setTouchRun: (value) => {
-      touchRun = value;
-    },
-  });
-
-  function openPanel(kind: 'map' | 'help' | 'quests' | 'settings'): void {
+  function openPanel(kind: 'map' | 'help' | 'quests' | 'settings' | 'journal'): void {
     if (playing) pause();
     hub.open(kind);
   }
@@ -279,6 +252,7 @@ export async function boot(): Promise<void> {
     hud.setPrompt(null);
   }
   byId('map-btn').addEventListener('click', () => openPanel('map'));
+  byId('journal-btn').addEventListener('click', () => openPanel('journal'));
   byId('help-btn').addEventListener('click', () => openPanel('help'));
   byId('set-btn').addEventListener('click', () => openPanel('settings'));
   byId('close').addEventListener('click', closePanel);
@@ -299,6 +273,7 @@ export async function boot(): Promise<void> {
 
   function setTime(): void {
     night = !night;
+    npcRuntime.setMinutes(night ? 18 * 60 + 40 : 10 * 60 + 20);
     hud.setNight(night);
     hud.toast(t(hub.settings.lang, night ? 'toast.night' : 'toast.day'));
     if (isSheetOpen()) hub.refreshSheet();
@@ -323,6 +298,7 @@ export async function boot(): Promise<void> {
   function clearInput(): void {
     down.clear();
     joyX = joyY = 0;
+    lookX = lookY = 0;
     touchRun = false;
   }
 
@@ -332,13 +308,15 @@ export async function boot(): Promise<void> {
     return false;
   }
 
-  bindKeyboard({
+  bindStreetInput({
+    canvas,
     isStarted: () => started,
     isRebinding: () => hub.isRebinding(),
     captureRebind: (code) => hub.captureRebind(code),
     bindings: () => hub.settings.bindings,
     isSheetOpen,
     isPlaying: () => playing,
+    isLocked: () => document.pointerLockElement === canvas,
     onEscape: () => {
       if (isSheetOpen()) closePanel();
       else if (playing) pause();
@@ -346,7 +324,7 @@ export async function boot(): Promise<void> {
     onAction: (action) => {
       if (action === 'time') setTime();
       else if (action === 'weather') hub.toggleWeather();
-      else if (action === 'quests' || action === 'map' || action === 'help') openPanel(action);
+      else if (action === 'quests' || action === 'map' || action === 'help' || action === 'journal') openPanel(action);
       else if (action === 'perf') togglePerf();
       else if (action === 'lang') hub.toggleLanguage();
       else if (action === 'interact' && playing) hub.interact();
@@ -355,6 +333,22 @@ export async function boot(): Promise<void> {
     release: (code) => down.delete(code),
     onBlur: () => {
       if (playing) pause();
+    },
+    look: (dx, dy) => {
+      const sens = hub.settings.lookSensitivity;
+      yaw -= dx * 0.0021 * sens;
+      pitch = THREE.MathUtils.clamp(pitch - dy * 0.0021 * sens, -1.28, 1.31);
+    },
+    setJoy: (x, y) => {
+      joyX = x;
+      joyY = y;
+    },
+    setLook: (x, y) => {
+      lookX = x;
+      lookY = y;
+    },
+    setTouchRun: (value) => {
+      touchRun = value;
     },
   });
   addEventListener('pagehide', persist);
@@ -387,35 +381,26 @@ export async function boot(): Promise<void> {
     p.y = 1.69 + floorHeight(p.x) + bobOffset;
   }
 
-  function location(): void {
-    const { x, z } = camera.position;
-    const district = districtFor(z);
-    const shop = shopAt(shops, x, z);
-    if (shop && !visited.has(shop.name)) {
-      visited.add(shop.name);
-      hub.visitShop(shop.name);
-    }
-    inside = Boolean(shop);
-    ambient.setInterior(inside);
-    const lang = hub.settings.lang;
-    const districtName = lang === 'en' ? district.nameEn : district.name;
-    const name = shop ? (lang === 'en' ? shop.en : shop.name) : districtName;
-    hud.setPlace(districtName, name);
-    hud.setProgress(formatProgress(z));
-    drawMinimap(mini, shops, x, z, yaw);
-    hub.update(x, z);
-  }
-
-  function renderPerf(): void {
-    if (!perfVisible) return;
-    renderPerfPanel({
-      lang: hub.settings.lang,
+  const placeSync = createPlaceSync({
+    camera,
+    mini,
+    shops,
+    hud,
+    hub,
+    visited,
+    ambient,
+    setInside: (value) => {
+      inside = value;
+    },
+    perfVisible: () => perfVisible,
+    perfState: () => ({
       fps: qualityState.measuredFPS,
       draws: renderer.info.render.calls,
       triangles: renderer.info.render.triangles,
       tier: qualityState.qualityTier,
-    });
-  }
+    }),
+    getYaw: () => yaw,
+  });
 
   function frame(now: number): void {
     requestAnimationFrame(frame);
@@ -425,11 +410,15 @@ export async function boot(): Promise<void> {
     const dt = Math.min(0.1, raw);
     time += dt;
     if (playing) move(dt);
+    if (playing && (lookX || lookY)) {
+      const sens = hub.settings.lookSensitivity;
+      yaw -= lookX * dt * 1.75 * sens;
+      pitch = THREE.MathUtils.clamp(pitch + lookY * dt * 1.45 * sens, -1.28, 1.31);
+    }
     camera.rotation.set(pitch, yaw, 0);
     sky.position.copy(camera.position);
     world.updateDetail(camera.position.z);
-    world.animate(time, hub.settings.reduceMotion ? 0 : dt);
-    world.pose();
+    cycle.update(dt);
     collectedField?.animate(time, hub.settings.reduceMotion);
     nearLights();
     const blend = (nightUniform.value = stepNightBlend(nightUniform.value, night, dt));
@@ -442,8 +431,8 @@ export async function boot(): Promise<void> {
     rain.setStrength(rainBlend);
     rain.update(dt, camera);
     if ((hudTick += dt) > 0.1) {
-      location();
-      renderPerf();
+      placeSync.tick();
+      placeSync.perf();
       hudTick = 0;
     }
     updateReflection(time);
@@ -471,6 +460,11 @@ export async function boot(): Promise<void> {
     location: () => byId('location-name').textContent ?? '',
     prompt: () => (byId('prompt').hidden ? '' : (byId('prompt').textContent ?? '')),
     sheet: () => byId('sheet').dataset.kind ?? null,
+    npcs: () => npcRuntime.positions(),
+    npcsReady: () => npcRuntime.ready(),
+    shopOpen: () => hub.shopOpenNow(),
+    scene: () => hub.currentScene(),
+    worldMinutes: () => npcRuntime.minutes(),
     state: () => ({
       yaw,
       pitch,
@@ -489,11 +483,11 @@ export async function boot(): Promise<void> {
       camera.position.z = z;
       if (newYaw !== undefined) yaw = newYaw;
       camera.rotation.set(pitch, yaw, 0);
-      location();
+      placeSync.tick();
     },
   });
 
   hud.setNight(night);
-  location();
+  placeSync.tick();
   requestAnimationFrame(frame);
 }

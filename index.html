@@ -20,6 +20,7 @@
         <button id="time" data-i18n-aria="hud.weather" title="切换昼夜" aria-label="切换昼夜">
           <span id="time-icon"></span><span id="hour">18:40</span></button
         ><i></i><button id="map-btn" title="街区导览 (M)" aria-label="街区导览"></button
+        ><button id="journal-btn" title="足迹日记 (B)" aria-label="足迹日记"></button
         ><button id="audio" title="环境声与脚步声" aria-label="环境声与脚步声" aria-pressed="false"></button
         ><button id="help-btn" title="操作说明 (H)" aria-label="操作说明"></button
         ><button id="set-btn" title="设置" aria-label="设置"></button>
@@ -59,7 +60,8 @@
       </section>
     </div>
     <div id="touch" hidden>
-      <div id="pad"><i></i></div>
+      <div id="move-zone" class="touch-zone" role="group" aria-label="移动摇杆"><span>移动</span></div>
+      <div id="look-zone" class="touch-zone" role="group" aria-label="视角摇杆"><span>视角</span></div>
       <button id="run" data-i18n="hud.run">跑</button>
     </div>
     <div id="loading" role="status" aria-live="polite">

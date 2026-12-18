@@ -6,6 +6,7 @@ export type Action =
   | 'right'
   | 'run'
   | 'interact'
+  | 'journal'
   | 'quests'
   | 'map'
   | 'help'
@@ -22,6 +23,7 @@ export const ACTIONS: readonly Action[] = [
   'right',
   'run',
   'interact',
+  'journal',
   'quests',
   'map',
   'help',
@@ -41,6 +43,7 @@ export const DEFAULT_BINDINGS: Bindings = {
   right: 'KeyD',
   run: 'ShiftLeft',
   interact: 'KeyE',
+  journal: 'KeyB',
   quests: 'KeyJ',
   map: 'KeyM',
   help: 'KeyH',
@@ -99,6 +102,7 @@ export function actionLabel(action: Action, lang: 'zh' | 'en'): string {
     right: '右移',
     run: '奔跑',
     interact: '互动',
+    journal: '日记',
     quests: '任务',
     map: '导览',
     help: '操作',
@@ -115,6 +119,7 @@ export function actionLabel(action: Action, lang: 'zh' | 'en'): string {
     right: 'Strafe right',
     run: 'Run',
     interact: 'Interact',
+    journal: 'Journal',
     quests: 'Quests',
     map: 'Map',
     help: 'Help',

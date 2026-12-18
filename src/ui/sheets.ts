@@ -5,14 +5,18 @@ import { t } from '../core/i18n';
 import type { TextKey } from '../core/i18n';
 import { directoryOrder, padNumber } from '../core/navigation';
 import type { DialogueChoice, DialogueNode } from '../core/dialogue';
+import { rememberedPeople } from '../core/journal';
+import type { JournalEntry } from '../core/journal';
+import type { ShopInteraction } from '../core/shopInteract';
 import type { QuestDefinition, QuestLog } from '../core/quests';
 import type { Settings } from '../core/settings';
 import type { Shop } from '../core/types';
 import { clockMinutes, isShopOpen, openLabel } from '../core/weather';
 import type { Lang, Weather } from '../core/weather';
+import { WORLD_MODEL } from '../core/worldModel';
 import { byId } from './dom';
 
-export type SheetKind = 'map' | 'help' | 'quests' | 'settings' | 'dialogue';
+export type SheetKind = 'map' | 'help' | 'quests' | 'settings' | 'dialogue' | 'shop' | 'journal';
 
 export interface SheetContext {
   lang: Lang;
@@ -139,7 +143,8 @@ export function questsSheetHtml(
   defs: readonly QuestDefinition[],
   log: QuestLog,
   achievements: readonly string[],
-  lang: Lang
+  lang: Lang,
+  journal: readonly JournalEntry[] = []
 ): string {
   const en = lang === 'en';
   const main = defs.filter((d) => !d.shop);
@@ -167,19 +172,29 @@ export function questsSheetHtml(
     t(lang, 'quests.achievements', { count: ACHIEVEMENTS.length }) +
     '</h3><ul class="achievements">' +
     ach +
-    '</ul>'
+    '</ul><h3 class="section">' +
+    t(lang, 'quests.journal', { count: journal.length }) +
+    '</h3>' +
+    (journal.length
+      ? '<ul class="journal">' +
+        journal
+          .slice(0, 10)
+          .map((e) => '<li>' + esc(en ? e.en : e.zh) + '</li>')
+          .join('') +
+        '</ul>'
+      : '<p class="note">' + t(lang, 'quests.journalEmpty') + '</p>')
   );
 }
 
 function toggleRow(name: string, label: string, checked: boolean): string {
   return (
-    '<label class="setting"><input type="checkbox" data-toggle="' +
+    '<label class="setting toggle-setting"><span>' +
+    esc(label) +
+    '</span><input class="toggle-input" type="checkbox" data-toggle="' +
     name +
     '"' +
     (checked ? ' checked' : '') +
-    '/> ' +
-    esc(label) +
-    '</label>'
+    '/><i class="switch" aria-hidden="true"><b></b></i></label>'
   );
 }
 
@@ -209,17 +224,22 @@ export function settingsSheetHtml(settings: Settings, rebindingAction: string | 
     '</span><input type="range" min="0" max="1" step="0.05" data-volume value="' +
     settings.volume +
     '" /></label>' +
+    '<label class="setting"><span>' +
+    t(lang, 'settings.sensitivity') +
+    '</span><input type="range" min="0.3" max="2.5" step="0.05" data-sensitivity value="' +
+    settings.lookSensitivity +
+    '" /></label>' +
     toggleRow('muted', t(lang, 'settings.muted'), settings.muted) +
     toggleRow('reduceMotion', t(lang, 'settings.reduceMotion'), settings.reduceMotion) +
     toggleRow('highContrast', t(lang, 'settings.highContrast'), settings.highContrast) +
     toggleRow('subtitles', t(lang, 'settings.subtitles'), settings.subtitles) +
     '<label class="setting"><span>' +
     t(lang, 'settings.language') +
-    '</span><select data-lang><option value="zh"' +
+    '</span><span class="select-wrap"><select data-lang><option value="zh"' +
     (settings.lang === 'zh' ? ' selected' : '') +
     '>中文</option><option value="en"' +
     (settings.lang === 'en' ? ' selected' : '') +
-    '>English</option></select></label>' +
+    '>English</option></select><i aria-hidden="true">⌄</i></span></label>' +
     '<p class="note">' +
     t(lang, 'settings.audioNote') +
     '</p><h3 class="section">' +
@@ -264,6 +284,86 @@ export function dialogueSheetHtml(
   );
 }
 
+export function shopSheetHtml(
+  interaction: ShopInteraction,
+  done: boolean,
+  lang: Lang,
+  open = true,
+  scene = ''
+): string {
+  const en = lang === 'en';
+  const title = en ? interaction.titleEn : interaction.title;
+  const result = en ? interaction.resultEn : interaction.result;
+  const shopName = en ? interaction.shop : interaction.shop;
+  const action = done
+    ? '<p class="act-result">' + esc(result) + '</p><p class="note">' + t(lang, 'shop.done') + '</p>'
+    : open
+      ? '<p class="note">' +
+        t(lang, 'shop.intro') +
+        '</p><button class="choice" data-shop-action="' +
+        esc(interaction.id) +
+        '">' +
+        t(lang, 'shop.try') +
+        '</button>'
+      : '<p class="note">' + t(lang, 'shop.closed') + '</p>';
+  return (
+    '<div class="shop-act"><p class="speaker">' +
+    esc(shopName) +
+    '</p><h3 class="act-title">' +
+    esc(title) +
+    '</h3>' +
+    (scene ? '<p class="scene">' + esc(scene) + '</p>' : '') +
+    action +
+    '</div>'
+  );
+}
+
+export function journalSheetHtml(
+  entries: readonly JournalEntry[],
+  familiarity: Readonly<Record<string, number>>,
+  lang: Lang
+): string {
+  const en = lang === 'en';
+  const peopleRows = rememberedPeople(familiarity, (id) => WORLD_MODEL.npcs.find((n) => n.id === id)).map(
+    (p) =>
+      '<li><b>' +
+      esc(en ? p.nameEn : p.name) +
+      '</b><span>' +
+      esc(en ? p.roleEn : p.role) +
+      '</span><em>' +
+      p.level +
+      ' / 3</em></li>'
+  );
+  const timeline = entries.length
+    ? '<ol class="journal-timeline">' +
+      entries
+        .slice(0, 30)
+        .map((e) => {
+          const d = new Date(e.at);
+          const hh = String(d.getHours()).padStart(2, '0');
+          const mm = String(d.getMinutes()).padStart(2, '0');
+          return '<li><time>' + hh + ':' + mm + '</time><span>' + esc(en ? e.en : e.zh) + '</span></li>';
+        })
+        .join('') +
+      '</ol>'
+    : '<p class="note">' + t(lang, 'journal.empty') + '</p>';
+  return (
+    '<div class="journal-page"><p class="note">' +
+    t(lang, 'journal.intro') +
+    '</p><h3 class="section">' +
+    t(lang, 'journal.people', { count: peopleRows.length }) +
+    '</h3>' +
+    (peopleRows.length
+      ? '<ul class="journal-people">' + peopleRows.join('') + '</ul>'
+      : '<p class="note">' + t(lang, 'journal.peopleEmpty') + '</p>') +
+    '<h3 class="section">' +
+    t(lang, 'title.journal') +
+    '</h3>' +
+    timeline +
+    '</div>'
+  );
+}
+
 export function sheetTitle(kind: SheetKind, lang: Lang = 'zh'): string {
   return t(lang, 'title.' + kind);
 }
@@ -285,6 +385,24 @@ export function showSheet(kind: SheetKind, html: string, lang: Lang): void {
   byId('sheet-title').textContent = sheetTitle(kind, lang);
   byId('sheet-body').innerHTML = html;
   byId('close').setAttribute('aria-label', t(lang, 'sheet.close'));
+  sheet.onkeydown = (event: KeyboardEvent): void => {
+    if (event.key !== 'Tab') return;
+    const focusable = Array.from(
+      sheet.querySelectorAll<HTMLElement>(
+        'button:not(:disabled), select:not(:disabled), input:not(:disabled), [tabindex="0"]'
+      )
+    ).filter((element) => element.getClientRects().length > 0);
+    const first = focusable[0];
+    const last = focusable.at(-1);
+    if (!first || !last) return;
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
   byId('close').focus();
 }
 

@@ -5,6 +5,7 @@ import type { Lang } from './weather';
 
 export interface Settings {
   volume: number;
+  lookSensitivity: number;
   muted: boolean;
   reduceMotion: boolean;
   highContrast: boolean;
@@ -16,6 +17,7 @@ export interface Settings {
 export function defaultSettings(): Settings {
   return {
     volume: 0.7,
+    lookSensitivity: 1,
     muted: true,
     reduceMotion: false,
     highContrast: false,
@@ -30,6 +32,11 @@ export function clampVolume(value: number): number {
   return Math.round(Math.min(1, Math.max(0, value)) * 100) / 100;
 }
 
+export function clampSensitivity(value: number): number {
+  if (!Number.isFinite(value)) return 1;
+  return Math.round(Math.min(2.5, Math.max(0.3, value)) * 100) / 100;
+}
+
 /** 归一化任意来源的设置对象：缺失或类型错误的字段回退到默认值。 */
 export function normalizeSettings(raw: unknown): Settings {
   const base = defaultSettings();
@@ -37,6 +44,7 @@ export function normalizeSettings(raw: unknown): Settings {
   const r = raw as Record<string, unknown>;
   return {
     volume: typeof r.volume === 'number' ? clampVolume(r.volume) : base.volume,
+    lookSensitivity: typeof r.lookSensitivity === 'number' ? clampSensitivity(r.lookSensitivity) : base.lookSensitivity,
     muted: typeof r.muted === 'boolean' ? r.muted : base.muted,
     reduceMotion: typeof r.reduceMotion === 'boolean' ? r.reduceMotion : base.reduceMotion,
     highContrast: typeof r.highContrast === 'boolean' ? r.highContrast : base.highContrast,

@@ -19,6 +19,9 @@ const ALLOW_URL = [
   /^https?:\/\/registry\.npmjs\.org\//,
   /^https?:\/\/threejs\.org\//,
   /^https?:\/\/github\.com\//,
+  /^https:\/\/kenney\.nl(\/|$)/, // CC0 素材作者官网
+  /^https:\/\/creativecommons\.org\//, // CC0 许可证说明
+  /^https:\/\/cdn\.jsdelivr\.net\//, // 素材镜像下载地址（日志留档）
   /^https:\/\/yuhangzhang068-afk\.github\.io\//, // 作者自己公开发布的 GitHub Pages 站点
 ];
 const ASSET_EXT = new Set([
@@ -59,16 +62,29 @@ function listFiles() {
 
 let hits = 0;
 for (const file of listFiles()) {
-  // docs/screenshots/ 下为本项目用 Playwright 实机截取的截图与录屏（自产证据），不算外部素材。
-  const SELF_CAPTURED = /^(docs\/screenshots|docs\/evidence\/e0)\/[a-z0-9-]+\.(png|webm)$/;
+  // docs/screenshots/ 与 docs/evidence/<里程碑>/ 下为本项目用 Playwright 实机截取的截图与录屏（自产证据），不算外部素材。
+  const SELF_CAPTURED = /^(docs\/screenshots|docs\/evidence\/[a-z0-9-]+)\/[A-Za-z0-9._-]+\.(png|webm)$/;
+  const BINARY = /\.(png|jpe?g|gif|webp|ico|mp3|wav|ogg|glb|gltf|woff2?|ttf|otf|pdf|zip)$/i;
   const SELF_FONT = /^src\/assets\/fonts\/(noto-sans-sc-(400|700)|zcool-xiaowei)\.woff2$/;
-  if (ASSET_EXT.has(extname(file).toLowerCase()) && !SELF_CAPTURED.test(file) && !SELF_FONT.test(file)) {
+  // public/assets/audio/ 下为本项目 scripts/generate-audio.mjs 程序化合成的 CC0 音景与脚步素材。
+  const SELF_AUDIO = /^public\/assets\/audio\/[a-z0-9-]+\.wav$/;
+  // public/assets/models/ 下为 Kenney 的 CC0 低面数人物与道具模型（来源与许可证见 docs/ASSETS.md）。
+  const CC0_MODELS = /^public\/assets\/models\/[A-Za-z0-9/_-]+\.(glb|png)$/;
+  if (
+    ASSET_EXT.has(extname(file).toLowerCase()) &&
+    !SELF_CAPTURED.test(file) &&
+    !SELF_FONT.test(file) &&
+    !SELF_AUDIO.test(file) &&
+    !CC0_MODELS.test(file)
+  ) {
     console.log(`[asset] ${file}`);
     hits++;
   }
   if (SKIP.has(file)) continue;
+  if (CC0_MODELS.test(file)) continue;
+  if (BINARY.test(file)) continue;
   const info = statSync(file);
-  if (info.size > 2 * 1024 * 1024 && !SELF_CAPTURED.test(file)) {
+  if (info.size > 2 * 1024 * 1024 && !SELF_CAPTURED.test(file) && !SELF_AUDIO.test(file) && !CC0_MODELS.test(file)) {
     console.log(`[large] ${file} (${info.size} bytes)`);
     hits++;
     continue;

@@ -1,4 +1,4 @@
-// 世界装配：按顺序生成店铺、街道、合批、玻璃与行人，并暴露引擎需要的句柄。
+// 世界装配：按顺序生成店铺、街道、合批与玻璃，并暴露引擎需要的句柄。
 import * as THREE from 'three';
 import type { Rect } from '../core/types';
 import { fixtures } from './details';
@@ -6,7 +6,6 @@ import { colliders, finish, nightAmount, updateDetail } from './kit';
 import { buildShops } from './shopFacade';
 import { buildStreet, groundMaterials, groundMeshes, warmPoints } from './street';
 import { createGlass, createRoadReflection } from './surfaces';
-import { animateWalkers, batchWalkers } from './walkers';
 
 export interface World {
   colliders: readonly Rect[];
@@ -16,8 +15,6 @@ export interface World {
   fixtures: ReadonlyArray<readonly [number, number, number]>;
   nightAmount: { value: number };
   updateDetail: (z: number) => void;
-  animate: (t: number, dt: number) => void;
-  pose: () => void;
   createReflection: (renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera) => (t: number) => void;
 }
 
@@ -26,8 +23,8 @@ export function buildWorld(scene: THREE.Scene): World {
   buildStreet(scene);
   finish(scene);
   createGlass(scene, nightAmount);
-  const pose = batchWalkers(scene);
-  pose();
+  // CC0 道具（灯笼/长椅/盆栽）按需加载后放入场景；失败时保持纯程序化街道。
+  void import('./gltfProps').then((mod) => mod.placeProps(scene)).catch(() => {});
   return {
     colliders,
     groundMeshes,
@@ -36,8 +33,6 @@ export function buildWorld(scene: THREE.Scene): World {
     fixtures,
     nightAmount,
     updateDetail,
-    animate: animateWalkers,
-    pose,
     createReflection: (renderer, camera) => createRoadReflection(renderer, scene, camera, groundMeshes),
   };
 }

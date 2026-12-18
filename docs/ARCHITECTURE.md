@@ -25,7 +25,7 @@ main.ts ─▶ engine/game.ts（装配、事件、主循环）
 | 引擎 | `src/engine/` | 可依赖 `core/world/ui/audio/engine` 与 three，负责事件接线与主循环                   |
 | 入口 | `src/main.ts` | 仅调用 `boot()`                                                                      |
 
-其他门禁：ESLint 9 flat + typescript-eslint、Prettier、`scripts/check-lines.mjs`（`src/**/*.ts` 每文件 ≤500 行）、`tsc --noEmit` strict、`size-limit`（JS gzip ≤200 kB / CSS ≤15 kB / HTML ≤5 kB）。
+其他门禁：ESLint 9 flat + typescript-eslint、Prettier、`scripts/check-lines.mjs`（`src/**/*.ts` 每文件 ≤500 行）、`tsc --noEmit` strict、`size-limit`（JS 首屏包 gzip ≤200 kB、按需分块 ≤40 kB / CSS ≤15 kB / HTML ≤5 kB）。
 
 ## 3. 关键模块
 

@@ -1,6 +1,7 @@
 // QA 测量接口：只在 URL 带 ?qa 时暴露，生产页面默认不挂载。
 import type * as THREE from 'three';
 import type { Settings } from '../core/settings';
+import type { JournalEntry } from '../core/journal';
 import type { QualityTier } from '../core/performance';
 import type { Lang, Weather } from '../core/weather';
 import type { StreetHub } from './streetHub';
@@ -34,6 +35,16 @@ export interface QaState {
   perfVisible: boolean;
   bootMs: number;
   settings: Settings;
+  shop: string | null;
+  journal: { entries: JournalEntry[]; familiarity: Record<string, number> };
+  worldMinutes: number;
+  npcsReady: boolean;
+  shopOpen: boolean;
+  scene: string;
+  npcs: Record<
+    string,
+    { x: number; z: number; place: string; placeName: string; behavior: string; period: string; moving: boolean }
+  >;
 }
 
 export type QaTeleport = (x: number, z: number, yaw?: number) => void;
@@ -68,6 +79,14 @@ export interface QaSources {
     bootMs: number;
   };
   teleport(x: number, z: number, yaw?: number): void;
+  npcs(): Record<
+    string,
+    { x: number; z: number; place: string; placeName: string; behavior: string; period: string; moving: boolean }
+  >;
+  worldMinutes(): number;
+  npcsReady(): boolean;
+  shopOpen(): boolean;
+  scene(): string;
 }
 
 export function installQa(src: QaSources): void {
@@ -105,6 +124,16 @@ export function installQa(src: QaSources): void {
         perfVisible: s.perfVisible,
         bootMs: s.bootMs,
         settings: { ...settings, bindings: { ...settings.bindings } },
+        shop: src.hub.currentShopName(),
+        journal: {
+          entries: src.hub.journal.entries.map((e) => ({ ...e })),
+          familiarity: { ...src.hub.journal.familiarity },
+        },
+        worldMinutes: src.worldMinutes(),
+        npcsReady: src.npcsReady(),
+        shopOpen: src.shopOpen(),
+        scene: src.scene(),
+        npcs: src.npcs(),
       };
     },
     { teleport: src.teleport }

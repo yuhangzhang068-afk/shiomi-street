@@ -1,0 +1,6 @@
+# nipplejs 冒烟与接入记录
+date: 2026-12-18
+package: nipplejs@1.0.4 (MIT)
+command: npm run typecheck && npm run build && playwright e2e (2 passed targeted, 12 passed baseline)
+result: PASS
+notes: src/engine/controls.ts bindTouchControls 使用 nipplejs semi 双摇杆（#move-zone 移动、#look-zone 视角），输出归一化向量接入游戏输入；删除 index.html 旧 #pad 与自写指针摇杆代码。

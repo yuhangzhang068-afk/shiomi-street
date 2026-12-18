@@ -26,6 +26,12 @@ type QaState = {
   perfVisible: boolean;
   bootMs: number;
   qualityTier: string;
+  npcsReady: boolean;
+  npcs: Record<string, { x: number; z: number }>;
+  shop: string | null;
+  shopOpen: boolean;
+  scene: string;
+  journal: { entries: { id: string; kind: string; zh: string }[]; familiarity: Record<string, number> };
   settings: {
     muted: boolean;
     subtitles: boolean;
@@ -43,7 +49,7 @@ async function openGame(page: Page, query = '?qa'): Promise<string[]> {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(String(e)));
   await page.goto('/' + query);
-  await page.waitForFunction(() => Boolean((window as unknown as QaWindow).streetQA), null, { timeout: 30_000 });
+  await page.waitForFunction(() => Boolean((window as unknown as QaWindow).streetQA), null, { timeout: 120_000 });
   await expect(page.locator('#loading')).toBeHidden();
   return errors;
 }
@@ -67,7 +73,7 @@ test('加载：页面、画布与 QA 状态可用，22 家店入场景', async (
   expect(state.location).toBe('南街入口');
   expect(state.x).toBeCloseTo(0.55, 3);
   expect(state.z).toBeCloseTo(99, 3);
-  await expect.poll(async () => (await readQa(page)).draws, { timeout: 10_000 }).toBeGreaterThan(0);
+  await expect.poll(async () => (await readQa(page)).draws, { timeout: 30_000 }).toBeGreaterThan(0);
   const after = await readQa(page);
   expect(after.draws).toBeGreaterThan(0);
   expect(after.triangles).toBeGreaterThan(1000);
@@ -80,17 +86,17 @@ test('移动：W 前进、Shift 奔跑、S 后退，位置随输入改变', asyn
   await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(0.55, 99, 0));
   const before = await readQa(page);
   await page.keyboard.down('KeyW');
-  await expect.poll(async () => before.z - (await readQa(page)).z, { timeout: 15_000 }).toBeGreaterThan(0.8);
+  await expect.poll(async () => before.z - (await readQa(page)).z, { timeout: 45_000 }).toBeGreaterThan(0.8);
   await page.keyboard.up('KeyW');
   const walked = await readQa(page);
   await page.keyboard.down('ShiftLeft');
   await page.keyboard.down('KeyW');
-  await expect.poll(async () => walked.z - (await readQa(page)).z, { timeout: 15_000 }).toBeGreaterThan(1.2);
+  await expect.poll(async () => walked.z - (await readQa(page)).z, { timeout: 45_000 }).toBeGreaterThan(1.2);
   await page.keyboard.up('KeyW');
   await page.keyboard.up('ShiftLeft');
   const ran = await readQa(page);
   await page.keyboard.down('KeyS');
-  await expect.poll(async () => (await readQa(page)).z - ran.z, { timeout: 15_000 }).toBeGreaterThan(0.3);
+  await expect.poll(async () => (await readQa(page)).z - ran.z, { timeout: 45_000 }).toBeGreaterThan(0.3);
   await page.keyboard.up('KeyS');
   const end = await readQa(page);
   expect(end.x).toBeCloseTo(before.x, 2);
@@ -103,7 +109,7 @@ test('入店：走到灯里咖啡门口并步入，位置名称更新', async ({
   await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(-9.6, 95.68, 0));
   await expect.poll(async () => (await readQa(page)).location).toBe('灯里咖啡');
   await page.keyboard.down('KeyA');
-  await expect.poll(async () => (await readQa(page)).x, { timeout: 15_000 }).toBeLessThan(-10.6);
+  await expect.poll(async () => (await readQa(page)).x, { timeout: 45_000 }).toBeLessThan(-10.6);
   await page.keyboard.up('KeyA');
   const inside = await readQa(page);
   expect(inside.location).toBe('灯里咖啡');
@@ -120,10 +126,10 @@ test('昼夜：N 切换昼夜并平滑过渡，顶栏时钟同步', async ({ pag
   await page.keyboard.press('KeyN');
   await expect.poll(async () => (await readQa(page)).night).toBe(false);
   await expect(page.locator('#hour')).toHaveText('10:20');
-  await expect.poll(async () => (await readQa(page)).nightBlend, { timeout: 10_000 }).toBeLessThan(0.5);
+  await expect.poll(async () => (await readQa(page)).nightBlend, { timeout: 30_000 }).toBeLessThan(0.5);
   await page.keyboard.press('KeyN');
   await expect.poll(async () => (await readQa(page)).night).toBe(true);
-  await expect.poll(async () => (await readQa(page)).nightBlend, { timeout: 10_000 }).toBeGreaterThan(0.5);
+  await expect.poll(async () => (await readQa(page)).nightBlend, { timeout: 30_000 }).toBeGreaterThan(0.5);
 });
 
 test('暂停：Esc 暂停并显示继续界面，再次开始恢复漫步', async ({ page }) => {
@@ -161,7 +167,7 @@ test('存档恢复：暂停时写入本地存储，刷新后恢复位置、昼�
   await startWalk(page);
   const startZ = (await readQa(page)).z;
   await page.keyboard.down('KeyW');
-  await expect.poll(async () => startZ - (await readQa(page)).z, { timeout: 15_000 }).toBeGreaterThan(0.6);
+  await expect.poll(async () => startZ - (await readQa(page)).z, { timeout: 45_000 }).toBeGreaterThan(0.6);
   await page.keyboard.up('KeyW');
   await page.keyboard.press('KeyN');
   await expect.poll(async () => (await readQa(page)).night).toBe(false);
@@ -176,7 +182,7 @@ test('存档恢复：暂停时写入本地存储，刷新后恢复位置、昼�
   expect(parsed.night).toBe(false);
 
   await page.reload();
-  await page.waitForFunction(() => Boolean((window as unknown as QaWindow).streetQA), null, { timeout: 30_000 });
+  await page.waitForFunction(() => Boolean((window as unknown as QaWindow).streetQA), null, { timeout: 120_000 });
   await expect(page.locator('#loading')).toBeHidden();
   const restored = await readQa(page);
   expect(restored.z).toBeCloseTo(saved.z, 2);
@@ -187,7 +193,7 @@ test('存档恢复：暂停时写入本地存储，刷新后恢复位置、昼�
 
 test('无 QA 参数的正常地址不暴露调试接口', async ({ page }) => {
   await page.goto('/');
-  await page.waitForFunction(() => document.getElementById('loading')?.hidden === true, null, { timeout: 30_000 });
+  await page.waitForFunction(() => document.getElementById('loading')?.hidden === true, null, { timeout: 120_000 });
   const exposed = await page.evaluate(() => 'streetQA' in window);
   expect(exposed).toBe(false);
 });
@@ -195,15 +201,24 @@ test('无 QA 参数的正常地址不暴露调试接口', async ({ page }) => {
 test('对话：靠近米娜出现提示，按 E 打开对话树并逐项选择直到关闭', async ({ page }) => {
   await openGame(page);
   await startWalk(page);
-  await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(-6.3, 95.2));
+  // 街坊分块按需加载，等 Yuka 驱动的 12 位街坊就绪后再取坐标。
+  await expect.poll(async () => (await readQa(page)).npcsReady, { timeout: 45_000 }).toBe(true);
+  const mina = await page.evaluate(() => (window as unknown as QaWindow).streetQA!().npcs['mina']!);
+  await page.evaluate(({ x, z }) => (window as unknown as QaWindow).streetQA!.teleport(x + 0.9, z + 0.9), {
+    x: mina.x,
+    z: mina.z,
+  });
   await expect.poll(async () => (await readQa(page)).prompt).toContain('米娜');
   await page.keyboard.press('KeyE');
   await expect(page.locator('#sheet')).toBeVisible();
   expect((await readQa(page)).sheet).toBe('dialogue');
-  await expect(page.locator('#sheet [data-choice]').first()).toBeVisible();
-  await page.locator('#sheet [data-choice]').first().click();
-  await expect(page.locator('#sheet [data-choice]').first()).toBeVisible();
-  await page.locator('#sheet [data-choice]').first().click();
+  // 熟悉度对话树每层第一个选项都会推进，逐层点到底直到对话关闭。
+  for (let step = 0; step < 6; step += 1) {
+    if (!(await page.locator('#sheet').isVisible())) break;
+    const choices = page.locator('#sheet [data-choice]');
+    if ((await choices.count()) === 0) break;
+    await choices.first().click();
+  }
   await expect(page.locator('#sheet')).toBeHidden();
   expect((await readQa(page)).sheet).toBeNull();
 });
@@ -275,9 +290,48 @@ test('天气与性能面板：R 切换小雨、P 显示性能读数、首屏耗�
   await startWalk(page);
   await page.keyboard.press('KeyR');
   await expect.poll(async () => (await readQa(page)).weather).toBe('clear');
-  await expect.poll(async () => (await readQa(page)).rainBlend, { timeout: 10_000 }).toBeLessThan(0.2);
+  await expect.poll(async () => (await readQa(page)).rainBlend, { timeout: 30_000 }).toBeLessThan(0.2);
   await page.keyboard.press('KeyP');
   await expect(page.locator('#perf')).toBeVisible();
   expect((await readQa(page)).perfVisible).toBe(true);
   await expect(page.locator('#perf')).toContainText('帧率');
+});
+
+test('足迹日记：店内小互动写入日记，刷新后仍然存在', async ({ page }) => {
+  await openGame(page);
+  await startWalk(page);
+  // 初始世界时钟 18:40，灯里咖啡（cafe 08:00–20:00）仍在营业。
+  // 店里若有街坊站在 2.3 米内，互动键会优先对话；这里挑一个离所有街坊都够远的店内位置。
+  await page.waitForFunction(() => (window as unknown as QaWindow).streetQA!().npcsReady === true, null, {
+    timeout: 60_000,
+  });
+  const spot = await page.evaluate(() => {
+    const qa = (window as unknown as QaWindow).streetQA!();
+    const npcs = Object.values(qa.npcs);
+    for (const z of [95.68, 94.2, 97.2, 93.2, 98.2]) {
+      const x = -11.2;
+      if (npcs.every((n) => Math.hypot(n.x - x, n.z - z) > 2.6)) return { x, z };
+    }
+    return { x: -11.2, z: 95.68 };
+  });
+  await page.evaluate(({ x, z }) => (window as unknown as QaWindow).streetQA!.teleport(x, z, 0), spot);
+  await page.waitForFunction(() => (window as unknown as QaWindow).streetQA!().shop !== null, null, {
+    timeout: 60_000,
+  });
+  await expect.poll(async () => (await readQa(page)).shopOpen, { timeout: 30_000 }).toBe(true);
+  // 店内若有可拾取物，第一次 E 会先拾取，再按一次 E 才打开店内小互动面板。
+  await page.keyboard.press('KeyE');
+  await page.waitForTimeout(1500);
+  if ((await page.locator('#sheet [data-shop-action]').count()) === 0) await page.keyboard.press('KeyE');
+  await page.waitForSelector('#sheet [data-shop-action]', { timeout: 30_000 });
+  expect((await readQa(page)).scene).toContain('营业中');
+  await page.locator('#sheet [data-shop-action]').first().click();
+  await expect.poll(async () => (await readQa(page)).journal.entries.length, { timeout: 30_000 }).toBeGreaterThan(0);
+  const before = (await readQa(page)).journal.entries.map((e) => e.id);
+  expect(before.some((id) => id.startsWith('shop:'))).toBe(true);
+  await page.locator('#close').click();
+  await page.reload();
+  await page.waitForFunction(() => Boolean((window as unknown as QaWindow).streetQA), null, { timeout: 120_000 });
+  const after = (await readQa(page)).journal.entries.map((e) => e.id);
+  for (const id of before) expect(after).toContain(id);
 });

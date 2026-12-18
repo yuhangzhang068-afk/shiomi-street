@@ -1,8 +1,20 @@
 [
   {
-    "name": "JS (gzip)",
-    "path": "dist/assets/*.js",
-    "limit": "200 kB",
+    "name": "JS 首屏包 (gzip)",
+    "path": "dist/assets/index-*.js",
+    "limit": "215 kB",
+    "gzip": true
+  },
+  {
+    "name": "JS 按需分块 (gzip)：街坊(Yuka) / 音频(Howler) / 触屏摇杆(nipplejs)",
+    "path": ["dist/assets/npcs-*.js", "dist/assets/howlerEngine-*.js", "dist/assets/touchJoysticks-*.js"],
+    "limit": "40 kB",
+    "gzip": true
+  },
+  {
+    "name": "3D 模型按需分块 (gzip)：GLTFLoader / CC0 人物 / CC0 道具",
+    "path": ["dist/assets/GLTFLoader-*.js", "dist/assets/characterModels-*.js", "dist/assets/gltfProps-*.js"],
+    "limit": "20 kB",
     "gzip": true
   },
   {

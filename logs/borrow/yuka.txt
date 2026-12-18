@@ -1,0 +1,6 @@
+# yuka 冒烟与接入记录
+date: 2026-12-18
+package: yuka@0.7.8 (MIT)
+command: npm run typecheck && npm run build && headless chromium boot probe (0 pageerror, streetQA available)
+result: PASS
+notes: src/world/npcs.ts 使用 Yuka Graph + Edge + Dijkstra + Path + FollowPathBehavior + Vehicle + EntityManager 驱动 12 位街坊按 world_model.json 作息移动；删除 src/world/walkers.ts 手写滑动实现。类型垫片位于 src/types/borrowed.d.ts。

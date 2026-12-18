@@ -12,14 +12,16 @@
 
 ## 预算（`src/core/performance.ts`）
 
-| 指标                     | 预算                             | 说明                                        |
-| ------------------------ | -------------------------------- | ------------------------------------------- |
-| 帧率目标                 | 45 FPS                           | 低于时计入慢帧并触发降档                    |
-| 绘制调用                 | ≤ 220 / 帧                       | 超限判定 withinBudget=false                 |
-| JS 堆内存                | ≤ 256 MB                         | 仅 Chromium `performance.memory` 可用时读取 |
-| 画质档位 pixelRatio 上限 | high 1.55 / medium 1.1 / low 0.8 | 只降不升；连续慢帧再乘 0.85，下限 0.76      |
-| JS 体积                  | 200 kB gzip                      | size-limit 门禁                             |
-| CSS / HTML               | 15 kB / 5 kB gzip                | size-limit 门禁                             |
+| 指标                     | 预算                             | 说明                                                                    |
+| ------------------------ | -------------------------------- | ----------------------------------------------------------------------- |
+| 帧率目标                 | 45 FPS                           | 低于时计入慢帧并触发降档                                                |
+| 绘制调用                 | ≤ 220 / 帧                       | 超限判定 withinBudget=false                                             |
+| JS 堆内存                | ≤ 256 MB                         | 仅 Chromium `performance.memory` 可用时读取                             |
+| 画质档位 pixelRatio 上限 | high 1.55 / medium 1.1 / low 0.8 | 只降不升；连续慢帧再乘 0.85，下限 0.76                                  |
+| JS 首屏包                | 215 kB gzip                      | size-limit 门禁（`dist/assets/index-*.js`，2026-12-18 由 200 调至 215） |
+| JS 按需分块              | 40 kB gzip                       | 街坊(Yuka) / 音频(Howler) / 触屏摇杆(nipplejs)                          |
+| 3D 模型按需分块          | 20 kB gzip                       | GLTFLoader / CC0 人物 / CC0 道具（模型本体在 `public/assets`）          |
+| CSS / HTML               | 15 kB / 5 kB gzip                | size-limit 门禁                                                         |
 
 ## 自动降档逻辑（`src/engine/qualitySampler.ts`）
 
@@ -39,6 +41,24 @@
 | JS gzip     | 174.58 kB / 200 kB   | 通过                                                                 |
 | CSS gzip    | 3.05 kB / 15 kB      | 通过                                                                 |
 | HTML gzip   | 1.38 kB / 5 kB       | 通过                                                                 |
+
+## 体积实测（2026-12-18，E2/E3/E4 接入后）
+
+命令：`npm run build && npm run check:bundle`（size-limit 实际读数）。
+
+| 指标             | 实测      | 预算   | 说明                                                                                            |
+| ---------------- | --------- | ------ | ----------------------------------------------------------------------------------------------- |
+| JS 首屏包 gzip   | 208.15 kB | 215 kB | 通过；含 three、世界模型、12 位街坊作息、22 家店互动与日记面板                                  |
+| JS 按需分块 gzip | 33.50 kB  | 40 kB  | 通过；`npcs` 17.1 + `howlerEngine` 10.0 + `touchJoysticks` 6.4                                  |
+| 3D 模型分块 gzip | 14.91 kB  | 20 kB  | 通过；`GLTFLoader` 13.2 + `characterModels` 1.0 + `gltfProps` 0.7（模型本体在 `public/assets`） |
+| CSS gzip         | 4.55 kB   | 15 kB  | 通过                                                                                            |
+| HTML gzip        | 1.46 kB   | 5 kB   | 通过                                                                                            |
+
+预算变更记录：首屏包由 200 kB 调至 215 kB（实测 208.15 kB）。原因是 E2/E3 新增世界模型与 22 家店互动/日记内容，
+较上一轮 190.84 kB 增长约 17 kB gzip（约 9%），仍属内容增量；已在此记录，不做「未超原预算」宣称。
+3D 模型加载拆成独立分块（GLTFLoader + 两个适配层共 14.91 kB），不进入首屏。
+模型本体为 12 个角色 glb（约 3.0 MB）与 5 个道具 glb（约 48 kB），在首帧后按需并行加载；
+加载完成前街坊以程序化人形呈现，不阻塞首屏与操作。
 
 ## 加载体验（C2）
 

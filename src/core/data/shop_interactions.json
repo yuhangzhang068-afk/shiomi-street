@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "interactions": [
+    {
+      "id": "akari-coffee",
+      "shop": "灯里咖啡",
+      "title": "闻一闻今日咖啡豆",
+      "titleEn": "Smell today's coffee beans",
+      "result": "烘焙机余温还在，浅烘的豆子带着一点柑橘皮和焦糖的香气。",
+      "resultEn": "The roaster is still warm. The light roast smells of citrus peel and caramel."
+    },
+    {
+      "id": "ao-florist",
+      "shop": "青禾花室",
+      "title": "挑一枝当日花",
+      "titleEn": "Pick a stem of the day",
+      "result": "指尖沾了一点露水，花架上最安静的一枝白色小菊朝你点了点头。",
+      "resultEn": "A little dew on your fingertips. The quiet white daisy on the rack seems to nod at you."
+    },
+    {
+      "id": "sen-books",
+      "shop": "千页书房",
+      "title": "翻一页旧书",
+      "titleEn": "Turn a page of an old book",
+      "result": "纸页微微发涩，夹在里面的旧车票露出半截褪色的站名。",
+      "resultEn": "The paper is slightly dry. A forgotten train ticket shows half a faded station name."
+    },
+    {
+      "id": "ramune-stand",
+      "shop": "波子汽水",
+      "title": "摇一瓶弹珠汽水",
+      "titleEn": "Shake a bottle of ramune",
+      "result": "玻璃瓶里的弹珠叮地一声滚到瓶颈，凉意顺着掌心散开。",
+      "resultEn": "The marble clinks into the neck of the bottle. Coolness spreads through your palm."
+    },
+    {
+      "id": "uminari-ramen",
+      "shop": "麺処 海鸣",
+      "title": "闻一勺高汤",
+      "titleEn": "Smell a ladle of broth",
+      "result": "汤锅咕嘟作响，海带与柴鱼的气息把整条街都熏得暖了一点。",
+      "resultEn": "The pot murmurs. Kelp and bonito warm the whole corner of the street."
+    },
+    {
+      "id": "yohaku-objects",
+      "shop": "余白器物",
+      "title": "摸一只素陶杯",
+      "titleEn": "Touch a plain ceramic cup",
+      "result": "釉面有一圈细细的指痕，像做杯子的人留下的一个停顿。",
+      "resultEn": "The glaze has a fine fingerprint ring, like a pause left by the maker."
+    },
+    {
+      "id": "pixel-club",
+      "shop": "八比特",
+      "title": "试一局像素小游戏",
+      "titleEn": "Try a round of a pixel game",
+      "result": "屏幕里的小人跳过一格，计分牌闪了一下，像在向你问好。",
+      "resultEn": "The pixel hero hops one square. The scoreboard blinks as if greeting you."
+    },
+    {
+      "id": "south-bank-records",
+      "shop": "南岸唱片",
+      "title": "听一段黑胶",
+      "titleEn": "Listen to a vinyl groove",
+      "result": "唱针落下，细碎的爆音之后是一段很慢的钢琴。",
+      "resultEn": "The needle drops. After a few soft crackles comes a very slow piano."
+    },
+    {
+      "id": "komugi-bakery",
+      "shop": "小麦日和",
+      "title": "闻一闻刚出炉的麦香",
+      "titleEn": "Smell the fresh bread",
+      "result": "烤箱门一开，热气裹着黄油味扑到脸上，让人想多站一会儿。",
+      "resultEn": "The oven opens. Warm buttered air rushes out and makes you want to linger."
+    },
+    {
+      "id": "ao-optical",
+      "shop": "青屿眼镜",
+      "title": "试戴一副圆框眼镜",
+      "titleEn": "Try on round glasses",
+      "result": "镜片后的街灯清晰了一点，远处招牌的边缘也不再发毛。",
+      "resultEn": "The lamps sharpen behind the lenses. Distant sign edges stop blurring."
+    },
+    {
+      "id": "umikaze-tea",
+      "shop": "海风茶铺",
+      "title": "闻一罐焙茶",
+      "titleEn": "Smell a canister of roasted tea",
+      "result": "焙火的香气像晒过太阳的木头，安静地沉在罐底。",
+      "resultEn": "The roasted scent is like sun-warmed wood, resting quietly at the bottom of the tin."
+    },
+    {
+      "id": "ushio-mart",
+      "shop": "潮汐商店",
+      "title": "挑一枚街角贴纸",
+      "titleEn": "Pick a corner sticker",
+      "result": "贴纸上的街灯图案有一点歪，正好和门外的灯对上了。",
+      "resultEn": "The little street lamp on the sticker is slightly crooked, matching the one outside."
+    },
+    {
+      "id": "marufuku-diner",
+      "shop": "丸福食堂",
+      "title": "看今日定食木牌",
+      "titleEn": "Read the daily set menu board",
+      "result": "木牌上用粉笔写着今天的温度计一样朴素的菜单，边角被雨气润得发亮。",
+      "resultEn": "A chalk menu sits on the wooden board, its corners brightened by the damp air."
+    },
+    {
+      "id": "kiri-atelier",
+      "shop": "雾织衣舍",
+      "title": "试系一条围巾",
+      "titleEn": "Try tying a scarf",
+      "result": "围巾落在肩上，布料带着一点樟木和晒过太阳的味道。",
+      "resultEn": "The scarf settles on your shoulders, smelling faintly of camphor and sunlight."
+    },
+    {
+      "id": "momo-tea",
+      "shop": "白桃茶事",
+      "title": "摇一杯白桃冰茶",
+      "titleEn": "Shake a peach iced tea",
+      "result": "冰块碰着杯壁叮叮响，杯口浮着一层很淡的粉色。",
+      "resultEn": "Ice chimes against the cup. A very pale pink floats at the rim."
+    },
+    {
+      "id": "shiomi-camera",
+      "shop": "汐见写真馆",
+      "title": "看一张街景照片",
+      "titleEn": "Look at a street photograph",
+      "result": "照片里的街道和门外几乎一样，只是拍摄那天没有下雨。",
+      "resultEn": "The street in the photo is almost the same as outside, only it was not raining that day."
+    },
+    {
+      "id": "sora-gelato",
+      "shop": "露台冰室",
+      "title": "挖一球海盐冰",
+      "titleEn": "Scoop sea-salt gelato",
+      "result": "冰勺刮过表面，留下一个圆圆的凹口，海盐味先咸后甜。",
+      "resultEn": "The scoop leaves a round hollow. Sea salt arrives first, then sweetness."
+    },
+    {
+      "id": "sunset-cinema",
+      "shop": "落日放映室",
+      "title": "领一张电影票根",
+      "titleEn": "Take a film stub",
+      "result": "票根背面的场次已经褪色，仍能辨认出「雨天特映」四个字。",
+      "resultEn": "The showtime on the back has faded, but \"Rainy Special\" is still legible."
+    },
+    {
+      "id": "kino-studio",
+      "shop": "木野工房",
+      "title": "看木屑落下的纹理",
+      "titleEn": "Watch the wood shavings fall",
+      "result": "刨花卷成一条细带，露出木纹里一圈一圈的年岁。",
+      "resultEn": "A shaving curls into a thin ribbon, showing rings of years in the grain."
+    },
+    {
+      "id": "echo-music",
+      "shop": "回声乐器",
+      "title": "拨一下吉他空弦",
+      "titleEn": "Pluck an open guitar string",
+      "result": "空弦嗡地响了一声，尾音在木墙上慢慢散开。",
+      "resultEn": "The open string hums once, its tail fading slowly into the wooden wall."
+    },
+    {
+      "id": "port-tailor",
+      "shop": "泊岸洋服",
+      "title": "试量一次肩线",
+      "titleEn": "Check a shoulder line",
+      "result": "软尺贴上肩头，裁缝只是点点头，把尺寸记在一张小纸片上。",
+      "resultEn": "The tape rests on your shoulder. The tailor nods and writes the number on a small slip."
+    },
+    {
+      "id": "tsuki-bar",
+      "shop": "月灯酒场",
+      "title": "擦一只玻璃杯",
+      "titleEn": "Wipe a glass clean",
+      "result": "杯壁在灯下透出一小圈亮光，像把今晚的月色收进去了一点。",
+      "resultEn": "The glass catches a small ring of light under the lamp, holding a bit of tonight's moon."
+    }
+  ]
+}

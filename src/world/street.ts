@@ -2,7 +2,6 @@
 import * as THREE from 'three';
 import { basis, block, box, cyl, form, panel, pick, rand, range, rod, sign } from './kit';
 import { reflection } from './surfaces';
-import { spawnPedestrians } from './walkers';
 
 export const groundMeshes: THREE.Mesh[] = [];
 const lamp = '#495454';
@@ -334,5 +333,4 @@ export function buildStreet(scene: THREE.Scene): void {
     form('round', -0.79, 0.03, z, 0.8, 0.018, 0.8, '#585d5a');
     for (let j = -2; j <= 2; j++) box(-0.79, 0.042, z + j * 0.095, 0.49, 0.008, 0.018, '#797a70');
   }
-  spawnPedestrians(scene);
 }

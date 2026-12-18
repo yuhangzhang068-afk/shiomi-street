@@ -12,6 +12,8 @@ export const SAVE_VERSION = 2;
 export interface SaveData {
   version: number;
   night: boolean;
+  /** 世界时钟（分钟，0–1439）。缺失时按昼夜标志回退，保证旧存档可继续游玩。 */
+  worldMinutes: number;
   weather: Weather;
   x: number;
   z: number;
@@ -33,10 +35,20 @@ export interface StorageLike {
 
 export const START_POSE = { x: 0.55, z: 99, yaw: 0.245, pitch: 0.066 } as const;
 
+/** 夜晚与白天的默认世界时钟：18:40 与 10:20。 */
+export const NIGHT_MINUTES = 18 * 60 + 40;
+export const DAY_MINUTES = 10 * 60 + 20;
+
+function normalizeMinutes(value: unknown, night: boolean): number {
+  if (isFiniteNumber(value) && value >= 0 && value < 1440) return value;
+  return night ? NIGHT_MINUTES : DAY_MINUTES;
+}
+
 export function defaultSave(now = 0, questIds: readonly string[] = []): SaveData {
   return {
     version: SAVE_VERSION,
     night: true,
+    worldMinutes: NIGHT_MINUTES,
     weather: 'rain',
     x: START_POSE.x,
     z: START_POSE.z,
@@ -106,6 +118,7 @@ export function migrateSave(raw: unknown): SaveData | null {
   return {
     version: SAVE_VERSION,
     night,
+    worldMinutes: normalizeMinutes(record.worldMinutes, night),
     weather,
     x,
     z,

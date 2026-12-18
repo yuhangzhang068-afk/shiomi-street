@@ -10,12 +10,12 @@ S08,jsdom,https://github.com/jsdom/jsdom,NOASSERTION,26.0.0,2026-12-13,L0,L0,uti
 S09,typescript-eslint,https://github.com/typescript-eslint/typescript-eslint,MIT,8.46.0,2026-12-17,L0,L0,utility,embed,adopt,logs/borrow/typescript-eslint.txt,package.json;eslint.config.js,TS 规则不再被 lint 检查,自写 lint 规则,TS ESLint 规则集
 S10,@playwright/test,https://github.com/microsoft/playwright,Apache-2.0,1.59.1,2026-12-17,L0,L0,skill_mcp,embed,adopt,logs/borrow/playwright_test.txt,package.json;playwright.config.ts;scripts/e0-playtest.mjs,14 条 E2E 与真机 GPU 试玩取证失效,自写浏览器脚本,浏览器自动化 Skill/CLI（E2E 与试玩取证）
 S11,eslint,https://github.com/eslint/eslint,MIT,9.39.5,2026-12-16,L0,L0,skill_mcp,embed,adopt,logs/borrow/eslint.txt,package.json;eslint.config.js,lint 门禁失效,自写代码审查,自动代码审查工具
-S12,howler.js,https://github.com/goldfire/howler.js,MIT,,2025-11-23,L1,L1,load_bearing,embed,defer,,,,,计划 E4 接入音频系统（替换合成 audio 中央调度；当前 AudioContext 手写）
+S12,howler.js,https://github.com/goldfire/howler.js,MIT,2.2.4,2025-11-23,L1,L1,load_bearing,embed,adopt,logs/borrow/howler.txt,package.json;src/audio/streetAudio.ts,移除后街道底噪/雨声/店内音乐/脚步全部静音，音频模块退回未实现,手写 Web Audio 节点调度与振荡器音景,E4 音景与脚步已用 Howler 播放 public/assets/audio/*.wav（CC0 程序化生成）
 S13,three-pathfinding,https://github.com/donmccurdy/three-pathfinding,MIT,,2026-10-06,L2,L2,reference,reference,defer,,,,,E2 步行导航候选；需与现有街道碰撞/导航网格核对
-S14,yuka,https://github.com/Mugen87/yuka,MIT,,2026-12-03,L2,L2,reference,reference,defer,,,,,E2 行为/寻路候选（含状态机/转向），体量较大待评估
+S14,yuka,https://github.com/Mugen87/yuka,MIT,0.7.8,2026-12-03,L2,L2,load_bearing,embed,adopt,logs/borrow/yuka.txt,package.json;src/world/npcs.ts;src/types/borrowed.d.ts,移除后 12 位街坊失去图寻路与路径跟随，退回静态站位,手写行人直线滑动逻辑（walkers.ts 已删除）,E2 街坊作息寻路与移动由 Yuka Graph/Dijkstra/FollowPathBehavior 驱动
 S15,recast-navigation-js,https://github.com/isaac-mason/recast-navigation-js,MIT,,2026-10-30,L2,L2,reference,reference,defer,,,,,E2 导航网格候选，wasm 体积需测
 S16,three-mesh-bvh,https://github.com/gkjohnson/three-mesh-bvh,MIT,,2026-12-16,L2,L2,reference,reference,defer,,,,,E2 碰撞加速候选；当前街道碰撞是解析几何
-S17,nipplejs,https://github.com/yoannmoinet/nipplejs,MIT,,2026-05-26,L1,L1,load_bearing,embed,defer,,,,,E5 触屏双摇杆候选；当前自写 touch pad
+S17,nipplejs,https://github.com/yoannmoinet/nipplejs,MIT,1.0.4,2026-05-26,L1,L1,load_bearing,embed,adopt,logs/borrow/nipplejs.txt,package.json;src/engine/controls.ts;index.html,移除后移动端移动/视角双摇杆不可用,自写 #pad 指针触控摇杆,E5 双摇杆（左移动/右视角）由 nipplejs semi 模式驱动
 S18,xstate,https://github.com/statelyai/xstate,MIT,,2026-12-17,L2,L2,reference,reference,defer,,,,,NPC 行为状态机候选，E2 评估
 S19,postprocessing,https://github.com/pmndrs/postprocessing,Zlib,,2026-12-17,L1,L1,reference,reference,defer,,,,,E4 后期效果候选，评估与 three 自带 EffectComposer 的取舍
 S20,simplex-noise,https://github.com/jwagner/simplex-noise.js,MIT,,2024-07-26,L2,L2,reference,reference,defer,,,,,程序化纹理/地形噪声候选
@@ -28,7 +28,7 @@ S26,phosphor-icons,https://github.com/phosphor-icons/core,MIT,,2026-01-06,L1,L1,
 S27,troika,https://github.com/protectwise/troika,MIT,,2026-11-28,L1,L1,reference,reference,defer,,,,,3D 文本店招候选，体积大
 S28,three-perf,https://github.com/fortysevendeg/three-perf,,,,L0,L0,utility,embed,defer,,,,,性能面板候选，与现有采样器重复度高
 S29,zustand,https://github.com/pmndrs/zustand,MIT,,2026-12-14,L1,L1,reference,reference,defer,,,,,状态管理候选；当前状态集中在 game.ts，E2 重估
-S30,Kenney,https://github.com/KenneyNL/Kenney,,,,L3,L3,reference,reference,defer,,,,,CC0 角色/道具素材源候选，待核实下载许可与体量
+S30,Kenney,https://github.com/shorepine/kenney,CC0-1.0,main@2026-12-18,2026-12-18,L3,L3,utility,embed,adopt,logs/borrow/kenney.txt,src/world/characterModels.ts;src/world/gltfProps.ts,12 位街坊退回程序化胶囊人形、街道退回纯程序化小件（视觉降级，不阻断游玩）,手写胶囊人形与程序化街道小件（保留程序化兜底）,Kenney mini-characters 12 个 glb + lantern/bench/pottedPlant/flower/books；CC0 1.0，来源与校验见 docs/ASSETS.md 与 logs/borrow/kenney.txt
 S31,seedrandom,https://github.com/davidbau/seedrandom,,,2024-04-25,L2,L2,reference,reference,defer,,,,,已有 xmur3+mulberry32 自写 RNG，候选替换评估
 S32,meshoptimizer,https://github.com/zeux/meshoptimizer,MIT,,2026-12-13,L2,L2,reference,reference,defer,,,,,网格优化候选，当前 tri 52 万无明显瓶颈
 S33,draco,https://github.com/google/draco,Apache-2.0,,2026-12-02,L2,L2,reference,reference,defer,,,,,几何压缩候选，需评估解码器体积
@@ -45,3 +45,4 @@ S43,immer,https://github.com/immerjs/immer,,,,L1,L1,reference,reference,defer,,,
 S44,workbox,https://github.com/GoogleChrome/workbox,MIT,,2026-12-15,L1,L1,reference,reference,defer,,,,,PWA 离线缓存候选，E7 评估
 S45,d3,https://github.com/d3/d3,ISC,,2026-12-12,L3,L3,reference,reference,defer,,,,,可视化候选，当前无图表需求
 S46,echarts,https://github.com/apache/echarts,Apache-2.0,,2026-12-15,L3,L3,reference,reference,defer,,,,,可视化候选，体量大
+S47,ajv,https://github.com/ajv-validator/ajv,MIT,8.20.0,2026-12-16,L1,L1,utility,embed,adopt,logs/borrow/ajv.txt,package.json;scripts/check-world-model.mjs,世界模型失去 JSON Schema 校验（形状与引用完整性），只能靠手写解析器,自写 schema 校验器,E2 世界模型契约校验（draft 2020-12）

@@ -5,17 +5,17 @@
 ## 1. `src/audio/streetAudio.ts`（L1 音频调度，自写）
 
 - 检索候选：howler.js（MIT，25k★，活跃）、Tone.js（MIT，15k★，合成偏重）、pixi-sound（随 pixi）、standardized-audio-context（MIT）、Web Audio API 直用。
-- **决定**：不保留自写调度——E4 计划接入 howler.js + CC0 采样（台账 S12 defer→adopt 待接入）；当前保留仅因本轮时间不足，属**未完成替换**，已列入 ROADMAP EB.5。
+- **决定**：**已替换**。Howler.js（台账 S12，adopt）接管循环音轨/脚步的加载、混音、声像与播放，`src/audio/howlerEngine.ts` 为适配层；`streetAudio.ts` 只保留产品层的混音比例与时段/天气状态机。自写 Web Audio 振荡器合成已删除。
 
 ## 2. `src/world/walkers.ts` + `src/core/navigation.ts`（L2 行人移动/导航，自写）
 
 - 候选：three-pathfinding（MIT 活跃）、yuka（MIT 活跃，含转向/状态机）、recast-navigation-js（MIT，wasm）、rot.js（MIT，2D 网格）、自写折线插值。
-- **决定**：E2 替换为 yuka 或 three-pathfinding（二选一，同类只选一个）；当前自写仅做少量巡逻点插值，未达“按作息移动”的要求。
+- **决定**：**已替换**。yuka（台账 S14，adopt）的 Graph + Dijkstra + FollowPathBehavior + Vehicle 驱动 12 位街坊按 `world_model.json` 作息寻路移动；`src/world/walkers.ts` 已删除。three-pathfinding 需要烘焙导航网格，本街为线性街道图，评估后保留 reference（同类只选 yuka 一个）。
 
 ## 3. `src/engine/controls.ts` 触屏 pad（L1 输入，自写）
 
 - 候选：nipplejs（MIT，活跃）、@rc-component/touch 类、hammer.js（MIT）、pointerevents 直用、自写 Pointer Events。
-- **决定**：E5 接入 nipplejs（台账 S17）；当前保留为临时实现。
+- **决定**：**已替换**。nipplejs（台账 S17，adopt）以 semi 模式驱动左移动/右视角双摇杆（`src/engine/touchJoysticks.ts` 适配层，按需动态加载）；手写 `#pad` 摇杆已删除。
 
 ## 4. `src/ui/icons.ts` + CSS 字体（L1 图形/字体，自写）
 
@@ -35,7 +35,7 @@
 ## 7. 街道程序化生成 `src/world/*`（L2 场景生成，自写）
 
 - 候选：three 自带几何/材质（已借用底层）、Quaternius/Kenney CC0 素材包（素材非代码库）、Blender 离线资产（无运行时依赖）、Poly Haven 纹理（CC0）、自写生成器。
-- **决定**：生成器自写属产品内容（L3 内容层）；渲染全部基于 three；素材引入将在 E4 登记来源与许可证。
+- **决定**：生成器自写属产品内容（L3 内容层）；渲染全部基于 three。E4 已引入 Kenney CC0 人物（12 个 glb，GLTFLoader + SkeletonUtils）与 CC0 道具（灯笼/长椅/盆栽/花，GLTFLoader），来源与许可证见 `docs/ASSETS.md`、台账 S30；程序化生成器保留为兜底与街道主体。
 
 ## 8. 存档 `src/core/save.ts`（L1 本地存档，自写 localStorage v2）
 

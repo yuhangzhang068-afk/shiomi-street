@@ -44,10 +44,12 @@ export class DialogueController {
       for (const node of Object.values(staticTree.nodes)) {
         const choice = node.choices.find((c) => c.event?.type === 'deliver');
         if (choice?.event) {
+          const target = choice.event.target;
+          const item = this.host.collectibles().find((c) => c.id === target);
           deliver = {
-            label: choice.label,
-            ...(choice.labelEn ? { labelEn: choice.labelEn } : {}),
-            target: choice.event.target,
+            label: item ? `把${item.name}交给${npc.name}` : '把找到的东西交给他',
+            labelEn: item ? `Hand ${item.nameEn} to ${npc.nameEn}` : 'Hand over what you found',
+            target,
           };
           break;
         }

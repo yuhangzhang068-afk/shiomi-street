@@ -32,3 +32,14 @@
 - 见 `docs/evidence/m1/destructive.json`（窗口缩放、切后台再回前台、连续开关面板、快速改键、暂停恢复、刷新恢复）。
 - 30 分钟长走内存采样见 `docs/evidence/m1/memory-30min.json`。
 - 全量测试连续 3 遍与干净克隆构建见 `docs/evidence/m1/hardening.txt`。
+
+## 2026-12-19 · 第二轮（回应初评 `shiomi_G2_initial_20261219.md`）
+
+| 初评项           | 分值 | 处理                                                                                                    | 证据                                                                        |
+| ---------------- | ---- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| 细节：手机端 HUD | 3    | 390×844 下字标改单行、小地图地点名与距离不断行、当前位置移到左上避开摇杆；E2E 断言单行且不裁切          | `style.css`、`LATEST_HOME_mobile.png`、`09-mobile-interior.png`             |
+| 细节：街面斜带   | 3    | 对照实验定位为方向光楼影；抬高光源并降傍晚太阳权重，楼影落到人行道/路缘；设计说明入库                   | `docs/design/SHADOWS.md`、`LATEST_CORE_desktop.png`                         |
+| 功能：可入店铺   | 3    | 4 家 → 11 家（新增汽水、器物、游戏厅、唱片 4 类共 7 家），每家沿用店内小互动；营业时间覆盖默认傍晚时段  | `src/world/catalog.ts`、`shopInterior.ts`、`05-map.png`、单测/E2E           |
+| 功能：规则对话   | 3    | 开场 = 熟悉度前缀（陌生/点头/熟悉）× 时段台词，同一人物最多 12 种；另补「把明信片交给米娜」交付选项文案 | `world_model.json`、`chat.ts`、单测 `e3-content.test.ts`、`03-dialogue.png` |
+| 功能：3 分钟闭环 | 3    | 自动化走查脚本 + 计分表，4/4、16.52 s；真人版 `[~]` 写入 `NEEDS_AUTHOR.md`                              | `docs/STRANGER_LOOP.md`、`docs/evidence/m1/stranger-loop.json`              |
+| 补评截图         | —    | 重拍 01–08，新增 09 手机端室内，联系表入库                                                              | `docs/screenshots/CONTACT_SHEET.md`                                         |

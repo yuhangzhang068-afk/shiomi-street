@@ -1,6 +1,6 @@
 {
   "milestone": "m1",
-  "startedAt": "2026-12-18T16:10:50.133Z",
+  "startedAt": "2026-12-18T16:29:37.212Z",
   "gpu": {
     "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5, Unspecified Version)",
     "vendor": "Google Inc. (Apple)",
@@ -9,7 +9,7 @@
   "steps": [],
   "browserVersion": "160.0.8195.19",
   "isMetal": true,
-  "bootMs": 313,
+  "bootMs": 286,
   "title": {
     "shops": 22,
     "qualityTier": "high",
@@ -17,27 +17,27 @@
   },
   "rafFpsIdle": {
     "frames": 241,
-    "ms": 4005,
-    "fps": 60.18
+    "ms": 4010,
+    "fps": 60.11
   },
   "idle": {
-    "fps": 60.034305317324225,
-    "draws": 206,
-    "triangles": 464222,
+    "fps": 60.02242596134822,
+    "draws": 210,
+    "triangles": 466834,
     "qualityTier": "high"
   },
   "rafFpsWalk": {
     "frames": 181,
-    "ms": 3011,
-    "fps": 60.11
+    "ms": 3007,
+    "fps": 60.2
   },
   "npcs": {
     "count": 12,
     "movedWithin4s": 6,
     "sample": {
       "mina": {
-        "x": 2.388941890474718,
-        "z": 85.43800871453267,
+        "x": 2.3894290456324034,
+        "z": 85.43780317155769,
         "place": "street-south",
         "placeName": "灯町商街",
         "behavior": "stroll",
@@ -45,8 +45,8 @@
         "moving": true
       },
       "sho": {
-        "x": -4.65738935532588,
-        "z": 71.25833115279475,
+        "x": -4.657503134430314,
+        "z": 71.25838775502883,
         "place": "street-mid",
         "placeName": "中央商街",
         "behavior": "stroll",
@@ -63,8 +63,8 @@
         "moving": false
       },
       "kaito": {
-        "x": -1.4884928872169192,
-        "z": 25.437631820173497,
+        "x": -1.4885835285090843,
+        "z": 25.437685874809834,
         "place": "north-plaza",
         "placeName": "北街广场",
         "behavior": "patrol",
@@ -72,22 +72,22 @@
         "moving": true
       }
     },
-    "worldMinutes": 1134.6187389999743
+    "worldMinutes": 1134.5904399999592
   },
   "walk": {
-    "x": -0.43919684209762644,
-    "z": 95.04357140923663,
+    "x": -0.43932054582326807,
+    "z": 95.04307663920098,
     "location": "南街入口",
-    "draws": 209,
-    "triangles": 486430,
-    "fps": 60.002637478570435
+    "draws": 213,
+    "triangles": 491286,
+    "fps": 59.99999999999996
   },
   "shop": {
     "name": "灯里咖啡",
     "journalEntries": 3,
     "latest": {
       "id": "shop:akari-coffee",
-      "at": 1797610264717,
+      "at": 1797611391463,
       "kind": "shop",
       "zh": "灯里咖啡：闻一闻今日咖啡豆。烘焙机余温还在，浅烘的豆子带着一点柑橘皮和焦糖的香气。",
       "en": "灯里咖啡: Smell today's coffee beans. The roaster is still warm. The light roast smells of citrus peel and caramel."
@@ -109,12 +109,12 @@
     ]
   },
   "mobile": {
-    "bootMs": 224,
-    "draws": 194,
-    "triangles": 461574,
+    "bootMs": 231,
+    "draws": 196,
+    "triangles": 464046,
     "qualityTier": "high",
     "touchVisible": true,
     "joystickCount": 0
   },
-  "finishedAt": "2026-12-18T16:11:09.979Z"
+  "finishedAt": "2026-12-18T16:29:56.934Z"
 }

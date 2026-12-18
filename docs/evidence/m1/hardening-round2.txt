@@ -1,0 +1,31 @@
+汐见街 第二轮（2026-12-19）全量验证与证据汇总
+==============================================
+
+1) npm run verify（gate → test:unit → build → check:bundle → test:e2e）
+--------------------------------------------------------------------
+- gate：隐私 0 命中；ESLint/Prettier/行数(≤500)/依赖方向(74 modules, 229 deps)/世界模型(18 地点 12 人物 8 关系)/借用台账/tsc 全绿。
+- test:unit：14 文件 130/130 通过（新增：greetings 解析与校验、每位街坊熟悉度×时段≥3 种开场、11 家可入店铺名单）。
+- build：成功。
+- check:bundle：首屏 JS 210.08 kB / 215 kB gzip；按需分块 33.77 / 40；3D 分块 15.12 / 20；CSS 4.67 / 15；HTML 1.46 / 5。
+- test:e2e：17/17 通过，5.3 m（Chromium headless + SwiftShader；新增“新可入店铺：回声乐器可步入室内并完成店内小互动”、地图 11 家“可入”断言、手机端 HUD 单行/不裁切/不与摇杆重叠断言）。
+
+2) 静态托管
+-----------
+- 见 docs/evidence/m1/static-host.txt：普通静态服务器子路径 /shiomi-street/ 直接运行，0 失败请求、0 页面错误。
+
+3) 3 分钟陌生人闭环
+-------------------
+- node scripts/stranger-loop.mjs m1（有头 Metal）：4/4 通过，用时 16.52 s（含关闭页面后重开加载约 14 s），0 页面错误。
+- 证据：docs/evidence/m1/stranger-loop.json、docs/evidence/m1/stranger-loop-reopen.png。
+
+4) 真机演练与截图
+-----------------
+- node scripts/milestone-playtest.mjs m1（有头 Metal）：bootMs 286 ms；街面 fps 60.02、draws 210、triangles 466,834；12 街坊 4 s 内 6 人移动；5 个音频均请求。
+- 证据：docs/evidence/m1/playtest.json、docs/screenshots/LATEST_*.png、docs/evidence/m1/01–05。
+- node scripts/screenshots.mjs（有头 Metal）：重拍 01–08（1024×640）与 09-mobile-interior（390×844 @2x），联系表 docs/screenshots/CONTACT_SHEET.md。
+
+5) 未验证（已标 [~]）
+---------------------
+- 真人 3 分钟陌生人闭环（见 NEEDS_AUTHOR.md）。
+- 推送、GitHub Actions、GitHub Pages 远端（硬规则：不推送、不部署）。
+- 实体手机/手柄/读屏、中配 30 fps 档位。

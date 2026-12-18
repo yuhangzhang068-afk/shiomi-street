@@ -85,35 +85,38 @@ npm run verify       # = gate + test:unit + build + check:bundle + test:e2e
 
 ## 已验证（有证据）
 
-| 项目                        | 结果                                                                                                           | 证据                                  |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
-| `npm run gate`              | 通过（隐私 0 命中、ESLint/Prettier/行数/依赖方向/世界模型/借用台账/类型检查全绿）                              | 本机 2026-12-18 实测                  |
-| `npm run test:unit`         | 14 文件 130/130 通过（含对比度 AA、世界模型、熟悉度×时段对话、11 家可入店铺名单）                              | `coverage/`                           |
-| `npm run test:e2e`          | 17/17 通过（含触屏 CDP 拖动摇杆、手机端 HUD 单行断言、新可入店铺入店与店内互动）                               | `docs/evidence/m1/hardening.txt`      |
-| 干净克隆演练                | `git clone → npm ci → gate → 128 单测 → build → bundle → 16 E2E` 全通过；发现并修复隐私扫描符号链接目录 EISDIR | `docs/evidence/m1/hardening.txt`      |
-| 真机 GPU（Apple M5，Metal） | 首屏约 0.5–1.3 s（移动端 0.47 s）；街面 60 fps；draws ≈209；12 街坊 4 s 内 6 人移动；5 个音频文件均被请求      | `docs/evidence/m1/playtest.json`      |
-| 30 分钟长走内存采样         | 60 采样点，堆前 1/3 22.39 MB → 后 1/3 24.09 MB（+1.70 MB），fps 59–60，0 错误，`verdict=pass`                  | `docs/evidence/m1/memory-30min.json`  |
-| 破坏性检查                  | 13/13 通过（缩放 / 切后台 / 面板 / 快速按键 / 暂停恢复 / 刷新恢复）                                            | `docs/evidence/m1/destructive.json`   |
-| 静态托管                    | `dist/` 在普通静态服务器子路径 `/shiomi-street/` 直接运行，0 失败请求、0 页面错误                              | `docs/evidence/m1/static-host.txt`    |
-| 3 分钟陌生人闭环            | 自动走查 4/4，用时 16.52 s（进店→小事→打招呼→关掉重开记得你）                                                  | `docs/evidence/m1/stranger-loop.json` |
-| 60 秒预告片                 | `docs/evidence/m1/trailer-60s.webm`（Metal 有头自动录制；分镜见 `docs/product/TRAILER_60S.md`）                | `docs/evidence/m1/trailer-60s.webm`   |
-| 体积预算                    | 首屏 JS 209.04 kB / 215 kB gzip；按需分块 33.77 / 40；3D 分块 15.12 / 20；CSS 4.66 / 15；HTML 1.46 / 5         | `npm run check:bundle`                |
+| 项目                        | 结果                                                                                                                     | 证据                                    |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
+| `npm run gate`              | 通过（隐私 0 命中、ESLint/Prettier/行数/依赖方向/世界模型/借用台账/类型检查全绿）                                        | 本机 2026-12-19 实测                    |
+| `npm run test:unit`         | 14 文件 130/130 通过（含对比度 AA、世界模型、熟悉度×时段对话、11 家可入店铺名单）                                        | `coverage/`                             |
+| `npm run test:e2e`          | 17/17 通过，5.3 m（含触屏 CDP 拖动摇杆、手机端 HUD 单行断言、新可入店铺入店与店内互动）                                  | `docs/evidence/m1/hardening-round2.txt` |
+| 干净克隆演练                | `git clone → npm ci → gate → 128 单测 → build → bundle → 16 E2E` 全通过（第一轮）；发现并修复隐私扫描符号链接目录 EISDIR | `docs/evidence/m1/hardening.txt`        |
+| 真机 GPU（Apple M5，Metal） | 首屏 0.29 s（移动端 0.47 s）；街面 60 fps；draws ≈210；12 街坊 4 s 内 6 人移动；5 个音频文件均被请求                     | `docs/evidence/m1/playtest.json`        |
+| 30 分钟长走内存采样         | 60 采样点，堆前 1/3 22.39 MB → 后 1/3 24.09 MB（+1.70 MB），fps 59–60，0 错误，`verdict=pass`                            | `docs/evidence/m1/memory-30min.json`    |
+| 破坏性检查                  | 13/13 通过（缩放 / 切后台 / 面板 / 快速按键 / 暂停恢复 / 刷新恢复）                                                      | `docs/evidence/m1/destructive.json`     |
+| 静态托管                    | `dist/` 在普通静态服务器子路径 `/shiomi-street/` 直接运行，0 失败请求、0 页面错误                                        | `docs/evidence/m1/static-host.txt`      |
+| 3 分钟陌生人闭环            | 自动走查 4/4，用时 16.52 s（进店→小事→打招呼→关掉重开记得你）                                                            | `docs/evidence/m1/stranger-loop.json`   |
+| 60 秒预告片                 | `docs/evidence/m1/trailer-60s.webm`（Metal 有头自动录制；分镜见 `docs/product/TRAILER_60S.md`）                          | `docs/evidence/m1/trailer-60s.webm`     |
+| 体积预算                    | 首屏 JS 210.08 kB / 215 kB gzip；按需分块 33.77 / 40；3D 分块 15.12 / 20；CSS 4.67 / 15；HTML 1.46 / 5                   | `npm run check:bundle`                  |
 
 **未验证 / 已知限制**：中配 30 fps 档位无实体机数据；未在实体手机、实体手柄、读屏软件上人工验收；30 分钟真人新手演练未执行；GitHub Actions 与 Pages 远端未在本机触发；其余 11 家店为沿街橱窗观看；对话为确定性规则文本（不接大模型）；在线试玩依赖 GitHub Pages 部署状态。
 
 ## 文档
 
-| 文档                                                                                  | 内容                                 |
-| ------------------------------------------------------------------------------------- | ------------------------------------ |
-| `docs/product/PRODUCT.md`、`docs/product/ONE_PAGER.md`、`docs/product/TRAILER_60S.md` | 产品文档、一页纸、预告片脚本         |
-| `docs/WORLD_MODEL.md`                                                                 | 世界模型字段、引用方式、校验规则     |
-| `docs/ARCHITECTURE.md`、`docs/FUSION_ARCHITECTURE.md`                                 | 分层、模块职责、借用件融合方式       |
-| `docs/PERFORMANCE.md`                                                                 | 性能预算、真机实测、30 分钟内存      |
-| `docs/ACCESSIBILITY.md`                                                               | 无障碍清单与对比度验证               |
-| `docs/ASSETS.md`、`docs/THIRD_PARTY_LICENSES.md`、`docs/BORROW_LEDGER.csv`            | 素材来源、第三方许可证、借用台账     |
-| `docs/BORROW_RETRO.md`、`docs/OWN_CODE_JUSTIFICATION.md`                              | 借用复盘、自写代码理由               |
-| `docs/design/`                                                                        | 设计研究、简报、线框、设计令牌、图标 |
-| `docs/KNOWN_ISSUES.md`、`REVIEW_LOG.md`、`PROGRESS.md`                                | 已知问题、评审记录、进度             |
+| 文档                                                                                  | 内容                                                          |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| `docs/product/PRODUCT.md`、`docs/product/ONE_PAGER.md`、`docs/product/TRAILER_60S.md` | 产品文档、一页纸、预告片脚本                                  |
+| `docs/WORLD_MODEL.md`                                                                 | 世界模型字段、引用方式、校验规则                              |
+| `docs/ARCHITECTURE.md`、`docs/FUSION_ARCHITECTURE.md`                                 | 分层、模块职责、借用件融合方式                                |
+| `docs/PERFORMANCE.md`                                                                 | 性能预算、真机实测、30 分钟内存                               |
+| `docs/ACCESSIBILITY.md`                                                               | 无障碍清单与对比度验证                                        |
+| `docs/ASSETS.md`、`docs/THIRD_PARTY_LICENSES.md`、`docs/BORROW_LEDGER.csv`            | 素材来源、第三方许可证、借用台账                              |
+| `docs/BORROW_RETRO.md`、`docs/OWN_CODE_JUSTIFICATION.md`                              | 借用复盘、自写代码理由                                        |
+| `docs/design/`                                                                        | 设计研究、简报、线框、设计令牌、图标                          |
+| `docs/KNOWN_ISSUES.md`、`REVIEW_LOG.md`、`PROGRESS.md`                                | 已知问题、评审记录、进度                                      |
+| `docs/STRANGER_LOOP.md`、`NEEDS_AUTHOR.md`                                            | 3 分钟陌生人闭环脚本与计分表；待作者事项（真人走查/推送部署） |
+| `docs/screenshots/CONTACT_SHEET.md`                                                   | 全部截图联系表（LATEST + 01–09）                              |
+| `docs/design/SHADOWS.md`                                                              | 街面阴影来源排查与调整说明                                    |
 
 ## AI 辅助开发说明
 

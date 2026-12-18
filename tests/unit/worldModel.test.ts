@@ -179,6 +179,23 @@ describe('E2 世界模型契约', () => {
     expect(parseWorldModel(unknownRelation).errors.join()).toContain('world_model.relations[1]: unknown npc');
   });
 
+  it('greetings 可选字段：合法解析，坏条目报错', () => {
+    const withGreetings = baseModel();
+    const npc = (withGreetings.npcs as Record<string, unknown>[])[0]!;
+    npc.greetings = { acquaintance: ['又见面了', 'Again'], familiar: ['老熟人', 'Old friend'] };
+    const ok = parseWorldModel(withGreetings);
+    expect(ok.errors).toEqual([]);
+    expect(ok.model.npcs[0]!.greetings).toEqual({
+      acquaintance: ['又见面了', 'Again'],
+      familiar: ['老熟人', 'Old friend'],
+    });
+
+    const bad = baseModel();
+    const badNpc = (bad.npcs as Record<string, unknown>[])[0]!;
+    badNpc.greetings = { acquaintance: ['only one'], familiar: ['a', 'b'] };
+    expect(parseWorldModel(bad).errors.join()).toContain('greetings.acquaintance: expected [zh, en]');
+  });
+
   it('真实世界模型覆盖全部作息时间块', () => {
     const model: WorldModel = WORLD_MODEL;
     for (const npc of model.npcs) {

@@ -20,6 +20,11 @@ export interface ScheduleBlock {
   readonly behavior: string;
 }
 
+export interface NpcGreetings {
+  readonly acquaintance: readonly [string, string];
+  readonly familiar: readonly [string, string];
+}
+
 export interface WorldNpc {
   readonly id: string;
   readonly name: string;
@@ -30,6 +35,7 @@ export interface WorldNpc {
   readonly schedule: readonly ScheduleBlock[];
   readonly lines: Readonly<Record<DayPeriod, readonly [string, string]>>;
   readonly notes: readonly (readonly [string, string])[];
+  readonly greetings?: NpcGreetings;
 }
 
 export interface Relation {
@@ -187,6 +193,21 @@ export function parseWorldModel(value: unknown): WorldParseResult {
         }
         notes.push([note[0] as string, note[1] as string]);
       }
+      let greetings: NpcGreetings | undefined;
+      if (raw.greetings !== undefined) {
+        const g = raw.greetings;
+        const pair = (key: 'acquaintance' | 'familiar'): readonly [string, string] | null => {
+          if (!isRecord(g)) return null;
+          const value = g[key];
+          if (!Array.isArray(value) || value.length !== 2 || !value.every((s) => typeof s === 'string')) return null;
+          return [value[0] as string, value[1] as string];
+        };
+        const acquaintance = pair('acquaintance');
+        const familiar = pair('familiar');
+        if (!acquaintance) errors.push(`world_model.npcs.${raw.id}.greetings.acquaintance: expected [zh, en]`);
+        if (!familiar) errors.push(`world_model.npcs.${raw.id}.greetings.familiar: expected [zh, en]`);
+        if (acquaintance && familiar) greetings = { acquaintance, familiar };
+      }
       npcs.push({
         id: raw.id,
         name: raw.name,
@@ -197,6 +218,7 @@ export function parseWorldModel(value: unknown): WorldParseResult {
         schedule,
         lines,
         notes,
+        ...(greetings ? { greetings } : {}),
       });
     }
   }

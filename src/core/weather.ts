@@ -21,9 +21,9 @@ export const OPEN_HOURS: Record<ShopKind, readonly [number, number]> = {
   cafe: [H(8), H(20)],
   flower: [H(9), H(19)],
   books: [H(10), H(21)],
-  soda: [H(10), H(19)],
+  soda: [H(10), H(20)],
   noodle: [H(11), H(22)],
-  ceramic: [H(10), H(18)],
+  ceramic: [H(10), H(19)],
   arcade: [H(12), H(23)],
   record: [H(11), H(21)],
   bread: [H(7), H(18)],
@@ -39,7 +39,7 @@ export const OPEN_HOURS: Record<ShopKind, readonly [number, number]> = {
 /** 雨天部分露天品类提前收摊：提前量（分钟）。 */
 const RAIN_CLOSE_EARLY: Partial<Record<ShopKind, number>> = {
   flower: 30,
-  soda: 60,
+  soda: 30,
   market: 30,
   bread: 60,
   optics: 30,

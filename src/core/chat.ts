@@ -77,6 +77,11 @@ export function buildChatTree(ctx: ChatContext): DialogueTree {
   const period = periodFor(minutesOfDay);
   const line = worldNpc.lines[period];
   const later = worldNpc.lines[NEXT_PERIOD[period]];
+  // 熟悉度决定问候前缀，时段决定后半句：同一人物至少有 4（时段）× 3（陌生/点头/熟悉）种开场。
+  const greeting =
+    familiarity >= 2 ? worldNpc.greetings?.familiar : familiarity >= 1 ? worldNpc.greetings?.acquaintance : undefined;
+  const rootZh = greeting ? `${greeting[0]}${line[0]}` : line[0];
+  const rootEn = greeting ? `${greeting[1]} ${line[1]}` : line[1];
   const noteIndex = familiarity >= 2 && worldNpc.notes.length > 1 ? 1 : 0;
   const [noteZh, noteEn] = worldNpc.notes[noteIndex] ?? [
     '街上的灯，傍晚六点会一盏盏亮起来。',
@@ -87,7 +92,7 @@ export function buildChatTree(ctx: ChatContext): DialogueTree {
     npcName: worldNpc.name,
     period,
     familiarity,
-    line: line[0],
+    line: rootZh,
   };
   const reply = replyWithRules(prompt, ctx.config);
 
@@ -123,7 +128,7 @@ export function buildChatTree(ctx: ChatContext): DialogueTree {
         id: 'root',
         speaker: worldNpc.id,
         text: reply.text,
-        textEn: line[1],
+        textEn: rootEn,
         choices: rootChoices,
       },
       more: {

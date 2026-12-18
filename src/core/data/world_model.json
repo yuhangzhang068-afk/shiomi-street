@@ -1,34 +1,182 @@
 {
   "schemaVersion": 1,
   "places": {
-    "south-gate": { "name": "南街入口", "nameEn": "South Gate", "x": 0.6, "z": 95.5, "kind": "street" },
-    "street-south": { "name": "灯町商街", "nameEn": "Akari Row", "x": 2.2, "z": 86.5, "kind": "street" },
-    "street-mid": { "name": "中央商街", "nameEn": "Central Row", "x": -2.2, "z": 68, "kind": "street" },
-    "street-north": { "name": "北街口", "nameEn": "North Row", "x": 2.0, "z": 48, "kind": "street" },
-    "north-plaza": { "name": "北街广场", "nameEn": "North Plaza", "x": 0, "z": 21, "kind": "street" },
-    "akari-cafe": { "name": "灯里咖啡", "nameEn": "Akari Coffee", "x": -10.9, "z": 92, "kind": "shop" },
-    "ao-florist": { "name": "青禾花室", "nameEn": "Ao Florist", "x": -10.8, "z": 77, "kind": "shop" },
-    "sen-books": { "name": "千页书房", "nameEn": "Sen Books", "x": -10.8, "z": 59.5, "kind": "shop" },
-    "ramune-stand": { "name": "波子汽水", "nameEn": "Ramune Stand", "x": -10.8, "z": 42.5, "kind": "shop" },
-    "yohaku-ceramic": { "name": "余白器物", "nameEn": "Yohaku Objects", "x": -10.8, "z": -4, "kind": "shop" },
-    "pixel-club": { "name": "八比特", "nameEn": "Pixel Club", "x": -10.8, "z": -13, "kind": "shop" },
-    "ushio-market": { "name": "潮汐商店", "nameEn": "Ushio Mart", "x": 10.8, "z": 91, "kind": "shop" },
-    "sunset-cinema": { "name": "落日放映室", "nameEn": "Sunset Cinema", "x": 10.8, "z": -11.5, "kind": "shop" },
-    "sen-record": { "name": "南岸唱片", "nameEn": "South Bank Records", "x": -10.8, "z": -30.5, "kind": "shop" },
-    "komugi-bakery": { "name": "小麦日和", "nameEn": "Komugi Bakery", "x": -10.8, "z": -49, "kind": "shop" },
-    "west-homes": { "name": "西侧巷口", "nameEn": "West Homes", "x": -6.6, "z": 9, "kind": "home" },
-    "east-homes": { "name": "东侧巷口", "nameEn": "East Homes", "x": 6.6, "z": 9, "kind": "home" },
-    "south-homes": { "name": "南街住处", "nameEn": "South Homes", "x": 6.5, "z": 95, "kind": "home" }
+    "south-gate": {
+      "name": "南街入口",
+      "nameEn": "South Gate",
+      "x": 0.6,
+      "z": 95.5,
+      "kind": "street"
+    },
+    "street-south": {
+      "name": "灯町商街",
+      "nameEn": "Akari Row",
+      "x": 2.2,
+      "z": 86.5,
+      "kind": "street"
+    },
+    "street-mid": {
+      "name": "中央商街",
+      "nameEn": "Central Row",
+      "x": -2.2,
+      "z": 68,
+      "kind": "street"
+    },
+    "street-north": {
+      "name": "北街口",
+      "nameEn": "North Row",
+      "x": 2.0,
+      "z": 48,
+      "kind": "street"
+    },
+    "north-plaza": {
+      "name": "北街广场",
+      "nameEn": "North Plaza",
+      "x": 0,
+      "z": 21,
+      "kind": "street"
+    },
+    "akari-cafe": {
+      "name": "灯里咖啡",
+      "nameEn": "Akari Coffee",
+      "x": -10.9,
+      "z": 92,
+      "kind": "shop"
+    },
+    "ao-florist": {
+      "name": "青禾花室",
+      "nameEn": "Ao Florist",
+      "x": -10.8,
+      "z": 77,
+      "kind": "shop"
+    },
+    "sen-books": {
+      "name": "千页书房",
+      "nameEn": "Sen Books",
+      "x": -10.8,
+      "z": 59.5,
+      "kind": "shop"
+    },
+    "ramune-stand": {
+      "name": "波子汽水",
+      "nameEn": "Ramune Stand",
+      "x": -10.8,
+      "z": 42.5,
+      "kind": "shop"
+    },
+    "yohaku-ceramic": {
+      "name": "余白器物",
+      "nameEn": "Yohaku Objects",
+      "x": -10.8,
+      "z": -4,
+      "kind": "shop"
+    },
+    "pixel-club": {
+      "name": "八比特",
+      "nameEn": "Pixel Club",
+      "x": -10.8,
+      "z": -13,
+      "kind": "shop"
+    },
+    "ushio-market": {
+      "name": "潮汐商店",
+      "nameEn": "Ushio Mart",
+      "x": 10.8,
+      "z": 91,
+      "kind": "shop"
+    },
+    "sunset-cinema": {
+      "name": "落日放映室",
+      "nameEn": "Sunset Cinema",
+      "x": 10.8,
+      "z": -11.5,
+      "kind": "shop"
+    },
+    "sen-record": {
+      "name": "南岸唱片",
+      "nameEn": "South Bank Records",
+      "x": -10.8,
+      "z": -30.5,
+      "kind": "shop"
+    },
+    "komugi-bakery": {
+      "name": "小麦日和",
+      "nameEn": "Komugi Bakery",
+      "x": -10.8,
+      "z": -49,
+      "kind": "shop"
+    },
+    "west-homes": {
+      "name": "西侧巷口",
+      "nameEn": "West Homes",
+      "x": -6.6,
+      "z": 9,
+      "kind": "home"
+    },
+    "east-homes": {
+      "name": "东侧巷口",
+      "nameEn": "East Homes",
+      "x": 6.6,
+      "z": 9,
+      "kind": "home"
+    },
+    "south-homes": {
+      "name": "南街住处",
+      "nameEn": "South Homes",
+      "x": 6.5,
+      "z": 95,
+      "kind": "home"
+    }
   },
   "relations": [
-    { "from": "mina", "to": "haru", "kind": "colleague", "familiarity": 3 },
-    { "from": "mina", "to": "sho", "kind": "neighbors", "familiarity": 2 },
-    { "from": "sho", "to": "nana", "kind": "colleague", "familiarity": 3 },
-    { "from": "rin", "to": "sora", "kind": "colleague", "familiarity": 2 },
-    { "from": "kaito", "to": "gen", "kind": "night-friends", "familiarity": 2 },
-    { "from": "yui", "to": "tsumugi", "kind": "neighbors", "familiarity": 2 },
-    { "from": "ren", "to": "mika", "kind": "neighbors", "familiarity": 1 },
-    { "from": "tsumugi", "to": "haru", "kind": "suppliers", "familiarity": 2 }
+    {
+      "from": "mina",
+      "to": "haru",
+      "kind": "colleague",
+      "familiarity": 3
+    },
+    {
+      "from": "mina",
+      "to": "sho",
+      "kind": "neighbors",
+      "familiarity": 2
+    },
+    {
+      "from": "sho",
+      "to": "nana",
+      "kind": "colleague",
+      "familiarity": 3
+    },
+    {
+      "from": "rin",
+      "to": "sora",
+      "kind": "colleague",
+      "familiarity": 2
+    },
+    {
+      "from": "kaito",
+      "to": "gen",
+      "kind": "night-friends",
+      "familiarity": 2
+    },
+    {
+      "from": "yui",
+      "to": "tsumugi",
+      "kind": "neighbors",
+      "familiarity": 2
+    },
+    {
+      "from": "ren",
+      "to": "mika",
+      "kind": "neighbors",
+      "familiarity": 1
+    },
+    {
+      "from": "tsumugi",
+      "to": "haru",
+      "kind": "suppliers",
+      "familiarity": 2
+    }
   ],
   "npcs": [
     {
@@ -39,10 +187,30 @@
       "roleEn": "Akari Coffee barista",
       "home": "west-homes",
       "schedule": [
-        { "start": "05:00", "end": "11:00", "place": "akari-cafe", "behavior": "prepare" },
-        { "start": "11:00", "end": "17:00", "place": "akari-cafe", "behavior": "serve" },
-        { "start": "17:00", "end": "21:00", "place": "street-south", "behavior": "stroll" },
-        { "start": "21:00", "end": "05:00", "place": "west-homes", "behavior": "rest" }
+        {
+          "start": "05:00",
+          "end": "11:00",
+          "place": "akari-cafe",
+          "behavior": "prepare"
+        },
+        {
+          "start": "11:00",
+          "end": "17:00",
+          "place": "akari-cafe",
+          "behavior": "serve"
+        },
+        {
+          "start": "17:00",
+          "end": "21:00",
+          "place": "street-south",
+          "behavior": "stroll"
+        },
+        {
+          "start": "21:00",
+          "end": "05:00",
+          "place": "west-homes",
+          "behavior": "rest"
+        }
       ],
       "lines": {
         "morning": ["早上好，第一壶手冲正在闷蒸。", "Morning. The first pour-over is blooming."],
@@ -56,7 +224,11 @@
       "notes": [
         ["今天用的是浅烘的街角拼配，带一点柑橘香。", "Today's is a light-roast corner blend with a hint of citrus."],
         ["如果看到街角明信片，替我带回来好吗？", "If you find the street postcard, could you bring it back for me?"]
-      ]
+      ],
+      "greetings": {
+        "acquaintance": ["又见面了，今天想喝点什么？", "Good to see you again. What are you in the mood for?"],
+        "familiar": ["你来得正好，靠窗的位置一直给你留着。", "Just in time. I kept the window seat for you."]
+      }
     },
     {
       "id": "sho",
@@ -66,10 +238,30 @@
       "roleEn": "Ao Florist apprentice",
       "home": "west-homes",
       "schedule": [
-        { "start": "05:00", "end": "11:00", "place": "ao-florist", "behavior": "arrange" },
-        { "start": "11:00", "end": "17:00", "place": "ao-florist", "behavior": "serve" },
-        { "start": "17:00", "end": "21:00", "place": "street-mid", "behavior": "stroll" },
-        { "start": "21:00", "end": "05:00", "place": "west-homes", "behavior": "rest" }
+        {
+          "start": "05:00",
+          "end": "11:00",
+          "place": "ao-florist",
+          "behavior": "arrange"
+        },
+        {
+          "start": "11:00",
+          "end": "17:00",
+          "place": "ao-florist",
+          "behavior": "serve"
+        },
+        {
+          "start": "17:00",
+          "end": "21:00",
+          "place": "street-mid",
+          "behavior": "stroll"
+        },
+        {
+          "start": "21:00",
+          "end": "05:00",
+          "place": "west-homes",
+          "behavior": "rest"
+        }
       ],
       "lines": {
         "morning": [
@@ -89,7 +281,11 @@
           "I once picked up a shell by the street and hoped someone could keep it."
         ],
         ["店里后排水养着今天刚修剪的洋桔梗。", "The back row holds lisianthus trimmed fresh today."]
-      ]
+      ],
+      "greetings": {
+        "acquaintance": ["又来逛花啦？", "Back to look at the flowers?"],
+        "familiar": ["你一来，花室里都亮了一点。", "The shop feels brighter when you stop by."]
+      }
     },
     {
       "id": "rin",
@@ -99,10 +295,30 @@
       "roleEn": "Sen Books keeper",
       "home": "west-homes",
       "schedule": [
-        { "start": "05:00", "end": "11:00", "place": "sen-books", "behavior": "open" },
-        { "start": "11:00", "end": "17:00", "place": "sen-books", "behavior": "serve" },
-        { "start": "17:00", "end": "21:00", "place": "street-mid", "behavior": "read" },
-        { "start": "21:00", "end": "05:00", "place": "west-homes", "behavior": "rest" }
+        {
+          "start": "05:00",
+          "end": "11:00",
+          "place": "sen-books",
+          "behavior": "open"
+        },
+        {
+          "start": "11:00",
+          "end": "17:00",
+          "place": "sen-books",
+          "behavior": "serve"
+        },
+        {
+          "start": "17:00",
+          "end": "21:00",
+          "place": "street-mid",
+          "behavior": "read"
+        },
+        {
+          "start": "21:00",
+          "end": "05:00",
+          "place": "west-homes",
+          "behavior": "rest"
+        }
       ],
       "lines": {
         "morning": [
@@ -128,7 +344,11 @@
           "The window row upstairs catches wonderful afternoon and evening light."
         ],
         ["书页角上偶尔会有上一位读者留下的铅笔印。", "Page corners sometimes carry a previous reader's pencil marks."]
-      ]
+      ],
+      "greetings": {
+        "acquaintance": ["又碰面了，今天想翻哪一本？", "We meet again. Which book today?"],
+        "familiar": ["你来了，我正好想听听你的看法。", "Good timing. I wanted to hear your take."]
+      }
     },
     {
       "id": "kaito",
@@ -138,10 +358,30 @@
       "roleEn": "Night watchman",
       "home": "east-homes",
       "schedule": [
-        { "start": "05:00", "end": "11:00", "place": "east-homes", "behavior": "rest" },
-        { "start": "11:00", "end": "17:00", "place": "street-north", "behavior": "walk" },
-        { "start": "17:00", "end": "21:00", "place": "north-plaza", "behavior": "patrol" },
-        { "start": "21:00", "end": "05:00", "place": "street-north", "behavior": "patrol" }
+        {
+          "start": "05:00",
+          "end": "11:00",
+          "place": "east-homes",
+          "behavior": "rest"
+        },
+        {
+          "start": "11:00",
+          "end": "17:00",
+          "place": "street-north",
+          "behavior": "walk"
+        },
+        {
+          "start": "17:00",
+          "end": "21:00",
+          "place": "north-plaza",
+          "behavior": "patrol"
+        },
+        {
+          "start": "21:00",
+          "end": "05:00",
+          "place": "street-north",
+          "behavior": "patrol"
+        }
       ],
       "lines": {
         "morning": ["我刚下夜班，这时候的街最安静。", "I just came off the night shift. The street is quietest now."],
@@ -158,7 +398,11 @@
           "The plaza lamps have an old manual switch. I always check twice."
         ],
         ["我有一张傍晚在长椅上捡到的明信片。", "I have a postcard I found on a bench at dusk."]
-      ]
+      ],
+      "greetings": {
+        "acquaintance": ["又见面了，今晚街上很安静。", "Good to see you again. The street is quiet tonight."],
+        "familiar": ["是老熟人啊，巡街都没那么闷了。", "A familiar face. Makes the rounds less lonely."]
+      }
     },
     {
       "id": "haru",
@@ -168,10 +412,30 @@
       "roleEn": "Akari Coffee owner",
       "home": "west-homes",
       "schedule": [
-        { "start": "05:00", "end": "11:00", "place": "ushio-market", "behavior": "shop" },
-        { "start": "11:00", "end": "17:00", "place": "akari-cafe", "behavior": "serve" },
-        { "start": "17:00", "end": "21:00", "place": "akari-cafe", "behavior": "close" },
-        { "start": "21:00", "end": "05:00", "place": "west-homes", "behavior": "rest" }
+        {
+          "start": "05:00",
+          "end": "11:00",
+          "place": "ushio-market",
+          "behavior": "shop"
+        },
+        {
+          "start": "11:00",
+          "end": "17:00",
+          "place": "akari-cafe",
+          "behavior": "serve"
+        },
+        {
+          "start": "17:00",
+          "end": "21:00",
+          "place": "akari-cafe",
+          "behavior": "close"
+        },
+        {
+          "start": "21:00",
+          "end": "05:00",
+          "place": "west-homes",
+          "behavior": "rest"
+        }
       ],
       "lines": {
         "morning": [
@@ -188,7 +452,11 @@
       "notes": [
         ["店里的木桌是开店那年请木野工房做的。", "Our wooden tables were made by Kino Studio the year we opened."],
         ["雨天我们会把门口地垫换厚一些。", "On rainy days we put out a thicker mat at the door."]
-      ]
+      ],
+      "greetings": {
+        "acquaintance": ["又见面了，店里的位置随便坐。", "Nice to see you again. Sit anywhere you like."],
+        "familiar": ["你来啦，今天的豆子我特意留了一份。", "You're here. I set aside today's beans for you."]
+      }
     },
     {
       "id": "nana",
@@ -198,10 +466,30 @@
       "roleEn": "Ao Florist owner",
       "home": "west-homes",
       "schedule": [
-        { "start": "05:00", "end": "11:00", "place": "street-south", "behavior": "deliver" },
-        { "start": "11:00", "end": "17:00", "place": "ao-florist", "behavior": "serve" },
-        { "start": "17:00", "end": "21:00", "place": "ao-florist", "behavior": "arrange" },
-        { "start": "21:00", "end": "05:00", "place": "west-homes", "behavior": "rest" }
+        {
+          "start": "05:00",
+          "end": "11:00",
+          "place": "street-south",
+          "behavior": "deliver"
+        },
+        {
+          "start": "11:00",
+          "end": "17:00",
+          "place": "ao-florist",
+          "behavior": "serve"
+        },
+        {
+          "start": "17:00",
+          "end": "21:00",
+          "place": "ao-florist",
+          "behavior": "arrange"
+        },
+        {
+          "start": "21:00",
+          "end": "05:00",
+          "place": "west-homes",
+          "behavior": "rest"
+        }
       ],
       "lines": {
         "morning": [
@@ -218,7 +506,11 @@
       "notes": [
         ["雨天我们会提前把门口的花搬进来。", "When it rains we bring the pavement flowers in early."],
         ["新到的花材都记在柜台的小本子上。", "New arrivals are logged in the little notebook on the counter."]
-      ]
+      ],
+      "greetings": {
+        "acquaintance": ["又见面了，今天想带哪一束？", "Good to see you again. Which bunch today?"],
+        "familiar": ["你来啦，我刚包好一束暖色的花。", "You're here. I just wrapped a warm-colored bouquet."]
+      }
     },
     {
       "id": "sora",
@@ -228,10 +520,30 @@
       "roleEn": "Sen Books clerk",
       "home": "west-homes",
       "schedule": [
-        { "start": "05:00", "end": "11:00", "place": "street-south", "behavior": "walk" },
-        { "start": "11:00", "end": "17:00", "place": "sen-books", "behavior": "stock" },
-        { "start": "17:00", "end": "21:00", "place": "sen-books", "behavior": "serve" },
-        { "start": "21:00", "end": "05:00", "place": "west-homes", "behavior": "rest" }
+        {
+          "start": "05:00",
+          "end": "11:00",
+          "place": "street-south",
+          "behavior": "walk"
+        },
+        {
+          "start": "11:00",
+          "end": "17:00",
+          "place": "sen-books",
+          "behavior": "stock"
+        },
+        {
+          "start": "17:00",
+          "end": "21:00",
+          "place": "sen-books",
+          "behavior": "serve"
+        },
+        {
+          "start": "21:00",
+          "end": "05:00",
+          "place": "west-homes",
+          "behavior": "rest"
+        }
       ],
       "lines": {
         "morning": ["早上先沿街把预订的书送到几家门口。", "First thing, I deliver reserved books to a few doorsteps."],
@@ -245,7 +557,11 @@
       "notes": [
         ["新书和旧书中间那排，是我最喜欢的转角。", "The corner between new and used is my favorite spot."],
         ["有人会在书里夹落叶做书签。", "Some people tuck fallen leaves between pages as bookmarks."]
-      ]
+      ],
+      "greetings": {
+        "acquaintance": ["又见面了，新到的书在这边。", "Good to see you again. The new arrivals are over here."],
+        "familiar": ["你来了，那排旧书我替你留着了。", "There you are. I kept that row of old books for you."]
+      }
     },
     {
       "id": "yui",
@@ -255,10 +571,30 @@
       "roleEn": "Ramune Stand clerk",
       "home": "south-homes",
       "schedule": [
-        { "start": "05:00", "end": "11:00", "place": "south-homes", "behavior": "rest" },
-        { "start": "11:00", "end": "17:00", "place": "ramune-stand", "behavior": "serve" },
-        { "start": "17:00", "end": "21:00", "place": "street-south", "behavior": "walk" },
-        { "start": "21:00", "end": "05:00", "place": "south-homes", "behavior": "rest" }
+        {
+          "start": "05:00",
+          "end": "11:00",
+          "place": "south-homes",
+          "behavior": "rest"
+        },
+        {
+          "start": "11:00",
+          "end": "17:00",
+          "place": "ramune-stand",
+          "behavior": "serve"
+        },
+        {
+          "start": "17:00",
+          "end": "21:00",
+          "place": "street-south",
+          "behavior": "walk"
+        },
+        {
+          "start": "21:00",
+          "end": "05:00",
+          "place": "south-homes",
+          "behavior": "rest"
+        }
       ],
       "lines": {
         "morning": [
@@ -272,7 +608,11 @@
       "notes": [
         ["开瓶要用掌心按下去，听到“啵”一声。", "You press the marble down with your palm until it pops."],
         ["每瓶盖内侧都有不同的颜色。", "Every cap has a different color inside."]
-      ]
+      ],
+      "greetings": {
+        "acquaintance": ["又见面了，今天想喝什么口味？", "Good to see you again. Which flavor today?"],
+        "familiar": ["你来得巧，刚冰好的汽水正好开瓶。", "Perfect timing. The chilled ramune is ready to pop."]
+      }
     },
     {
       "id": "ren",
@@ -282,10 +622,30 @@
       "roleEn": "Yohaku ceramicist",
       "home": "west-homes",
       "schedule": [
-        { "start": "05:00", "end": "11:00", "place": "yohaku-ceramic", "behavior": "fire" },
-        { "start": "11:00", "end": "17:00", "place": "yohaku-ceramic", "behavior": "serve" },
-        { "start": "17:00", "end": "21:00", "place": "street-mid", "behavior": "walk" },
-        { "start": "21:00", "end": "05:00", "place": "west-homes", "behavior": "rest" }
+        {
+          "start": "05:00",
+          "end": "11:00",
+          "place": "yohaku-ceramic",
+          "behavior": "fire"
+        },
+        {
+          "start": "11:00",
+          "end": "17:00",
+          "place": "yohaku-ceramic",
+          "behavior": "serve"
+        },
+        {
+          "start": "17:00",
+          "end": "21:00",
+          "place": "street-mid",
+          "behavior": "walk"
+        },
+        {
+          "start": "21:00",
+          "end": "05:00",
+          "place": "west-homes",
+          "behavior": "rest"
+        }
       ],
       "lines": {
         "morning": ["窑火早上最稳，适合烧薄胎。", "The kiln is steadiest in the morning, good for thin pieces."],
@@ -299,7 +659,14 @@
       "notes": [
         ["柜台上那只灰蓝釉杯是试烧了七次才留下的。", "That gray-blue cup on the counter took seven test firings."],
         ["陶土是从北边河岸取回来的。", "The clay comes from the riverbank up north."]
-      ]
+      ],
+      "greetings": {
+        "acquaintance": ["又见面了，今天窑里出了新东西。", "Good to see you again. The kiln just opened."],
+        "familiar": [
+          "你来了，那只灰蓝釉杯我一直替你收着。",
+          "You're here. I've been keeping that gray-blue cup for you."
+        ]
+      }
     },
     {
       "id": "mika",
@@ -309,10 +676,30 @@
       "roleEn": "Pixel Club owner",
       "home": "east-homes",
       "schedule": [
-        { "start": "05:00", "end": "11:00", "place": "east-homes", "behavior": "rest" },
-        { "start": "11:00", "end": "17:00", "place": "street-north", "behavior": "walk" },
-        { "start": "17:00", "end": "21:00", "place": "pixel-club", "behavior": "serve" },
-        { "start": "21:00", "end": "05:00", "place": "pixel-club", "behavior": "close" }
+        {
+          "start": "05:00",
+          "end": "11:00",
+          "place": "east-homes",
+          "behavior": "rest"
+        },
+        {
+          "start": "11:00",
+          "end": "17:00",
+          "place": "street-north",
+          "behavior": "walk"
+        },
+        {
+          "start": "17:00",
+          "end": "21:00",
+          "place": "pixel-club",
+          "behavior": "serve"
+        },
+        {
+          "start": "21:00",
+          "end": "05:00",
+          "place": "pixel-club",
+          "behavior": "close"
+        }
       ],
       "lines": {
         "morning": ["我起得晚，上午基本都在补觉。", "I'm a late riser. Most mornings I'm catching up on sleep."],
@@ -326,7 +713,11 @@
       "notes": [
         ["最里面那台机器的按钮手感是整条街最好的。", "The cabinet at the back has the best buttons on the street."],
         ["通关的人可以在柜台留言本上写一句。", "Players who finish can leave a line in the counter book."]
-      ]
+      ],
+      "greetings": {
+        "acquaintance": ["又见面了，要不要来一局？", "Good to see you again. Up for a round?"],
+        "familiar": ["老熟人来了，最里面那台机器给你留着。", "A regular! The cabinet at the back is yours."]
+      }
     },
     {
       "id": "gen",
@@ -336,10 +727,30 @@
       "roleEn": "South Bank Records owner",
       "home": "east-homes",
       "schedule": [
-        { "start": "05:00", "end": "11:00", "place": "east-homes", "behavior": "rest" },
-        { "start": "11:00", "end": "17:00", "place": "sen-record", "behavior": "listen" },
-        { "start": "17:00", "end": "21:00", "place": "sen-record", "behavior": "serve" },
-        { "start": "21:00", "end": "05:00", "place": "north-plaza", "behavior": "listen" }
+        {
+          "start": "05:00",
+          "end": "11:00",
+          "place": "east-homes",
+          "behavior": "rest"
+        },
+        {
+          "start": "11:00",
+          "end": "17:00",
+          "place": "sen-record",
+          "behavior": "listen"
+        },
+        {
+          "start": "17:00",
+          "end": "21:00",
+          "place": "sen-record",
+          "behavior": "serve"
+        },
+        {
+          "start": "21:00",
+          "end": "05:00",
+          "place": "north-plaza",
+          "behavior": "listen"
+        }
       ],
       "lines": {
         "morning": [
@@ -359,7 +770,14 @@
       "notes": [
         ["柜台上摆着几张洗得很干净的老唱片。", "A few carefully cleaned old records sit on the counter."],
         ["试听位的耳机线换过三次了。", "The headphone cable at the listening spot has been replaced three times."]
-      ]
+      ],
+      "greetings": {
+        "acquaintance": ["又见面了，今天想听哪张？", "Good to see you again. What would you like to hear?"],
+        "familiar": [
+          "你来啦，试听位刚换好新的耳机线。",
+          "There you are. I just replaced the headphone cable at the listening spot."
+        ]
+      }
     },
     {
       "id": "tsumugi",
@@ -369,10 +787,30 @@
       "roleEn": "Komugi Bakery baker",
       "home": "west-homes",
       "schedule": [
-        { "start": "05:00", "end": "11:00", "place": "komugi-bakery", "behavior": "bake" },
-        { "start": "11:00", "end": "17:00", "place": "street-south", "behavior": "deliver" },
-        { "start": "17:00", "end": "21:00", "place": "street-mid", "behavior": "walk" },
-        { "start": "21:00", "end": "05:00", "place": "west-homes", "behavior": "rest" }
+        {
+          "start": "05:00",
+          "end": "11:00",
+          "place": "komugi-bakery",
+          "behavior": "bake"
+        },
+        {
+          "start": "11:00",
+          "end": "17:00",
+          "place": "street-south",
+          "behavior": "deliver"
+        },
+        {
+          "start": "17:00",
+          "end": "21:00",
+          "place": "street-mid",
+          "behavior": "walk"
+        },
+        {
+          "start": "21:00",
+          "end": "05:00",
+          "place": "west-homes",
+          "behavior": "rest"
+        }
       ],
       "lines": {
         "morning": [
@@ -389,7 +827,11 @@
       "notes": [
         ["今天的长棍割了三道口，烤出来很挺。", "Today's baguettes got three scores and baked up tall."],
         ["柜台边常备一小罐果酱给试吃。", "There's always a small jar of jam for tasting by the counter."]
-      ]
+      ],
+      "greetings": {
+        "acquaintance": ["又见面了，今天面包刚出炉。", "Good to see you again. The bread is fresh out of the oven."],
+        "familiar": ["你来啦，我留了一小罐果酱给你试吃。", "You're here. I saved a little jar of jam for you to taste."]
+      }
     }
   ]
 }

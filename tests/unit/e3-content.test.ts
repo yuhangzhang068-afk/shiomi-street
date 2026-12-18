@@ -154,6 +154,27 @@ describe('E3.2 / E3.4 对话与 AI 假提供者', () => {
     expect(oldFriend.nodes.root!.choices.map((c) => c.next)).toContain('friend');
   });
 
+  it('每位街坊按熟悉度与时段提供至少 3 种不同开场台词', () => {
+    for (const npc of WORLD_MODEL.npcs) {
+      expect(npc.greetings, npc.id).toBeDefined();
+      const byFamiliarity = [0, 1, 2].map(
+        (familiarity) => buildChatTree({ worldNpc: npc, minutesOfDay: 18 * 60, familiarity }).nodes.root!.text
+      );
+      expect(new Set(byFamiliarity).size, npc.id).toBeGreaterThanOrEqual(3);
+      expect(byFamiliarity[0]).toBe(npc.lines.evening[0]);
+      expect(byFamiliarity[1]).toContain(npc.greetings!.acquaintance[0]);
+      expect(byFamiliarity[2]).toContain(npc.greetings!.familiar[0]);
+      const byPeriod = [6, 12, 18, 22].map(
+        (hour) => buildChatTree({ worldNpc: npc, minutesOfDay: hour * 60, familiarity: 0 }).nodes.root!.text
+      );
+      expect(new Set(byPeriod).size, npc.id).toBe(4);
+      const friendlyByPeriod = [6, 12, 18, 22].map(
+        (hour) => buildChatTree({ worldNpc: npc, minutesOfDay: hour * 60, familiarity: 2 }).nodes.root!.text
+      );
+      expect(new Set(friendlyByPeriod).size, npc.id).toBe(4);
+    }
+  });
+
   it('交付选项携带 deliver 事件，默认树包含至少 3 个节点', () => {
     const npc = worldNpcById(WORLD_MODEL, 'kaito')!;
     const tree = buildChatTree({

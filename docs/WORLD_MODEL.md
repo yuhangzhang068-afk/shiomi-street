@@ -30,15 +30,16 @@
 
 ## 3. 人物 `npcs[]`
 
-| 字段              | 类型     | 说明                                                          |
-| ----------------- | -------- | ------------------------------------------------------------- |
-| `id`              | `string` | 唯一 id（小写字母、数字、连字符），对话与存档都用它           |
-| `name` / `nameEn` | `string` | 中英文姓名                                                    |
-| `role` / `roleEn` | `string` | 身份一句话（店主、店员、陶艺师……）                            |
-| `home`            | `string` | 住处地点 id，必须存在于 `places`                              |
-| `schedule`        | `array`  | 作息时间块，见下                                              |
-| `lines`           | `object` | 四段时段的问候台词，每段为 `[中文, English]`                  |
-| `notes`           | `array`  | 随熟悉度解锁的小事，`notes[0]`（熟悉度 ≥1）、`notes[1]`（≥2） |
+| 字段              | 类型     | 说明                                                                                |
+| ----------------- | -------- | ----------------------------------------------------------------------------------- |
+| `id`              | `string` | 唯一 id（小写字母、数字、连字符），对话与存档都用它                                 |
+| `name` / `nameEn` | `string` | 中英文姓名                                                                          |
+| `role` / `roleEn` | `string` | 身份一句话（店主、店员、陶艺师……）                                                  |
+| `home`            | `string` | 住处地点 id，必须存在于 `places`                                                    |
+| `schedule`        | `array`  | 作息时间块，见下                                                                    |
+| `lines`           | `object` | 四段时段的问候台词，每段为 `[中文, English]`                                        |
+| `notes`           | `array`  | 随熟悉度解锁的小事，`notes[0]`（熟悉度 ≥1）、`notes[1]`（≥2）                       |
+| `greetings`       | `object` | 可选；随熟悉度变化的问候前缀 `acquaintance`（≥1）/ `familiar`（≥2），与时段台词拼接 |
 
 ### 作息时间块 `schedule[]`
 
@@ -76,7 +77,7 @@
 1. `schemaVersion === 1`，且没有未声明的额外字段。
 2. `npcs[].id` 唯一；`home` 与每个 `schedule[].place` 都能在 `places` 里找到。
 3. `relations[].from` / `to` 都能在 `npcs` 里找到。
-4. `lines` 必须同时给出 `morning / day / evening / night` 四段，每段恰好两条字符串。
+4. `lines` 必须同时给出 `morning / day / evening / night` 四段，每段恰好两条字符串；`greetings` 若提供则必须同时包含 `acquaintance` 与 `familiar` 两组双语字符串。
 5. 时间格式为 `HH:MM`（`00:00–23:59`）。
 
 ## 6. 记忆与事件（运行时，不在 JSON 里）
@@ -108,7 +109,8 @@ const period = periodFor(18 * 60 + 40); // 'evening'
 版本策略：新增可选字段时保持 `schemaVersion: 1` 并同步更新 schema；删除或改名字段时递增到 `2`，
 并在 `parseWorldModel` 里给出迁移或明确拒绝。
 
-## 8. 当前数据快照（2026-12-18）
+## 8. 当前数据快照（2026-12-19）
 
 - 地点 18 个、人物 12 位、关系 8 条；`npm run check:world` 输出 `world_model: OK`。
-- 12 位人物全部带 4 段时段台词与 2 条熟悉度小事；每人有 4 个作息时间块，覆盖全天。
+- 12 位人物全部带 4 段时段台词、2 条熟悉度小事与 2 组熟悉度问候前缀（`greetings`）；每人有 4 个作息时间块，覆盖全天。
+- 对话开场 = 熟悉度前缀（陌生 / 点头 / 熟悉）× 时段台词（清晨 / 午后 / 傍晚 / 夜里），同一人物最多 12 种组合。

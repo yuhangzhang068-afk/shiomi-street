@@ -42,7 +42,16 @@ const east: readonly Row[] = [
   ['月灯酒场', 'TSUKI BAR', '酒場', 'bar', 21, '#844638', '#ffe5b5', '#c6aa91', 2, 'gable'],
 ];
 
-const ENTERABLE: ReadonlySet<ShopKind> = new Set<ShopKind>(['cafe', 'books', 'market', 'flower']);
+const ENTERABLE: ReadonlySet<ShopKind> = new Set<ShopKind>([
+  'cafe',
+  'books',
+  'market',
+  'flower',
+  'soda',
+  'ceramic',
+  'arcade',
+  'record',
+]);
 
 export const shops: Shop[] = [];
 

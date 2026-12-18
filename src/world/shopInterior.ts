@@ -185,9 +185,14 @@ export function stockInterior(s: Shop): void {
     cyl(x - 0.15, 1.66, back + 1.14, 0.29, 0.7, 0.29, '#66594e');
     for (let i = 0; i < 5; i++) cyl(x - 1.7 + i * 0.26, 1.43, back + 1.21, 0.14, 0.19, 0.14, cream);
     if (s.enter) {
-      table(door - 1.8, -2.25);
-      table(w * 0.31, -1.65);
-      productShelf(-w * 0.36, back, 2.3, 'cafe', 3);
+      if (kind === 'cafe') {
+        table(door - 1.8, -2.25);
+        table(w * 0.31, -1.65);
+        productShelf(-w * 0.36, back, 2.3, 'cafe', 3);
+      } else {
+        table(door - 1.8, -2.25);
+        productShelf(-w * 0.36, back, 2.3, kind, 3);
+      }
     } else {
       stool(-1, -0.86);
       stool(0.2, -0.86);
@@ -218,15 +223,21 @@ export function stockInterior(s: Shop): void {
     }
   } else if (kind === 'arcade') {
     for (let k = -w * 0.38; k < w * 0.4; k += 1.43) {
+      if (s.enter && Math.abs(k - door) < 1.15) continue;
       box(k, 0.75, -1.5, 0.95, 1.3, 0.85, '#393e52');
       box(k, 1.66, -1.64, 0.94, 0.85, 0.62, '#564e69');
       panel(k, 1.69, -1.32, 0.74, 0.56, sign('▶', 'INSERT COIN', '#293858', '#a9e3c4', 2));
+      block(k, -1.5, 0.98, 0.9);
     }
+    if (s.enter) for (let k = -w * 0.32; k < w * 0.35; k += 3.5) productShelf(k, back + 0.2, 2.65, kind, 3);
   } else if (kind === 'record') {
     for (let k = -w * 0.37; k < w * 0.39; k += 1.6) {
+      if (s.enter && Math.abs(k - door) < 1.25) continue;
       box(k, 0.8, -1.27, 1.4, 0.78, 0.85, oak);
       for (let j = 0; j < 3; j++) poster(k - 0.45 + j * 0.45, 1.32, -1.1, 'LP', j, 0.4, 0.4);
+      block(k, -1.27, 1.42, 0.88);
     }
+    if (s.enter) for (let k = -w * 0.32; k < w * 0.35; k += 3.5) productShelf(k, back + 0.2, 2.65, kind, 3);
   } else {
     for (let k = -w * 0.32; k < w * 0.35; k += 3.5) productShelf(k, back + 0.2, 2.65, kind, 3);
   }

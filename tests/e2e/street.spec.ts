@@ -117,6 +117,28 @@ test('入店：走到灯里咖啡门口并步入，位置名称更新', async ({
   await expect(page.locator('#location-name')).toHaveText('灯里咖啡');
 });
 
+test('新可入店铺：回声乐器可步入室内并完成店内小互动', async ({ page }) => {
+  await openGame(page);
+  await startWalk(page);
+  await expect.poll(async () => (await readQa(page)).npcsReady, { timeout: 45_000 }).toBe(true);
+  // 回声乐器在东侧 i=8（front 9.2），门牌世界坐标 z = center + door = -49.5 + (-4.37) = -53.87。
+  await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(10.2, -53.87, 0));
+  await expect.poll(async () => (await readQa(page)).location).toBe('回声乐器');
+  await page.keyboard.down('KeyD');
+  await expect.poll(async () => (await readQa(page)).x, { timeout: 45_000 }).toBeGreaterThan(11.5);
+  await page.keyboard.up('KeyD');
+  expect((await readQa(page)).visited).toContain('回声乐器');
+  await expect.poll(async () => (await readQa(page)).shopOpen, { timeout: 30_000 }).toBe(true);
+  await page.keyboard.press('KeyE');
+  await page.waitForSelector('#sheet [data-shop-action]', { timeout: 30_000 });
+  await page.locator('#sheet [data-shop-action]').first().click();
+  await expect
+    .poll(async () => (await readQa(page)).journal.entries.map((e) => e.id), { timeout: 30_000 })
+    .toContain('shop:echo-music');
+  await page.locator('#close').click();
+  await expect(page.locator('#sheet')).toBeHidden();
+});
+
 test('昼夜：N 切换昼夜并平滑过渡，顶栏时钟同步', async ({ page }) => {
   await openGame(page);
   await startWalk(page);
@@ -152,6 +174,7 @@ test('地图：M 打开街区导览列出 22 家店，Esc 关闭', async ({ page
   await expect(page.locator('#sheet')).toBeVisible();
   await expect(page.locator('#sheet-title')).toHaveText('街区导览');
   await expect(page.locator('#sheet-body .directory > div')).toHaveCount(22);
+  await expect(page.locator('#sheet-body .directory em')).toHaveCount(11);
   await expect(page.locator('#sheet-body')).toContainText('灯里咖啡');
   await expect(page.locator('#sheet-body')).toContainText('月灯酒场');
   await page.keyboard.press('Escape');

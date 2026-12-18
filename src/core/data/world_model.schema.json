@@ -77,6 +77,16 @@
             "description": "随熟悉度解锁的小事（notes[0] 熟悉度≥1，notes[1] 熟悉度≥2）。",
             "minItems": 1,
             "items": { "$ref": "#/$defs/bilingual" }
+          },
+          "greetings": {
+            "type": "object",
+            "description": "随熟悉度变化的问候前缀（acquaintance 熟悉度≥1，familiar 熟悉度≥2），与时段台词拼接。",
+            "additionalProperties": false,
+            "required": ["acquaintance", "familiar"],
+            "properties": {
+              "acquaintance": { "$ref": "#/$defs/bilingual" },
+              "familiar": { "$ref": "#/$defs/bilingual" }
+            }
           }
         }
       }

@@ -10,7 +10,20 @@ describe('world.catalog', () => {
     expect(shops).toHaveLength(22);
     expect(shops.filter((s) => s.side === -1)).toHaveLength(11);
     expect(shops.filter((s) => s.side === 1)).toHaveLength(11);
-    expect(shops.filter((s) => s.enter).map((s) => s.name)).toEqual(['灯里咖啡', '青禾花室', '千页书房', '潮汐商店']);
+    expect(shops.filter((s) => s.enter).map((s) => s.name)).toEqual([
+      '灯里咖啡',
+      '青禾花室',
+      '千页书房',
+      '波子汽水',
+      '余白器物',
+      '八比特',
+      '南岸唱片',
+      '潮汐商店',
+      '露台冰室',
+      '木野工房',
+      '回声乐器',
+    ]);
+    expect(shops.filter((s) => s.enter).length).toBeGreaterThanOrEqual(8);
   });
 
   it('店铺沿街排列，宽度为正且门面坐标确定', () => {

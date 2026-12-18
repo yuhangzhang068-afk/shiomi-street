@@ -44,7 +44,7 @@ function createSplashes(scene: THREE.Scene): {
         vCycle = fract(uTime * 1.55 + aPhase);
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
         gl_Position = projectionMatrix * mv;
-        gl_PointSize = (3.0 + 13.0 * vCycle) * (24.0 / max(2.0, -mv.z)) * (0.4 + 0.6 * uStrength);
+        gl_PointSize = (1.8 + 7.5 * vCycle) * (22.0 / max(2.0, -mv.z)) * (0.4 + 0.6 * uStrength);
       }`,
     fragmentShader: `
       varying float vCycle;
@@ -53,7 +53,7 @@ function createSplashes(scene: THREE.Scene): {
         vec2 d = gl_PointCoord - vec2(0.5);
         float r = length(d);
         float ring = smoothstep(0.06, 0.0, abs(r - (0.16 + 0.28 * vCycle)));
-        float alpha = ring * (1.0 - vCycle) * 0.55 * uStrength;
+        float alpha = ring * (1.0 - vCycle) * 0.42 * uStrength;
         if (alpha < 0.01) discard;
         gl_FragColor = vec4(0.78, 0.88, 0.96, alpha);
       }`,

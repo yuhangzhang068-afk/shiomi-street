@@ -86,7 +86,7 @@ npm run verify       # = gate + test:unit + build + check:bundle + test:e2e
 | `npm run test:e2e`          | 15/15 通过（含触屏双摇杆仿真）                                                                         | 本机 2026-12-18 实测                 |
 | 真机 GPU（Apple M5，Metal） | 首屏约 0.6–0.8 s；街面 60 fps；draws ≈205–208；12 街坊 4 s 内 6 人移动；5 个音频文件均被请求           | `docs/evidence/m1/playtest.json`     |
 | 30 分钟长走内存采样         | 见 `docs/evidence/m1/memory-30min.json`（`summary.verdict`）                                           | `docs/evidence/m1/memory-30min.json` |
-| 体积预算                    | 首屏 JS 208.61 kB / 215 kB gzip；按需分块 33.77 / 40；3D 分块 15.13 / 20；CSS 4.55 / 15；HTML 1.46 / 5 | `npm run check:bundle`               |
+| 体积预算                    | 首屏 JS 208.61 kB / 215 kB gzip；按需分块 33.77 / 40；3D 分块 15.12 / 20；CSS 4.55 / 15；HTML 1.46 / 5 | `npm run check:bundle`               |
 
 **未验证 / 已知限制**：未在实体手机、实体手柄、读屏软件上人工验收；GitHub Actions 远端未在本机触发；仅 4 家店可入室内；对话为确定性规则文本；在线试玩依赖 GitHub Pages 部署状态。
 

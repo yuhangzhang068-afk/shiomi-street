@@ -33,11 +33,10 @@
 | 文件                            | 来源页面                                         | 用途                                                    |
 | ------------------------------- | ------------------------------------------------ | ------------------------------------------------------- |
 | `kloppenheim_02_puresky_1k.hdr` | <https://polyhaven.com/a/kloppenheim_02_puresky> | 黄昏天空 HDRI，经 PMREM 作为 `scene.environment` 环境光 |
-| `stone_wall_04_diff_1k.jpg`     | <https://polyhaven.com/a/stone_wall_04>          | 石桥/神社石阶/古堡石墙与庭院铺地漫反射贴图              |
-| `grey_roof_tiles_diff_1k.jpg`   | <https://polyhaven.com/a/grey_roof_tiles>        | 神社/古堡屋顶瓦片贴图                                   |
-| `oak_wood_planks_diff_1k.jpg`   | <https://polyhaven.com/a/oak_wood_planks>        | 古堡门、木构件与山坡民居木墙贴图                        |
 
-集成位置：`src/engine/environment.ts`（HDRI + PMREM）、`src/world/chunkWorld.ts`（贴图加载与材质回退）。加载失败时保留程序化颜色材质，不阻断游玩。
+集成位置：`src/engine/environment.ts`（HDRI + PMREM）。加载失败时保留程序化颜色材质，不阻断游玩。
+
+2026-12-20 起不再随站点分发 3 张照片级漫反射贴图（`stone_wall_04` / `grey_roof_tiles` / `oak_wood_planks` 的 1K JPG）：按日漫风美术方向（`06` 号 §1“不是照片级 PBR”），占位体与世界地形改为世界色板的卡通材质，石/瓦/木/灰泥的手绘贴图由各 hero 资产自带。原下载记录与 SHA-256 仍保留在 `logs/borrow/polyhaven.txt`。
 
 ## 3. 自产音频（CC0，程序化合成）
 

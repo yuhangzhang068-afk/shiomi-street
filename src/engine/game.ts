@@ -93,7 +93,10 @@ export async function boot(): Promise<void> {
   let chunkWorld: ChunkWorld | null = null;
   void import('../world/chunkWorld')
     .then(({ createChunkWorld }) => {
-      chunkWorld = createChunkWorld(scene);
+      // 英雄资产是异步入场景的：入场景后请求刷新一次阴影贴图（阴影贴图平时只在相机跨段时更新）
+      chunkWorld = createChunkWorld(scene, () => {
+        renderer.shadowMap.needsUpdate = true;
+      });
     })
     .catch(() => {
       chunkWorld = null;
@@ -466,7 +469,7 @@ export async function boot(): Promise<void> {
     prompt: () => (byId('prompt').hidden ? '' : (byId('prompt').textContent ?? '')),
     sheet: () => byId('sheet').dataset.kind ?? null,
     worldMinutes: () => clock.minutes(),
-    chunks: () => chunkWorld?.status() ?? { loaded: ['street'], fallback: [], heroLoaded: [] },
+    chunks: () => chunkWorld?.status() ?? { loaded: ['street'], fallback: [], heroLoaded: [], toonMeshes: 0 },
     humanoids: () => auditScene(scene).humanoids,
     state: () => ({
       yaw,

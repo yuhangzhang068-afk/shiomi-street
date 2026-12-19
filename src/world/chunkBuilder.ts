@@ -1,29 +1,33 @@
-// 分块世界的材质表与合并几何构建器（拆出以保持 chunkWorld.ts ≤ 500 行）。
+// 分块世界的材质表与合并几何构建器（拆出以保持 chunkWorld.ts ≤ 500 行）；材质统一走日漫风 toonStyle。
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { WORLD_PALETTE } from './toonPalette';
+import { toonMaterial } from './toonStyle';
+import type { ToonRole } from './toonStyle';
+
+// 占位体与世界地形共用一套卡通材质：基色取自世界色板（06 号 §3），三阶渐变与边缘光由 toonStyle 统一给出。
+const lit = (
+  color: string,
+  role: ToonRole,
+  extra: { side?: THREE.Side; transparent?: boolean; opacity?: number } = {}
+): THREE.MeshToonMaterial => toonMaterial({ color, role, ...extra });
 
 export const MAT = {
-  stone: new THREE.MeshStandardMaterial({ color: 0x8b8478, roughness: 0.95 }),
-  stoneDark: new THREE.MeshStandardMaterial({ color: 0x5b5750, roughness: 0.95 }),
-  stoneLight: new THREE.MeshStandardMaterial({ color: 0xb6ae9d, roughness: 0.9 }),
-  wood: new THREE.MeshStandardMaterial({ color: 0x6b4a35, roughness: 0.85 }),
-  vermilion: new THREE.MeshStandardMaterial({ color: 0xb23c2a, roughness: 0.72 }),
-  roof: new THREE.MeshStandardMaterial({ color: 0x343b45, roughness: 0.82, metalness: 0.08 }),
-  plaster: new THREE.MeshStandardMaterial({ color: 0xd6ccb6, roughness: 0.92 }),
-  water: new THREE.MeshStandardMaterial({
-    color: 0x16323c,
-    roughness: 0.12,
-    metalness: 0.55,
-    transparent: true,
-    opacity: 0.86,
-  }),
-  grass: new THREE.MeshStandardMaterial({ color: 0x4c5b40, roughness: 1 }),
-  path: new THREE.MeshStandardMaterial({ color: 0x8c8778, roughness: 0.95, side: THREE.DoubleSide }),
-  bark: new THREE.MeshStandardMaterial({ color: 0x5b4a3a, roughness: 0.95 }),
-  leaf: new THREE.MeshStandardMaterial({ color: 0x3f5138, roughness: 0.95 }),
-  glow: new THREE.MeshBasicMaterial({ color: 0xffb45e, toneMapped: false }),
-  glowSoft: new THREE.MeshBasicMaterial({ color: 0xffd28a, toneMapped: false }),
-  dark: new THREE.MeshStandardMaterial({ color: 0x23282c, roughness: 0.9 }),
+  stone: lit(WORLD_PALETTE.stoneLight, 'stone'),
+  stoneDark: lit('#8C89A8', 'stone'),
+  stoneLight: lit('#D4D0E0', 'stone'),
+  wood: lit(WORLD_PALETTE.wood, 'wood'),
+  vermilion: lit(WORLD_PALETTE.vermilion, 'paint'),
+  roof: lit(WORLD_PALETTE.tile, 'roof'),
+  plaster: lit('#E6DCC8', 'plaster'),
+  water: lit(WORLD_PALETTE.water, 'water', { transparent: true, opacity: 0.86 }),
+  grass: lit('#5E7A4E', 'leaf'),
+  path: lit('#A8A4B8', 'paving', { side: THREE.DoubleSide }),
+  bark: lit('#6B4A3E', 'wood'),
+  leaf: lit('#4F6A48', 'leaf'),
+  glow: new THREE.MeshBasicMaterial({ color: WORLD_PALETTE.lamp, toneMapped: false }),
+  glowSoft: new THREE.MeshBasicMaterial({ color: WORLD_PALETTE.lampSoft, toneMapped: false }),
+  dark: lit('#35335F', 'stone'),
 };
 
 export type MatKey = keyof typeof MAT;
@@ -101,7 +105,8 @@ export class Builder {
       if (!merged) continue;
       const mesh = new THREE.Mesh(merged, MAT[key]);
       mesh.name = `chunk-${key}`;
-      mesh.receiveShadow = false;
+      // 地形与占位体接收英雄资产投下的阴影；自发光的灯不参与
+      mesh.receiveShadow = key !== 'glow' && key !== 'glowSoft';
       mesh.castShadow = false;
       group.add(mesh);
     }

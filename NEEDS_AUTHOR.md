@@ -76,7 +76,7 @@
   done
 
   # 3) 关键静态素材（Poly Haven HDRI/贴图、hero manifest、非人物道具、5 个音频）可达
-  for f in polyhaven/kloppenheim_02_puresky_1k.hdr polyhaven/stone_wall_04_diff_1k.jpg models/props/lantern.glb models/hero/manifest.json audio/street-loop.wav audio/rain-loop.wav audio/interior-music.wav audio/step-stone.wav audio/step-wood.wav; do
+  for f in polyhaven/kloppenheim_02_puresky_1k.hdr models/props/lantern.glb models/hero/manifest.json audio/street-loop.wav audio/rain-loop.wav audio/interior-music.wav audio/step-stone.wav audio/step-wood.wav; do
     curl -sS -o /dev/null -w "%{http_code} $f\n" "https://yuhangzhang068-afk.github.io/shiomi-street/assets/$f"
   done
   ```

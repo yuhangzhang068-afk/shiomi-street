@@ -202,3 +202,12 @@ world_model: OK（18 个地点 / 12 位人物 / 8 条关系）
 - 发现的缺口（未阻塞冻结，排入 T-S1.7）：`npm run assets:optimize` 读不了带 `EXT_texture_webp` 的 GLB（`@gltf-transform/core` 未注册 `@gltf-transform/extensions`）；`check:hero` 的 triangles/bbox 是手填不是实测。
 - 仓库没有 `PLAN.md / NEXT_ACTION.md / DECISIONS.md / HANDOFF.md / AUTHOR_FACTS.md`，也没有 `Makefile`（`make accept` 待建，T-M0.3）。已按手册 §1 建立。
 - **风格变更**：作者要求日漫风（`06_汐见街美术方向_日漫风.md`，新海诚式背景美术 + 轻度卡通渲染）。本次冻结的 `hero_bridge` 仍是写实风 v1，只作形体/尺寸/约定基线；下一步按 06 重做风格（T-S1.0b），其余 6 个资产一开始就按日漫风做。`refs_ai/ASSETS_AI.md` 顶部已加“风格不采用，仅作构图参考”。
+
+## 2026-12-20 00:30 · T-S1.0a 全局日漫风格层
+
+- `src/world/toonPalette.ts`（世界色板 token，06 §3 逐项一致；3 阶渐变阈值、描边距离、调色与 Bloom 参数；纯函数）与 `src/world/toonStyle.ts`（`toonify(model)`：材质统一换成 `MeshToonMaterial` + 自定义补丁——按“实际受光 ÷ 应受光”得到含阴影贴图的受光系数，再按三阶渐变取色，加窄高光与边缘光，金属度 0；描边外壳识别为单独网格、共享深靛紫 `BackSide` 材质、按相机距离开关；`updateToonStyle(nightBlend)` 每帧刷新共用 uniform）。
+- `chunkBuilder.ts` 的 `MAT` 全部接入同一套卡通材质（基色取世界色板）；`chunkWorld.ts` 加载英雄资产后调用 `toonify`，QA 暴露 `chunks.toonMeshes`；`engine/postfx.ts` 加调色（饱和度 ×1.2，阴影偏紫、高光偏橙）并把 Bloom 加强到 1.0 / 0.60 / 0.85；方向光颜色统一到 `core/daynight` 的 `PALETTE.sun`。
+- 体积：按需分块曾因色板模块被单独分块而“账面 39.41 kB、实际 40.3 kB”，未改预算；改为 `postfx` 经 `toonStyle` 取 token、占位体不再加载 Poly Haven 照片贴图后，实测 37.44/40 kB；首屏 212.36/215 kB。3 张照片贴图（2.2 MB）从 `public/assets/polyhaven/` 删除并更新 `ASSETS.md` §2、台账 S48、`THIRD_PARTY_LICENSES.md`、`logs/borrow/polyhaven.txt`。
+- 验证：`npm run gate` 通过；`npm run test:unit` 19 文件 153/153（新增 `toonStyle.test.ts` 9 条）；`npm run build` + `check:bundle` 通过；e2e `-g "世界路径|加载：|触屏"` 3/3（SwiftShader）；真机 Metal 截图 `docs/evidence/s1/style_{street,bridge_river,shrine_approach}.png`，console 无着色器错误（仅原有 `RGBELoader` 弃用警告）。
+- `docs/design/ART_DIRECTION.md`（D2）成一页：核心隐喻、情绪、色板 token、字体、空间节奏、构图、动效与落地方式。
+- 未验证：街面仍是原 PBR 材质（T-S4.2b 全局一致性）；水面暂无暖色倒影；天空仍是旧渐变。

@@ -58,3 +58,15 @@
 - 情形：`hero_bridge.glb` 用 `EXT_texture_webp`，`scripts/optimize-gltf.mjs` 的 `NodeIO` 没注册扩展，`npm run assets:optimize` 直接抛 `Missing required extension`（WORLD_PATH §6 的验收步骤之一，05 §5 的清单里没有它）。
 - 决定：不阻塞冻结；在 T-S1.0b 重导出桥时一并修（给 `NodeIO` 注册 `@gltf-transform/extensions`，并把 `check:hero` 升级为解析 GLB 实测三角面与包围盒）。
 - 理由：重做风格后每个资产都要走“导出 → 校验 → 压缩”这条链，先修链再产资产。
+
+## D-010 预算不放宽：把被漏算的共享块并回已计数分块，并退役 3 张照片贴图
+
+- 情形：风格层让 `toonPalette` 被 `chunkWorld` 与 `postfx` 两个按需分块共用，Rollup 把它单独分块，而 `.size-limit.json` 的文件清单不含它——账面 39.41 kB，实际约 40.3 kB，超 40 kB 上限。
+- 决定：不改编译预算、不加新 glob 去凑；让 `postfx` 经 `toonStyle` 取 token（色板并入已计数的 `chunkWorld` 分块），并去掉占位体对 Poly Haven 照片贴图的加载（照片级 PBR 与 06 §1 的手绘方向相悖），删除 3 张无人使用的 JPG。实测 37.44/40 kB。
+- 理由：R2（不缩当量）与 R7（报告诚实）；“体积预算不得放宽”是 P6 S3 原文。
+
+## D-011 占位体与世界地形的基色直接取世界色板
+
+- 情形：`chunkBuilder.ts` 的 `MAT` 接入卡通材质后，要么继续贴照片贴图，要么只用色板纯色。
+- 决定：用色板纯色（石 `#B9B4C8`、木 `#7A4A3A`、瓦 `#4A4F78`、朱红 `#D2452E`、水 `#27456E`，草与树叶取偏冷的绿）。手绘贴图随各 hero 资产交付；街道与地形的共享手绘贴图放在 T-S4.2b。
+- 理由：占位体马上会被 hero 资产替换；照片贴图叠在三阶渐变上既不卡通也不写实。Poly Haven HDRI 环境光继续用于街面反射。

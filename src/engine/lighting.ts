@@ -28,7 +28,7 @@ export function createInteriorLamp(scene: THREE.Scene): {
 export function setupLighting(scene: THREE.Scene): Lighting {
   const hemi = new THREE.HemisphereLight(0xc1d4f2, 0xa98674, 1.05);
   scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xffdab0, 1.15);
+  const sun = new THREE.DirectionalLight(PALETTE.sun, 1.15);
   scene.add(sun, sun.target);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);

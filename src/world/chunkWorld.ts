@@ -13,16 +13,28 @@ import type { ChunkId } from '../core/chunks';
 import { heroDecision, parseHeroManifest } from '../core/heroAssets';
 import type { HeroManifest } from '../core/heroAssets';
 import { Builder, MAT } from './chunkBuilder';
+import { toonify, updateToonStyle } from './toonStyle';
+import type { ToonStyle } from './toonStyle';
 
 export interface ChunkStatus {
   loaded: ChunkId[];
   fallback: ChunkId[];
   heroLoaded: ChunkId[];
+  /** 已换成日漫风卡通材质的网格数。 */
+  toonMeshes: number;
 }
 
 export interface ChunkWorld {
   update(cameraZ: number, time: number, nightBlend: number): void;
   status(): ChunkStatus;
+}
+
+// 每个分段取一个代表 z，用来查分段定义与算资产到相机的距离。
+const PROBE: Record<ChunkId, number> = { street: 0, bridge: -128, shrine: -184, hillside: -236, castle: -280 };
+
+function centerZOf(id: ChunkId): number {
+  const chunk = chunkAt(PROBE[id]);
+  return (chunk.zMax + chunk.zMin) / 2;
 }
 
 function tree(b: Builder, x: number, y: number, z: number, size: number): void {
@@ -280,35 +292,14 @@ function buildChunk(id: ChunkId): { core: THREE.Group; detail: THREE.Group; stan
   return { core, detail, stand };
 }
 
-export function createChunkWorld(scene: THREE.Scene): ChunkWorld {
+/** onModelAdded：英雄资产入场景后回调（主循环用它请求刷新一次阴影贴图）。 */
+export function createChunkWorld(scene: THREE.Scene, onModelAdded?: () => void): ChunkWorld {
   const root = new THREE.Group();
   root.name = 'world-path-chunks';
   scene.add(root);
-  // Poly Haven CC0 1k 贴图：石材、屋顶瓦与木纹；加载失败保持纯色材质。
-  const texLoader = new THREE.TextureLoader();
-  const applyMap = (mat: THREE.MeshStandardMaterial, file: string, repeat: number): void => {
-    texLoader.load(
-      `./assets/polyhaven/${file}`,
-      (tex) => {
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.wrapT = THREE.RepeatWrapping;
-        tex.repeat.set(repeat, repeat);
-        mat.map = tex;
-        mat.color.set(0xffffff);
-        mat.needsUpdate = true;
-      },
-      undefined,
-      () => {}
-    );
-  };
-  applyMap(MAT.stone, 'stone_wall_04_diff_1k.jpg', 2);
-  applyMap(MAT.roof, 'grey_roof_tiles_diff_1k.jpg', 3);
-  applyMap(MAT.wood, 'oak_wood_planks_diff_1k.jpg', 2);
-  applyMap(MAT.path, 'stone_wall_04_diff_1k.jpg', 7);
-  MAT.path.color.set(0x9c978a);
   const groups = new Map<ChunkId, { core: THREE.Group; detail: THREE.Group; stand?: THREE.Group; centerZ: number }>();
-  const models = new Map<ChunkId, THREE.Object3D>();
+  const models = new Map<ChunkId, { model: THREE.Object3D; style: ToonStyle; centerZ: number }>();
+  let toonMeshes = 0;
   const loaded = new Set<ChunkId>(['street']);
   const fallback = new Set<ChunkId>();
   const heroLoaded = new Set<ChunkId>();
@@ -342,10 +333,13 @@ export function createChunkWorld(scene: THREE.Scene): ChunkWorld {
       const gltf = await new mod.GLTFLoader().loadAsync(`./models/hero/${decision.asset.file}`);
       const model = gltf.scene;
       model.name = `hero-${id}`;
-      // 资产按“原点 = anchor”交付，运行时平移到锚点
+      // 资产按“原点 = anchor”交付，运行时平移到锚点；材质整体换成日漫风
       model.position.set(...decision.asset.anchor);
-      models.set(id, model);
+      const style = toonify(model);
+      toonMeshes += style.meshes;
+      models.set(id, { model, style, centerZ: centerZOf(id) });
       root.add(model);
+      onModelAdded?.();
       heroLoaded.add(id);
       fallback.delete(id);
     } catch {
@@ -356,8 +350,7 @@ export function createChunkWorld(scene: THREE.Scene): ChunkWorld {
   function ensure(id: ChunkId): void {
     if (groups.has(id)) return;
     const built = buildChunk(id);
-    const chunk = chunkAt(id === 'bridge' ? -128 : id === 'shrine' ? -184 : id === 'hillside' ? -236 : -280);
-    const centerZ = (chunk.zMax + chunk.zMin) / 2;
+    const centerZ = centerZOf(id);
     built.core.visible = false;
     root.add(built.core);
     groups.set(id, { ...built, centerZ });
@@ -366,6 +359,7 @@ export function createChunkWorld(scene: THREE.Scene): ChunkWorld {
   return {
     update(cameraZ: number, time: number, nightBlend: number): void {
       void time;
+      updateToonStyle(nightBlend);
       const wanted = new Set(chunksNear(cameraZ, 35));
       for (const id of wanted) {
         if (id === 'street') continue;
@@ -377,9 +371,7 @@ export function createChunkWorld(scene: THREE.Scene): ChunkWorld {
           // 英雄资产已加载：隐藏占位体（有 stand 只隐藏 stand，保留河面与两岸；否则整个 core）
           if (heroLoaded.has(id)) (entry.stand ?? entry.core).visible = false;
         }
-        const model = models.get(id);
-        if (model) model.visible = true;
-        const chunk = chunkAt(id === 'bridge' ? -128 : id === 'shrine' ? -184 : id === 'hillside' ? -236 : -280);
+        const chunk = chunkAt(PROBE[id]);
         if (chunk.hero && !heroAttempted.has(id)) {
           heroAttempted.add(id);
           void tryHero(id, chunk.hero);
@@ -390,8 +382,11 @@ export function createChunkWorld(scene: THREE.Scene): ChunkWorld {
         loaded.delete(id);
         const entry = groups.get(id);
         if (entry) entry.core.visible = false;
-        const model = models.get(id);
-        if (model) model.visible = false;
+      }
+      // 英雄资产随分段显隐；描边外壳按相机距离开关
+      for (const [id, entry] of models) {
+        entry.model.visible = loaded.has(id);
+        entry.style.update(Math.abs(cameraZ - entry.centerZ));
       }
       for (const [id, entry] of groups) {
         if (id === 'street') continue;
@@ -400,12 +395,12 @@ export function createChunkWorld(scene: THREE.Scene): ChunkWorld {
       }
       MAT.glow.color.setRGB(0.62 + nightBlend * 0.86, 0.42 + nightBlend * 0.6, 0.2 + nightBlend * 0.3);
       MAT.glowSoft.color.setRGB(0.6 + nightBlend * 0.62, 0.48 + nightBlend * 0.48, 0.3 + nightBlend * 0.28);
-      MAT.water.roughness = 0.1 + nightBlend * 0.04;
     },
     status: () => ({
       loaded: [...loaded],
       fallback: [...fallback],
       heroLoaded: [...heroLoaded],
+      toonMeshes,
     }),
   };
 }

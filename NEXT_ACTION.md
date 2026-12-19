@@ -2,8 +2,8 @@
 
 > 每完成一个任务立刻重写本文件（≤ 10 行）。风格：日漫风 A（新海诚式背景美术 + 轻度卡通渲染），见 `06_汐见街美术方向_日漫风.md`。
 
-- **做什么**：T-S1.0a 全局日漫风格层（先于一切资产）。
-- **在哪**：新建 `src/world/toonStyle.ts`（世界色板 token、`toonify(model)`、描边外壳、调色与 Bloom 参数）；`src/world/chunkBuilder.ts` 的 `MAT` 换成同一套卡通材质；`src/world/chunkWorld.ts` 的 `tryHero` 加载后调用 `toonify`；`src/engine/postfx.ts` 接调色与 Bloom 参数；`docs/design/ART_DIRECTION.md` 写色板 token；单测 `tests/unit/toonStyle.test.ts`。
-- **怎么验证**：`npm run test:unit`（新单测覆盖色板、3 阶渐变阈值、描边开关距离、参数范围）；`npm run gate`、`npm run build`、`npm run check:bundle`（chunkWorld 分块 ≤ 40 kB 不放宽）；`npm run test:e2e -g "世界路径"`；真机截图看风格层生效（石桥 / 古堡占位体、桥 v1）。
-- **做完更新**：勾 `PLAN.md` T-S1.0a；`PROGRESS.md`；commit `feat(s1.0a): …`；重写本文件为 T-S1.0b（桥重做日漫风）。
-- **紧随其后**：T-S1.0b `hero_bridge` 重做（形体/尺寸/曲线/柱位/锚点不变；手绘贴图、大倒角、简化石块、描边外壳；顺手修 `assets:optimize` 的 WebP 读取）→ torii_steps → castle → lamps → shop_akari → shop_sen → shop_ushio。
+- **做什么**：T-S1.0b `hero_bridge` 重做日漫风（06 §4）。
+- **在哪**：新建共享建模库 `assets-src/_lib/hero.py`（面片/倒角盒/棱柱/旋转体/和式屋顶、焊接倒角、描边外壳、卡通材质、导出与预览）与 `assets-src/_lib/paint.py`（手绘低频贴图：大石块、铺石、瓦、木、灰泥、朱漆）；`assets-src/hero_bridge/{build_bridge.py,make_tex.py}` 改用共享库并重导出 `public/models/hero/hero_bridge.glb`；`scripts/optimize-gltf.mjs` 注册 WebP 扩展。
+- **不变量**：形体、尺寸、桥面高度曲线 `y_top(zL)=2.4·sin(π(28−zL)/56)`、柱位（z=26−4k，x=±2.90，顶高 +0.92）、端柱、锚点 `[0,0,-128]`。
+- **怎么验证**：`npm run check:hero`；`npm run gate`、`test:unit`、`build`、`check:bundle`（按需分块 ≤ 40 kB）；`npm run test:e2e -g "世界路径"`；`npm run assets:optimize` 能读；`node scripts/hero-shots.mjs scripts/shots/hero_bridge.json docs/screenshots`（≥ 3 机位 + hideHud 近景）；Blender 6 角度预览。
+- **做完更新**：勾 `PLAN.md` T-S1.0b；`manifest.json`（triangles/bbox 实测）、`docs/ASSETS.md` §5.1、`docs/THIRD_PARTY_LICENSES.md`、`PROGRESS.md`；截图集 → `docs/review/gaes_pack/hero_bridge/` + `touch READY`；commit `feat(s1.0b): …`；重写本文件为 T-S1.1（torii_steps）。

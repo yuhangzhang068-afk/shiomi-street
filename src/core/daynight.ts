@@ -6,6 +6,8 @@ export const PALETTE = {
   duskFog: '#9d979c',
   daySky: '#deedff',
   duskSky: '#c4d5f3',
+  /** 方向光颜色（lighting.ts 与卡通着色共用；放在这里是为了不把它所在的色板模块拉进首屏包）。 */
+  sun: '#FFDAB0',
 } as const;
 
 export const CLOCKS = { day: '10:20', dusk: '18:40' } as const;

@@ -1,0 +1,60 @@
+# DECISIONS · 自主决定记录（ADR 式，每条 ≤ 5 行）
+
+> 依据 `10_长程执行手册与接力协议.md` §3 默认决策表；每条写：情形 → 决定 → 理由 → 影响。
+
+## D-001 英雄资产压缩格式按 05 号交付包（WebP、不用 Draco）
+
+- 情形：P6 S1 与 `WORLD_PATH.md` §6 写“网格 Draco；KTX2 或 WebP”，05 号交付包 §2 写“推荐 1024 WebP（`EXT_texture_webp`），不用 Draco”，参考实现 `hero_bridge.glb` 即 WebP + 无 Draco。
+- 决定：按 05 执行（WebP 贴图、无 Draco、PBR 金属度-粗糙度、自发光灯窗）。
+- 理由：05 是更晚、更具体的交付契约，且 05 §3 明确“照它的结构做后面 6 个”；与已交付的桥保持一致。
+- 影响：已写 `STANDARD_ISSUE.md` SI-01，请 Claude 统一 P6 / WORLD_PATH / manifest `compression` 字段的口径；本窗口不改标准。
+
+## D-002 `.trae-html-share-packages/` 不入库
+
+- 情形：未跟踪目录，内容是 IDE 导出的 `index.html.zip`（页面 + CSS + 一个入口文件的快照），`privacy-scan` 早已排除它。
+- 决定：加入 `.gitignore`，不提交。
+- 理由：IDE 临时产物，不是交付物，也不该进干净克隆。
+
+## D-003 `docs/design/refs_ai/`（6 张 AI 参考图，21 MB）入库
+
+- 情形：未跟踪；`privacy-scan` 的放行项已为它们写好；05 号交付包把它们列为建模参照（`refs_ai/02_鸟居与石阶.png` 等）。
+- 决定：连同 `ASSETS_AI.md` 登记一起提交；登记表末尾残留的 `STOP-POINT` 行删掉（那是出图 Agent 的进度标记，不是登记字段）。
+- 理由：08 号 §8 要求生图产物必须登记工具、提示词、日期与许可；参照图是后续 6 个资产的验收依据，必须随仓库走。图片是 PNG 证据类，不受 2 MB 文本上限约束。
+
+## D-004 贴图脚本用 `/opt/anaconda3/bin/python3` 运行
+
+- 情形：`make_tex.py` 需要 numpy + Pillow；`/usr/local/bin/python3`（3.14）与 Blender 自带 Python（有 numpy、无 PIL）都不满足。
+- 决定：贴图生成用 `/opt/anaconda3/bin/python3`（numpy 2.3.5、Pillow 13.0.0），建模导出用 `~/CreativeStudio/bin/blender`（5.2.5，经 `resource-guard` 串行）。
+- 理由：不安装新依赖、不联网；两个解释器都是本机现成的。重建命令写进各资产的 README 与 `HANDOFF.md`。
+
+## D-005 `make accept` 尚不存在，先建骨架再补全
+
+- 情形：手册 §2 第 3 步要求接手时运行 `make accept QUICK=1`，仓库没有 `Makefile` 与 `scripts/accept.py`。
+- 决定：接手时用现有等价命令（`check:hero` + `gate` + `test:unit` + `build` + `check:bundle` + `test:e2e`）确认状态并记入 PROGRESS；随后在 T-M0.3 建 `Makefile` + `scripts/accept.py`，未实现的闸门如实写 `NOT-RUN`（按 FAIL 计），不空着。
+- 理由：R4（未验证 ≠ 通过）；闸门脚本本身要先跑起来才能成为“唯一真相”。
+
+## D-006 店铺英雄门面：占位视觉进 `stand`，文字招牌由运行时叠加
+
+- 情形：05 §4 要求“英雄门面只替换视觉，门洞、互动点、碰撞矩形不变”；现有店铺由 `kit.ts` 按材质/街段实例化合批，无法按单店隐藏；店名/英文招牌是 Canvas 文字图集，无法烘进 GLB。
+- 决定：`kit.ts` 的 `instance()` 增加“批次标签”，英雄门面店铺的几何全部进独立组 `shop-stand-<name>`；文字面板（`panel()`）与碰撞（`block()`）、互动点计算保持原样、不进 stand。GLB 自带空白招牌板（“招牌位”），运行时文字面板仍贴在同一位置。
+- 理由：碰撞与互动完全不动（它们只依赖 `catalog.ts` 数据）；文字可读性属于 G-BLIND 的信息正确性，不能丢。
+- 影响：实现落在 T-S1.4；若实际效果有重叠/闪面，按截图回退到“文字面板随 GLB 一起偏移”的方案并记新决定。
+
+## D-007 美术方向改为日漫风（作者 2026-12-19 夜决定，风格 A）
+
+- 情形：作者要求 3D 建模做成日漫风；`06_汐见街美术方向_日漫风.md` 取代 `refs_ai/` 六张写实图的风格结论，并要求 `hero_bridge` 重做风格。
+- 决定：写实风 v1 的桥先原样冻结提交（`c56f913`，作为形体/尺寸/约定基线），然后按作者指定顺序做：T-S1.0a 全局风格层（`toonStyle.ts` + `MAT` 接入）→ T-S1.0b 桥重做 → 其余 6 个资产一开始就按日漫风做。
+- 理由：全局风格层是所有资产实机截图的前提（否则新资产与旧世界不协调，06 §2.5）；不等参考图，参考图由别的窗口并行产出。
+- 影响：贴图从“照片级 PBR 噪点”改为“低频色块 + 笔触”，运行时着色不再依赖 glTF 的 PBR；05 §2 的“PBR 金属度-粗糙度”仍保留在 GLB 里（baseColor + emissive），但运行时统一换卡通材质。
+
+## D-008 `PROGRESS.md` 与 `HANDOFF.md` 入库
+
+- 情形：本地 `.git/info/exclude` 把 `PROGRESS.md`、`HANDOFF*.md`、`TODO.md`、`SPEC*.md` 列为“本地工作文件，从不提交”；手册 §2 却要求接手方在干净克隆里读 `PROGRESS.md` 末 80 行。
+- 决定：从本地 exclude 去掉 `PROGRESS.md` 与 `HANDOFF*.md` 两条并入库；`TODO.md`、`SPEC*.md` 的排除保持不动。
+- 理由：状态只存在文件里、换人要不丢，前提是文件随仓库走；两文件经 privacy 规则核对 0 命中（无本机路径、邮箱、外链）。
+
+## D-009 `assets:optimize` 读不了 WebP 资产：随桥重做一起修
+
+- 情形：`hero_bridge.glb` 用 `EXT_texture_webp`，`scripts/optimize-gltf.mjs` 的 `NodeIO` 没注册扩展，`npm run assets:optimize` 直接抛 `Missing required extension`（WORLD_PATH §6 的验收步骤之一，05 §5 的清单里没有它）。
+- 决定：不阻塞冻结；在 T-S1.0b 重导出桥时一并修（给 `NodeIO` 注册 `@gltf-transform/extensions`，并把 `check:hero` 升级为解析 GLB 实测三角面与包围盒）。
+- 理由：重做风格后每个资产都要走“导出 → 校验 → 压缩”这条链，先修链再产资产。

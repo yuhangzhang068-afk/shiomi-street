@@ -30,7 +30,7 @@ type QaState = {
   shopOpen: boolean;
   scene: string;
   humanoids: number;
-  chunks: { loaded: string[]; fallback: string[]; heroLoaded: string[] };
+  chunks: { loaded: string[]; fallback: string[]; heroLoaded: string[]; toonMeshes: number };
   journal: { entries: { id: string; kind: string; zh: string }[]; familiarity: Record<string, number> };
   settings: {
     muted: boolean;
@@ -360,6 +360,8 @@ test('世界路径：chunks 按需加载并回退占位，无人类模型，可�
   expect(bridge.y).toBeGreaterThan(3.5);
   expect(bridge.humanoids).toBe(0);
   expect(bridge.chunks.fallback).not.toContain('bridge');
+  // 英雄资产的材质已统一换成日漫风卡通材质
+  expect(bridge.chunks.toonMeshes).toBeGreaterThan(0);
   // 真实按键在桥面向前走：高度随拱面变化，不卡住。
   const beforeZ = bridge.z;
   await page.keyboard.down('KeyW');

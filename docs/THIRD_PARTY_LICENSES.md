@@ -16,13 +16,13 @@
 
 ## 2. 运行时素材（随站点分发，非 npm）
 
-| 素材                                                                | 来源                                                | 协议                | 可商用 | 使用方式 | 登记位置                                                |
-| ------------------------------------------------------------------- | --------------------------------------------------- | ------------------- | ------ | -------- | ------------------------------------------------------- |
-| Kenney 非人物道具（lantern/bench/pottedPlant/flower_purpleA/books） | shorepine/kenney 镜像（原 kenney.nl）               | CC0-1.0             | 是     | 嵌入     | 台账 S30、`docs/ASSETS.md`、`logs/borrow/kenney.txt`    |
-| Poly Haven HDRI（1 个 HDR）                                         | <https://polyhaven.com>                             | CC0-1.0             | 是     | 嵌入     | 台账 S48、`docs/ASSETS.md`、`logs/borrow/polyhaven.txt` |
-| 5 个 WAV 音效（街景/雨/音乐盒/石材/木地板）                         | 本项目 `scripts/generate-audio.mjs` 程序化合成      | CC0-1.0（项目发布） | 是     | 嵌入     | `docs/ASSETS.md`                                        |
-| 24 枚线性 SVG 图标                                                  | 本项目 `src/ui/icons.ts` 原创                       | MIT（随项目）       | 是     | 嵌入     | `docs/design/ICONS.md`                                  |
-| hero_bridge.glb（双拱石桥）                                         | Claude 原创，Blender 脚本 `assets-src/hero_bridge/` | CC0-1.0             | 是     | 嵌入     | `docs/ASSETS.md` §5.1                                   |
+| 素材                                                                | 来源                                                                                                        | 协议                | 可商用 | 使用方式 | 登记位置                                                |
+| ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------- | ------ | -------- | ------------------------------------------------------- |
+| Kenney 非人物道具（lantern/bench/pottedPlant/flower_purpleA/books） | shorepine/kenney 镜像（原 kenney.nl）                                                                       | CC0-1.0             | 是     | 嵌入     | 台账 S30、`docs/ASSETS.md`、`logs/borrow/kenney.txt`    |
+| Poly Haven HDRI（1 个 HDR）                                         | <https://polyhaven.com>                                                                                     | CC0-1.0             | 是     | 嵌入     | 台账 S48、`docs/ASSETS.md`、`logs/borrow/polyhaven.txt` |
+| 5 个 WAV 音效（街景/雨/音乐盒/石材/木地板）                         | 本项目 `scripts/generate-audio.mjs` 程序化合成                                                              | CC0-1.0（项目发布） | 是     | 嵌入     | `docs/ASSETS.md`                                        |
+| 24 枚线性 SVG 图标                                                  | 本项目 `src/ui/icons.ts` 原创                                                                               | MIT（随项目）       | 是     | 嵌入     | `docs/design/ICONS.md`                                  |
+| hero_bridge.glb（双拱石桥）                                         | Zcode 日漫风 v2（形体沿用 Claude 的写实风 v1），Blender 脚本 `assets-src/hero_bridge/` + `assets-src/_lib/` | CC0-1.0             | 是     | 嵌入     | `docs/ASSETS.md` §5.1                                   |
 
 ## 3. 开发与测试依赖（不进入产物）
 

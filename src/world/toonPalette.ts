@@ -30,6 +30,9 @@ export const WORLD_PALETTE = {
 export const TOON = {
   gradient: [0, 0, 0.55, 1] as const,
   ramp: [0.26, 0.36, 0.86, 0.97] as const,
+  /** 傍晚亮部系数（偏暖橙）与曝光：ACES 色调映射会把中间调提亮，曝光收到 0.80 才让受光面停在色板的“亮部”。 */
+  duskLight: [1.1, 0.99, 0.84] as Rgb,
+  duskExposure: 0.8,
 } as const;
 
 /** 描边外壳：反向外壳，世界空间宽度 0.02–0.04 m，相机拉远后按距离关闭（避免亚像素闪烁）。 */
@@ -46,7 +49,7 @@ export const GRADE = {
 } as const;
 
 /** Bloom：加强灯笼与窗口的光晕。 */
-export const BLOOM = { intensity: 1, luminanceThreshold: 0.6, luminanceSmoothing: 0.3, radius: 0.85 } as const;
+export const BLOOM = { intensity: 1, luminanceThreshold: 0.74, luminanceSmoothing: 0.2, radius: 0.85 } as const;
 
 export function clamp01(value: number): number {
   return Math.max(0, Math.min(1, value));
@@ -85,11 +88,12 @@ export interface ToonTints {
   rim: Rgb;
 }
 
-// 傍晚：暗部系数取“石的暗部 ÷ 亮部”，亮部偏暖橙；整体比白天收 14% 曝光。
-const DUSK_LIGHT: Rgb = [1.06, 0.99, 0.92];
-const DUSK_EXPOSURE = 0.86;
-const duskShadow = mul(div(hexToLinear(WORLD_PALETTE.stoneDark), hexToLinear(WORLD_PALETTE.stoneLight)), DUSK_EXPOSURE);
-const duskLight = mul(DUSK_LIGHT, DUSK_EXPOSURE);
+// 傍晚：暗部系数取“石的暗部 ÷ 亮部”，亮部偏暖橙；整体比白天收一档曝光。
+const duskShadow = mul(
+  div(hexToLinear(WORLD_PALETTE.stoneDark), hexToLinear(WORLD_PALETTE.stoneLight)),
+  TOON.duskExposure
+);
+const duskLight = mul(TOON.duskLight, TOON.duskExposure);
 const DUSK: Omit<ToonTints, 'rim'> = { shadow: duskShadow, mid: mid(duskShadow, duskLight), light: duskLight };
 const DAY: Omit<ToonTints, 'rim'> = {
   shadow: [0.5, 0.56, 0.72],

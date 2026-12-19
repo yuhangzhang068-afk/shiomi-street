@@ -211,3 +211,14 @@ world_model: OK（18 个地点 / 12 位人物 / 8 条关系）
 - 验证：`npm run gate` 通过；`npm run test:unit` 19 文件 153/153（新增 `toonStyle.test.ts` 9 条）；`npm run build` + `check:bundle` 通过；e2e `-g "世界路径|加载：|触屏"` 3/3（SwiftShader）；真机 Metal 截图 `docs/evidence/s1/style_{street,bridge_river,shrine_approach}.png`，console 无着色器错误（仅原有 `RGBELoader` 弃用警告）。
 - `docs/design/ART_DIRECTION.md`（D2）成一页：核心隐喻、情绪、色板 token、字体、空间节奏、构图、动效与落地方式。
 - 未验证：街面仍是原 PBR 材质（T-S4.2b 全局一致性）；水面暂无暖色倒影；天空仍是旧渐变。
+
+## 2026-12-20 00:55 · T-S1.0b hero_bridge 重做日漫风 + T-S1.7 check:hero 实测
+
+- 新建共享建模库 `assets-src/_lib/hero.py`（面片收集 → 焊接 → 倒角 → Blender 对象；描边外壳按闭合粗面片焊接后沿平滑法线外扩；GLB 导出；EEVEE 卡通预览）与手绘贴图库 `assets-src/_lib/paint.py`（低频色块 + 渐变 + 少量笔触）；`assets-src/rebuild.sh` 一条命令重建。
+- `assets-src/hero_bridge/build_bridge.py` 改用共享库：形体、尺寸、桥面曲线 `2.4·sin(π·t)`、柱位、端柱、锚点不变；贴图换成大石块 / 大块铺石 / 素石（WebP 1024/512）；压顶、腰线、栏柱、端柱、拱券石加大倒角并分段（压顶与腰线随桥面曲线倾斜）；外壳 `outline_body`（0.035 m）与 `outline_posts`（0.02 m）。
+- 导出结果：`hero_bridge.glb` 490 KB（v1 为 2.2 MB）；三角面 7,476 = 主网格 6,160 + 外壳 1,316（21.4%）；包围盒 8.165 × 6.819 × 56.029；只带 baseColor 贴图与顶点色、单面材质、`EXT_texture_webp`。
+- `scripts/check-hero.mjs` 升级：新增 `scripts/lib/glb.mjs`（无依赖解析 GLB：三角面、节点变换后的包围盒、WebP 尺寸、材质、扩展），与 manifest 逐项比对（三角面相等、包围盒 ≤ 2 cm、贴图 WebP ≤ 2048、无 Draco、无金属度/法线贴图、自发光 1–3、外壳 ≤ 主网格 30%、名字不像人形）。`scripts/optimize-gltf.mjs` 注册 `@gltf-transform/extensions`（修掉读不了 WebP 的缺陷，`@gltf-transform/extensions@^4.5.1` 进 devDependencies），结果写到 `.cache/gltf-opt/`，`--adopt` 才覆盖源文件；对桥只省 0.2%。
+- 风格层校准（`DECISIONS.md` D-012/D-013）：Bloom 阈值 0.74 / 软膝 0.2（原来把受光石材也晕开）；傍晚曝光 0.80、亮部系数 (1.10, 0.99, 0.84) 做成 token。
+- 世界修正（D-015）：拆掉横在北路口 z=-109 的 48 m 挡墙与路中的树（`src/world/street.ts`）。
+- 验证：`npm run check:hero` ok（delivered 1，实测全部吻合）；`npm run gate` 通过；单测 153/153；`npm run build` + `check:bundle` 通过；真机 Metal 截图 7 机位（`docs/screenshots/hero_bridge_*.png`，console 无着色器错误）；Blender 6 角度渲染 `hero_bridge_render_*.png`；评审包 `docs/review/gaes_pack/bridge/`（13 张）+ `READY`。
+- 未验证：G-AES 评审（等 Antigravity）；街面与天空仍是旧风格（T-S4.2b）；水面暂无暖色倒影。

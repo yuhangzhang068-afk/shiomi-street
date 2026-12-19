@@ -6,17 +6,20 @@
   "origin": "bottom-center",
   "maxTrianglesPerAsset": 30000,
   "textureMaxSize": 2048,
-  "compression": "draco + ktx2 (or webp fallback)",
+  "compression": "webp (EXT_texture_webp), no draco",
   "assets": [
     {
       "name": "bridge",
       "file": "hero_bridge.glb",
       "anchor": [0, 0, -128],
-      "bbox": [8.1, 6.8, 56.0],
-      "triangles": 4384,
+      "bbox": [8.165, 6.819, 56.029],
+      "triangles": 7476,
       "license": "CC0-1.0",
-      "source": "Claude Blender 程序化原创：assets-src/hero_bridge/build_bridge.py（双拱石桥；贴图为 make_tex.py 程序化生成，亦为原创）",
-      "status": "delivered"
+      "source": "Zcode Blender 程序化原创（日漫风 v2）：assets-src/hero_bridge/build_bridge.py，共享库 assets-src/_lib/hero.py；贴图为 assets-src/hero_bridge/make_tex.py + assets-src/_lib/paint.py 程序化手绘风生成，亦为原创。形体与尺寸沿用 Claude 的写实风 v1。",
+      "status": "delivered",
+      "mainTriangles": 6160,
+      "outlineTriangles": 1316,
+      "style": "anime"
     },
     {
       "name": "torii_steps",
@@ -26,7 +29,8 @@
       "triangles": 0,
       "license": "CC0-1.0",
       "source": "author/Claude Blender original (pending)",
-      "status": "placeholder"
+      "status": "placeholder",
+      "style": null
     },
     {
       "name": "castle",
@@ -36,7 +40,8 @@
       "triangles": 0,
       "license": "CC0-1.0",
       "source": "author/Claude Blender original (pending)",
-      "status": "placeholder"
+      "status": "placeholder",
+      "style": null
     },
     {
       "name": "lamps",
@@ -46,7 +51,8 @@
       "triangles": 0,
       "license": "CC0-1.0",
       "source": "author/Claude Blender original (pending)",
-      "status": "placeholder"
+      "status": "placeholder",
+      "style": null
     },
     {
       "name": "shop_akari",
@@ -56,7 +62,8 @@
       "triangles": 0,
       "license": "CC0-1.0",
       "source": "author/Claude Blender original (pending)",
-      "status": "placeholder"
+      "status": "placeholder",
+      "style": null
     },
     {
       "name": "shop_sen",
@@ -66,7 +73,8 @@
       "triangles": 0,
       "license": "CC0-1.0",
       "source": "author/Claude Blender original (pending)",
-      "status": "placeholder"
+      "status": "placeholder",
+      "style": null
     },
     {
       "name": "shop_ushio",
@@ -76,7 +84,9 @@
       "triangles": 0,
       "license": "CC0-1.0",
       "source": "author/Claude Blender original (pending)",
-      "status": "placeholder"
+      "status": "placeholder",
+      "style": null
     }
-  ]
+  ],
+  "style": "anime v2 (06_shiomi art direction): hand-painted baseColor + emissive + outline shell"
 }

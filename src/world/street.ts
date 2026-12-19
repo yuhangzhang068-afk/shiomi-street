@@ -298,11 +298,11 @@ function skyline(): void {
           box(-side * (w / 2 + 0.02), a, b, 0.04, 0.94, 1.4, rand() > 0.68 ? '#c8b295' : '#526574', 'lit');
     }
   basis();
-  for (const z of [-109, 109]) {
-    box(0, 2.15, z, 48, 4.3, 4, '#99988c');
-    for (let k = -10; k <= 10; k += 3) tree(k, z - Math.sign(z) * 2.7, 1.38);
-    gateway(z - Math.sign(z) * 7);
-  }
+  // 南端是街道尽头：挡墙 + 树 + 牌楼。北端自 V2 起继续通往石桥，只留牌楼与两侧的树，路口不能挡。
+  box(0, 2.15, 109, 48, 4.3, 4, '#99988c');
+  for (const z of [-109, 109])
+    for (let k = -10; k <= 10; k += 3) if (z > 0 || Math.abs(k) >= 6) tree(k, z - Math.sign(z) * 2.7, 1.38);
+  for (const z of [-109, 109]) gateway(z - Math.sign(z) * 7);
 }
 
 export function buildStreet(scene: THREE.Scene): void {

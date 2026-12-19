@@ -31,19 +31,20 @@
 
 - [x] **T-S1.0** `hero_bridge` 写实风 v1（Claude 交付的参考实现）：核对并冻结于 T-M0.1（`c56f913`），只作形体/尺寸/约定基线。标准：05 §1。
 - [x] **T-S1.0a** 全局日漫风格层（06 §2，先于一切资产）：`src/world/toonStyle.ts` —— 世界色板 token（06 §3）、`toonify(model)`（3 阶渐变：暗部冷紫蓝 / 中间调 / 亮部暖橙；窄而亮高光；金属度 0；边缘光）、描边外壳（反向外壳 0.02–0.04 m，深靛紫，按距离开关）、调色参数（饱和度 +15–25%、阴影偏紫、高光偏橙）与 Bloom 参数；`chunkBuilder.ts` 的 `MAT` 接入同一套卡通材质；单测覆盖色板、渐变阈值、描边开关距离、参数范围；`docs/design/ART_DIRECTION.md` 写入色板 token。标准：06 §2.1–§2.5、§3。证据：`tests/unit/toonStyle.test.ts`（9 条）、`docs/evidence/s1/style_*.png`（真机 Metal，无着色器编译错误）；`assets:optimize` 的 WebP 读取修复合并进 T-S1.0b。
-- [>] **T-S1.0b** `hero_bridge` 重做日漫风（06 §4）：形体、尺寸、桥面高度曲线 `2.4·sin(π·t)`、柱位（每 4 m，x=±2.90，顶高 +0.92）、锚点 `[0,0,-128]` 全部不变；换手绘低频贴图（石 / 铺面，1024 WebP）、加大倒角、简化石块（大而少）、加描边外壳（第二个网格，三角面 ≤ 原 +30%）；`assets-src/hero_bridge/` 改脚本重导出；e2e「世界路径」仍过；截图集 → `docs/review/gaes_pack/hero_bridge/` + `READY`。标准：06 §1、§2.2–§2.3、§4、§5。
+- [x] **T-S1.0b** `hero_bridge` 重做日漫风（06 §4）：形体、尺寸、桥面高度曲线 `2.4·sin(π·t)`、柱位（每 4 m，x=±2.90，顶高 +0.92）、锚点 `[0,0,-128]` 全部不变；换手绘低频贴图（石 / 铺面，1024 WebP）、加大倒角、简化石块（大而少）、加描边外壳（第二个网格，三角面 ≤ 原 +30%）；`assets-src/hero_bridge/` 改脚本重导出；e2e「世界路径」仍过；截图集 → `docs/review/gaes_pack/bridge/` + `READY`（2026-12-20 已建）。证据：GLB 7,476 三角面（主 6,160 + 外壳 1,316 = 21%），490 KB；`docs/screenshots/hero_bridge_*.png` 7 机位 + 6 角度渲染；e2e「世界路径」断言 `heroLoaded` 含 bridge、`toonMeshes > 0`。标准：06 §1、§2.2–§2.3、§4、§5。
 - [ ] **T-S1.1** `hero_torii_steps`：`assets-src/torii_steps/build_torii_steps.py`（照 `hero_bridge/build_bridge.py` 结构）；下鸟居 z=-163 朱红、18 级石阶 z -160→-196（高度 = `pathElevation`）、两侧石灯笼座、过渡与平台 y=6.6（z -196→-212）、上鸟居 z=-198.5 ×0.82、小社殿 z≈-208.4 与注连绳；`buildShrine` 占位体拆进 `stand`（地形留 `core`）；e2e 神社断言改 `heroLoaded` 含 `shrine`。标准：S1、05 §3 行 1、§4。
 - [ ] **T-S1.2** `hero_castle`：正立面 z=-292 朝南、主体、四座圆塔、中央主塔、≥ 20 扇暖窗（部分暗）、正门与台阶、屋顶女儿墙、庭院地面/院门/石灯（z -260→-290）；`buildCastle` 拆 `stand`；e2e 古堡断言改 `heroLoaded` 含 `castle`。标准：S1、05 §3 行 2。
 - [ ] **T-S1.3** `hero_lamps` + 加载器接入：GLB 含石灯笼（自发光灯窗）；`src/core/chunks.ts` 写位置表（桥两端、石阶两侧、神社、庭院），`chunkWorld.ts` 按表克隆实例并替换 `lantern()` 占位；单测覆盖位置表（数量、落点高度 = `pathElevation`、不占可行走走廊）。标准：S1、05 §3 行 3、§4。
 - [ ] **T-S1.4** 店铺门面加载器 + `hero_shop_akari`：门面只替换视觉，门洞/互动点/碰撞矩形不变（`shopFacade.ts` 的占位视觉进 `stand`，`block()` 碰撞照旧）；`hero_shop_akari.glb`（西侧，含门洞、招牌位、檐与窗）；先过 `npm run test:e2e` 的陌生人闭环用例（入店 / 店主留言 / 足迹日记）。标准：S1、05 §3 行 4、§4。
 - [ ] **T-S1.5** `hero_shop_sen`（西侧）。标准：05 §3 行 5。
 - [ ] **T-S1.6** `hero_shop_ushio`（东侧）。标准：05 §3 行 6。
-- [ ] **T-S1.7** `check:hero` 升级为实测：解析 GLB 读三角面数与包围盒，与 manifest 的 `triangles` / `bbox` 比对（容差写入脚本），并校验 Y-up、米制、原点 = anchor、贴图 ≤ 2048、无 Draco、PBR 金属度-粗糙度、许可证 CC0-1.0、`source` 非空。标准：S1（“全部为实测”）。
-- [ ] **T-S1.8** 每个资产 6 个角度的 PNG 渲染证据（Blender 预览，`assets-src/<资产>/out/` → `docs/screenshots/hero_renders/<name>_{1..6}.png`）。标准：S1（渲染证据）。
+- [x] **T-S1.7** `check:hero` 升级为实测（2026-12-20，`scripts/lib/glb.mjs` 解析 GLB；`assets:optimize` 注册 WebP 扩展）：解析 GLB 读三角面数与包围盒，与 manifest 的 `triangles` / `bbox` 比对（容差写入脚本），并校验 Y-up、米制、原点 = anchor、贴图 ≤ 2048、无 Draco、PBR 金属度-粗糙度、许可证 CC0-1.0、`source` 非空。标准：S1（“全部为实测”）。
+- [>] **T-S1.8** 每个资产 6 个角度的 PNG 渲染证据（桥已完成：`hero_bridge_render_{south,river,river_north,side,under,high}.png`）（Blender 预览，`assets-src/<资产>/out/` → `docs/screenshots/hero_renders/<name>_{1..6}.png`）。标准：S1（渲染证据）。
 - [ ] **T-S1.9** 风格一致性评审包：7 个资产同机位特写集 → `docs/review/gaes_pack/style_consistency/` + `READY`；3 位独立评审中位数 ≥ 4/5。评审非本窗口可做：出包后标 `[~]` 等评审。标准：S1。
 
 ## 3. M2 · S2 世界与路径、S5 声音、S3 性能
 
+- [x] **T-S2.0** 拆掉横在北路口（z=-109）的 48 m 挡墙与路中的树（V1 街道尽头遗留，挡住石桥并占用去桥的路；`src/world/street.ts`，2026-12-20）。
 - [ ] **T-S2.1** 路径自动走通 3 分钟档（步行 2.55 m/s 全程，记录用时；现有 `path-walk.mjs` 为奔跑档 77 s）。标准：S2。
 - [ ] **T-S2.2** ≥ 10 条随机路线模糊测试（随机转向/按键序列 + 随机传送落点）：无穿模（`canPass` 恒真）、无卡死（N 秒内位移 > 阈值），证据 `docs/evidence/s2/fuzz-routes.json`。标准：S2。
 - [ ] **T-S2.3** 脚底高度与碰撞自动测试：桥 `2.4·sin(π·t)`、石阶 18 级线性升到 6.4、平台 6.6、山坡 smoothstep、山顶 15，与 `WORLD_PATH.md` 逐段比对（单测 + e2e 实测 `y`）。标准：S2。

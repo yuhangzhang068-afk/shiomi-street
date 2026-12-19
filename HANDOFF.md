@@ -42,6 +42,15 @@ make accept QUICK=1           # 全闸门（T-M0.3 建成后）
 - 材质名决定高光/边缘光强度：`glow|lamp|window|paper|lantern` → 灯光类（自发光随昼夜）；`roof|tile`、`wood|timber|bark`、`vermilion|lacquer`、`plaster`、`paving|path|deck`、`water`、`leaf|grass`；其余按石材。非发光材质别用 `glow/window/lamp` 这类词。
 - 体积预算很紧：首屏 212.4/215 kB，按需 37.4/40 kB；新代码先想放哪个分块，不要让 Rollup 生成不在 `.size-limit.json` 清单里的共享块。
 
+## 2c. 建模管线（日漫风）
+
+- 共享库 `assets-src/_lib/hero.py`：`Model` / `Part` / `Outline`、`box / prism / revolve / grid / strip_x / roof`、焊接倒角、描边外壳、导出与 EEVEE 卡通预览；`assets-src/_lib/paint.py`：手绘贴图（`ashlar / flagstones / tiles / wood / plaster / lacquer / mottle`）。
+- 资产目录 `assets-src/hero_<名字>/`：`build_<名字>.py` + `make_tex.py` + `tex_web/`；输出 `public/models/hero/hero_<名字>.glb`。
+- 一条命令：`assets-src/rebuild.sh hero_<名字>`（导出）或 `assets-src/rebuild.sh hero_<名字> preview`（6 角度预览到 `out/`）。
+- 导出后：把 `HERO_STATS` 打印的三角面（总数与主/外壳）和包围盒写进 `manifest.json`，跑 `npm run check:hero`（实测比对）。GLB 里只能有 baseColor 贴图 + 自发光（强度 1–3）+ 顶点色，材质单面，名字别撞人形词。
+- 截图：`scripts/shots/<名字>.json` 配机位 → `node scripts/hero-shots.mjs scripts/shots/<名字>.json docs/screenshots`；评审包：`node scripts/review-pack.mjs <名字> scripts/shots/hero_<名字>.json "docs/screenshots/hero_<名字>_render_*.png"`（生成 `docs/review/gaes_pack/<名字>/` + `READY`）。
+- 注意：`export_keep_originals` 只在 `AUTO` 格式下生效，与 `WEBP` 同用会导出 1×1 占位图；Blender 导入会生成 `__pycache__`（已 gitignore）。
+
 ## 3. 坐标与约定（建模前必读）
 
 - 世界：x 东、y 上、z 南；玩家从 z=+100 往 -z 走。Blender 坐标 = (x, −z, y)。

@@ -67,13 +67,15 @@
 - 世界路径占位：`src/world/chunkWorld.ts` 生成石桥/鸟居石阶/山坡小径/山顶古堡的同尺寸占位几何；**hero 资产（`hero_bridge.glb` 等 7 个）由作者/Claude 在 Blender 制作交付**，规格见 `docs/design/WORLD_PATH.md` 与 `public/models/hero/manifest.json`，到货后放入 `public/models/hero/` 并把 manifest 状态改为 `delivered` 即自动替换占位。
 - 截图与录屏：`docs/screenshots/`、`docs/evidence/`，由本仓库脚本在本地真实运行后截取。
 
-### 5.1 hero 资产（Claude 用 Blender 5.2 脚本原创，CC0-1.0）
+### 5.1 hero 资产（Blender 5.2 脚本程序化原创，CC0-1.0；2026-12-20 起为日漫风）
 
-| 资产               | 文件                                 | 三角面 | 源码与贴图                                                                | 状态                 |
-| ------------------ | ------------------------------------ | ------ | ------------------------------------------------------------------------- | -------------------- |
-| 汐见桥（双拱石桥） | `public/models/hero/hero_bridge.glb` | 4,384  | `assets-src/hero_bridge/`（`build_bridge.py`、`make_tex.py`、`tex_web/`） | 已交付（2026-12-19） |
+| 资产               | 文件                                 | 三角面（主网格 + 描边外壳） | 源码与贴图                                                                                           | 状态                                                        |
+| ------------------ | ------------------------------------ | --------------------------- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| 汐见桥（双拱石桥） | `public/models/hero/hero_bridge.glb` | 7,476（6,160 + 1,316）      | `assets-src/hero_bridge/`（`build_bridge.py`、`make_tex.py`、`tex_web/`）+ 共享库 `assets-src/_lib/` | 日漫风 v2 已交付（2026-12-20；形体沿用 Claude 的写实风 v1） |
 
 - 交付约定：局部原点 = `manifest.json` 的 `anchor`（桥为 `[0, 0, -128]`），运行时 `chunkWorld.ts` 加载后按锚点平移；桥面顶高度与 `pathElevation` 一致（`2.4·sin(π·t)`）；栏墙柱位置与占位桥一致（每 4 m 一根，顶高 +0.92），占位灯笼继续放在柱顶。
 - 加载后只隐藏占位桥体（桥面带、侧墙、桥墩、端柱），河面与两岸保留。
-- 贴图为 `make_tex.py` 程序化生成的石材/铺面，经暖色调整与 1024 WebP 压缩；整份 GLB 2.2 MB，使用 `EXT_texture_webp`，不使用 Draco。
-- 重新生成：`blender -b -P assets-src/hero_bridge/build_bridge.py`（输出到 `assets-src/hero_bridge/out/`，再复制到 `public/models/hero/`）。
+- 描边外壳是同一 GLB 里的 `outline_*` 网格（三角面 ≤ 主网格的 30%），运行时用深靛紫反向外壳材质，相机 70 m 外关闭。
+- 风格（06 号美术方向）：GLB 只带手绘低频 baseColor 贴图（WebP 1024/512，由 `make_tex.py` + `assets-src/_lib/paint.py` 生成：大石块、大块铺石、素石）与顶点色，不带法线/金属度贴图，不用 Draco；整份 GLB 490 KB。运行时由 `src/world/toonStyle.ts` 统一换成卡通材质。
+- 一条命令重建：`assets-src/rebuild.sh hero_bridge`（贴图 → Blender 无头导出 → 直接写入 `public/models/hero/`）；`assets-src/rebuild.sh hero_bridge preview` 渲染 6 角度卡通预览到 `assets-src/hero_bridge/out/`。
+- 校验：`npm run check:hero` 解析 GLB 实测三角面、包围盒、贴图尺寸、材质与描边比例，与 manifest 逐项比对（数字不是手抄的）。

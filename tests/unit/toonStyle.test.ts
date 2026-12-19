@@ -62,7 +62,11 @@ describe('toonPalette 世界色板与风格参数（06 号美术方向）', () =
     const dusk = toonTints(1);
     const light = hexToLinear(WORLD_PALETTE.stoneLight);
     const dark = hexToLinear(WORLD_PALETTE.stoneDark);
-    dusk.shadow.forEach((v, i) => near(v, (dark[i] / light[i]) * 0.86));
+    dusk.shadow.forEach((v, i) => near(v, (dark[i] / light[i]) * TOON.duskExposure));
+    dusk.light.forEach((v, i) => near(v, TOON.duskLight[i] * TOON.duskExposure));
+    // 亮部偏暖：红分量最高
+    expect(dusk.light[0]).toBeGreaterThan(dusk.light[1]);
+    expect(dusk.light[1]).toBeGreaterThan(dusk.light[2]);
     for (const blend of [0, 0.5, 1]) {
       const t = toonTints(blend);
       t.shadow.forEach((v, i) => {
@@ -94,9 +98,11 @@ describe('toonPalette 世界色板与风格参数（06 号美术方向）', () =
     expect(GRADE.saturation).toBeLessThanOrEqual(1.25);
     expect(GRADE.shadowTint[2]).toBeGreaterThan(GRADE.shadowTint[0]);
     expect(GRADE.highlightTint[0]).toBeGreaterThan(GRADE.highlightTint[2]);
-    // Bloom 加强：强度不低于原 0.72，阈值不高于原 0.66
+    // Bloom 加强只落在灯笼与窗口（线性亮度 ≥ 1）上：强度与半径不低于原值，软膝不得低到把受光石材（≈0.4）也晕开
     expect(BLOOM.intensity).toBeGreaterThanOrEqual(0.72);
-    expect(BLOOM.luminanceThreshold).toBeLessThanOrEqual(0.66);
+    expect(BLOOM.radius).toBeGreaterThanOrEqual(0.7);
+    expect(BLOOM.luminanceThreshold - BLOOM.luminanceSmoothing).toBeGreaterThan(0.5);
+    expect(BLOOM.luminanceThreshold).toBeLessThan(1);
     // 3 阶渐变：前两档为暗部，ramp 两个区间递增
     expect(TOON.gradient).toHaveLength(4);
     expect(TOON.gradient[0]).toBe(0);

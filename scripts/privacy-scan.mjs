@@ -65,8 +65,9 @@ function listFiles() {
 
 let hits = 0;
 for (const file of listFiles()) {
-  // docs/screenshots/ 与 docs/evidence/<里程碑>/ 下为本项目用 Playwright 实机截取的截图与录屏（自产证据），不算外部素材。
-  const SELF_CAPTURED = /^(docs\/screenshots|docs\/evidence\/[a-z0-9-]+)\/[A-Za-z0-9._-]+\.(png|webm)$/;
+  // docs/screenshots/ 与 docs/evidence/<里程碑>/ 下为本项目用 Playwright 实机截取的截图与录屏，docs/review/gaes_pack/<资产>/ 下是它们的评审包副本（自产证据），不算外部素材。
+  const SELF_CAPTURED =
+    /^(docs\/screenshots|docs\/evidence\/[a-z0-9-]+)\/[A-Za-z0-9._-]+\.(png|webm)$|^docs\/review\/gaes_pack\/[a-z0-9_]+\/[A-Za-z0-9._-]+\.(png|jpg|webm)$/;
   const BINARY = /\.(png|jpe?g|gif|webp|ico|mp3|wav|ogg|glb|gltf|hdr|webm|woff2?|ttf|otf|pdf|zip)$/i;
   const SELF_FONT = /^src\/assets\/fonts\/(noto-sans-sc-(400|700)|zcool-xiaowei)\.woff2$/;
   // public/assets/audio/ 下为本项目 scripts/generate-audio.mjs 程序化合成的 CC0 音景与脚步素材。

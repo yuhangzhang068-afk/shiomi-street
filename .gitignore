@@ -13,3 +13,5 @@ blob-report/
 # hero 资产贴图的 PNG 中间产物与 Blender 输出（只入库 tex_web/*.webp 与脚本）
 assets-src/*/tex/
 assets-src/*/out/
+# Python 字节码缓存（Blender 导入 assets-src/_lib 时生成，含本机路径）
+__pycache__/

@@ -1,0 +1,9 @@
+[
+  { "name": "hero_bridge_approach", "x": 0, "z": -104, "yaw": 0, "wait": "bridge" },
+  { "name": "hero_bridge_river", "x": 12, "z": -112, "yaw": 0.64, "wait": "bridge" },
+  { "name": "hero_bridge_side", "x": 14, "z": -118, "yaw": 0.95, "wait": "bridge" },
+  { "name": "hero_bridge_arch", "x": 9, "z": -121, "yaw": 1.05, "wait": "bridge" },
+  { "name": "hero_bridge_onbridge", "x": 0, "z": -128, "yaw": 0, "wait": "bridge" },
+  { "name": "hero_bridge_close", "x": 1.5, "z": -112, "yaw": 1.0, "wait": "bridge", "hideHud": true },
+  { "name": "hero_bridge_close_post", "x": 1.9, "z": -126.6, "yaw": 1.35, "wait": "bridge", "hideHud": true }
+]

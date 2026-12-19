@@ -35,6 +35,13 @@ make accept QUICK=1           # 全闸门（T-M0.3 建成后）
 ~/CreativeStudio/bin/blender -b -P assets-src/<资产>/build_<资产>.py -- preview  # 预览渲染 out/prev_*.png
 ```
 
+## 2b. 日漫风格层（先读 06 号）
+
+- `src/world/toonPalette.ts`：世界色板 token 与纯参数（单测锁色值）；`src/world/toonStyle.ts`：`toonify(model)`、`toonMaterial()`、描边外壳。资产 GLB 只带 baseColor 贴图 + 自发光 + 顶点色，运行时统一换卡通材质。
+- 描边：GLB 里名为 `outline*` 的网格（或材质名含 `outline`）被视为外壳，运行时用深靛紫 `BackSide` 材质，相机 70 m 外关闭；外壳三角面 ≤ 主网格的 30%。
+- 材质名决定高光/边缘光强度：`glow|lamp|window|paper|lantern` → 灯光类（自发光随昼夜）；`roof|tile`、`wood|timber|bark`、`vermilion|lacquer`、`plaster`、`paving|path|deck`、`water`、`leaf|grass`；其余按石材。非发光材质别用 `glow/window/lamp` 这类词。
+- 体积预算很紧：首屏 212.4/215 kB，按需 37.4/40 kB；新代码先想放哪个分块，不要让 Rollup 生成不在 `.size-limit.json` 清单里的共享块。
+
 ## 3. 坐标与约定（建模前必读）
 
 - 世界：x 东、y 上、z 南；玩家从 z=+100 往 -z 走。Blender 坐标 = (x, −z, y)。
@@ -46,17 +53,18 @@ make accept QUICK=1           # 全闸门（T-M0.3 建成后）
 
 ## 4. 脚本用途
 
-| 脚本                             | 用途                                                                         |
-| -------------------------------- | ---------------------------------------------------------------------------- |
-| `scripts/check-hero.mjs`         | hero manifest 校验（T-S1.7 会升级为解析 GLB 实测）                           |
-| `scripts/optimize-gltf.mjs`      | gltf-transform weld/dedup/prune，输出 `docs/evidence/v2/gltf-transform.json` |
-| `scripts/path-walk.mjs`          | 自动走通世界路径（奔跑档）                                                   |
-| `scripts/stranger-loop.mjs`      | 3 分钟陌生人闭环自动走查（灯里咖啡）                                         |
-| `scripts/screenshots.mjs`        | 重拍 `docs/screenshots` 功能截图                                             |
-| `scripts/milestone-playtest.mjs` | 真机取证 + 三张 vista                                                        |
-| `scripts/privacy-scan.mjs`       | 入库文件的隐私/素材扫描（自产素材白名单在文件里）                            |
-| `scripts/borrow_check.py`        | 借用台账硬指标                                                               |
-| `scripts/accept.py` + `Makefile` | `make accept`（T-M0.3 建）                                                   |
+| 脚本                             | 用途                                                                                                                                   |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/check-hero.mjs`         | hero manifest 校验（T-S1.7 会升级为解析 GLB 实测）                                                                                     |
+| `scripts/optimize-gltf.mjs`      | gltf-transform weld/dedup/prune，输出 `docs/evidence/v2/gltf-transform.json`                                                           |
+| `scripts/path-walk.mjs`          | 自动走通世界路径（奔跑档）                                                                                                             |
+| `scripts/stranger-loop.mjs`      | 3 分钟陌生人闭环自动走查（灯里咖啡）                                                                                                   |
+| `scripts/screenshots.mjs`        | 重拍 `docs/screenshots` 功能截图                                                                                                       |
+| `scripts/milestone-playtest.mjs` | 真机取证 + 三张 vista                                                                                                                  |
+| `scripts/privacy-scan.mjs`       | 入库文件的隐私/素材扫描（自产素材白名单在文件里）                                                                                      |
+| `scripts/borrow_check.py`        | 借用台账硬指标                                                                                                                         |
+| `scripts/accept.py` + `Makefile` | `make accept`（T-M0.3 建）                                                                                                             |
+| `scripts/hero-shots.mjs`         | 实机截图（有头 Chromium + Metal）：`node scripts/hero-shots.mjs scripts/shots/<资产>.json docs/screenshots`；机位表在 `scripts/shots/` |
 
 ## 5. 已知的坑
 

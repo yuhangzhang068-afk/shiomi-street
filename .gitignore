@@ -7,3 +7,9 @@ blob-report/
 .cache/
 .DS_Store
 *.log
+
+# IDE 的 HTML 分享包（privacy-scan 早已排除，不入库）
+.trae-html-share-packages/
+# hero 资产贴图的 PNG 中间产物与 Blender 输出（只入库 tex_web/*.webp 与脚本）
+assets-src/*/tex/
+assets-src/*/out/

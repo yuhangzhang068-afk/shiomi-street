@@ -67,3 +67,14 @@
 - 生活痕迹：`src/world/traces.ts`（亮窗、蒸汽/炊烟、门口小物、猫）与 `src/world/street.ts`（自行车、灯笼等）程序化生成。
 - 世界路径占位：`src/world/chunkWorld.ts` 生成石桥/鸟居石阶/山坡小径/山顶古堡的同尺寸占位几何；**hero 资产（`hero_bridge.glb` 等 7 个）由作者/Claude 在 Blender 制作交付**，规格见 `docs/design/WORLD_PATH.md` 与 `public/models/hero/manifest.json`，到货后放入 `public/models/hero/` 并把 manifest 状态改为 `delivered` 即自动替换占位。
 - 截图与录屏：`docs/screenshots/`、`docs/evidence/`，由本仓库脚本在本地真实运行后截取。
+
+### 5.1 hero 资产（Claude 用 Blender 5.2 脚本原创，CC0-1.0）
+
+| 资产               | 文件                                 | 三角面 | 源码与贴图                                                                | 状态                 |
+| ------------------ | ------------------------------------ | ------ | ------------------------------------------------------------------------- | -------------------- |
+| 汐见桥（双拱石桥） | `public/models/hero/hero_bridge.glb` | 4,384  | `assets-src/hero_bridge/`（`build_bridge.py`、`make_tex.py`、`tex_web/`） | 已交付（2026-12-19） |
+
+- 交付约定：局部原点 = `manifest.json` 的 `anchor`（桥为 `[0, 0, -128]`），运行时 `chunkWorld.ts` 加载后按锚点平移；桥面顶高度与 `pathElevation` 一致（`2.4·sin(π·t)`）；栏墙柱位置与占位桥一致（每 4 m 一根，顶高 +0.92），占位灯笼继续放在柱顶。
+- 加载后只隐藏占位桥体（桥面带、侧墙、桥墩、端柱），河面与两岸保留。
+- 贴图为 `make_tex.py` 程序化生成的石材/铺面，经暖色调整与 1024 WebP 压缩；整份 GLB 2.2 MB，使用 `EXT_texture_webp`，不使用 Draco。
+- 重新生成：`blender -b -P assets-src/hero_bridge/build_bridge.py`（输出到 `assets-src/hero_bridge/out/`，再复制到 `public/models/hero/`）。

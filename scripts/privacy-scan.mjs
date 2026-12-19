@@ -71,6 +71,11 @@ for (const file of listFiles()) {
   const SELF_FONT = /^src\/assets\/fonts\/(noto-sans-sc-(400|700)|zcool-xiaowei)\.woff2$/;
   // public/assets/audio/ 下为本项目 scripts/generate-audio.mjs 程序化合成的 CC0 音景与脚步素材。
   const SELF_AUDIO = /^public\/assets\/audio\/[a-z0-9-]+\.wav$/;
+  // public/models/hero/ 下为 Claude 用 Blender 脚本程序化生成的原创英雄资产（CC0，源码与贴图在 assets-src/<资产>/，登记见 docs/ASSETS.md）。
+  const SELF_HERO = /^public\/models\/hero\/hero_[a-z0-9_]+\.glb$/;
+  // docs/design/refs_ai/ 下为作者授权使用生图工具产出的风格参考图（提示词与工具登记在同目录 ASSETS_AI.md），仅作美术参考，不进入运行时。
+  const SELF_AI_REFS = /^docs\/design\/refs_ai\/[A-Za-z0-9._\u4e00-\u9fa5-]+\.png$/;
+  const SELF_HERO_SRC = /^assets-src\/[a-z0-9_]+\/tex_web\/[a-z0-9_]+\.webp$/;
   // public/assets/models/ 下为 Kenney 的 CC0 非人物道具模型（来源与许可证见 docs/ASSETS.md）。
   const CC0_MODELS = /^public\/assets\/models\/[A-Za-z0-9/_-]+\.(glb|png)$/;
   // public/assets/polyhaven/ 下为 Poly Haven 的 CC0 HDRI 与贴图（哈希与来源见 logs/borrow/polyhaven.txt）。
@@ -80,6 +85,9 @@ for (const file of listFiles()) {
     !SELF_CAPTURED.test(file) &&
     !SELF_FONT.test(file) &&
     !SELF_AUDIO.test(file) &&
+    !SELF_HERO.test(file) &&
+    !SELF_HERO_SRC.test(file) &&
+    !SELF_AI_REFS.test(file) &&
     !CC0_MODELS.test(file) &&
     !CC0_POLYHAVEN.test(file)
   ) {

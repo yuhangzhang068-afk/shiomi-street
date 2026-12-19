@@ -3,7 +3,7 @@ import manifestRaw from '../../public/models/hero/manifest.json';
 import { heroDecision, parseHeroManifest } from '../../src/core/heroAssets';
 
 describe('heroAssets manifest 与回退决策', () => {
-  it('仓库 manifest 合法：7 个英雄资产均为占位待交付', () => {
+  it('仓库 manifest 合法：7 个英雄资产，已交付的有三角面数、未交付的仍是占位', () => {
     const { manifest, errors } = parseHeroManifest(manifestRaw);
     expect(errors).toEqual([]);
     expect(manifest!.assets).toHaveLength(7);
@@ -17,19 +17,24 @@ describe('heroAssets manifest 与回退决策', () => {
       'hero_shop_ushio.glb',
     ]);
     for (const asset of manifest!.assets) {
-      expect(asset.status).toBe('placeholder');
+      expect(['placeholder', 'delivered']).toContain(asset.status);
       expect(asset.license).toBe('CC0-1.0');
       expect(asset.triangles).toBeLessThanOrEqual(30000);
+      if (asset.status === 'delivered') expect(asset.triangles).toBeGreaterThan(0);
     }
   });
 
   it('回退决策：未交付/缺失/超预算回退占位，已交付才加载', () => {
     const { manifest } = parseHeroManifest(manifestRaw);
     expect(heroDecision(manifest, undefined)).toEqual({ action: 'none' });
-    expect(heroDecision(manifest, 'hero_bridge.glb')).toMatchObject({
+    const pending = manifest!.assets.find((a) => a.status === 'placeholder');
+    expect(pending).toBeDefined();
+    expect(heroDecision(manifest, pending!.file)).toMatchObject({
       action: 'fallback',
       reason: 'placeholder pending',
     });
+    const shipped = manifest!.assets.find((a) => a.status === 'delivered');
+    if (shipped) expect(heroDecision(manifest, shipped.file)).toMatchObject({ action: 'load' });
     expect(heroDecision(manifest, 'hero_unknown.glb')).toMatchObject({
       action: 'fallback',
       reason: 'asset not listed',

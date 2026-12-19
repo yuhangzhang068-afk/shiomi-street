@@ -1,6 +1,5 @@
 // V2 北延世界：石拱桥、鸟居石阶、山坡小径、山顶古堡的分段构建、LOD、英雄资产加载与回退。
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import {
   CASTLE_HEIGHT,
   chunkAt,
@@ -13,6 +12,7 @@ import {
 import type { ChunkId } from '../core/chunks';
 import { heroDecision, parseHeroManifest } from '../core/heroAssets';
 import type { HeroManifest } from '../core/heroAssets';
+import { Builder, MAT } from './chunkBuilder';
 
 export interface ChunkStatus {
   loaded: ChunkId[];
@@ -23,113 +23,6 @@ export interface ChunkStatus {
 export interface ChunkWorld {
   update(cameraZ: number, time: number, nightBlend: number): void;
   status(): ChunkStatus;
-}
-
-const MAT = {
-  stone: new THREE.MeshStandardMaterial({ color: 0x8b8478, roughness: 0.95 }),
-  stoneDark: new THREE.MeshStandardMaterial({ color: 0x5b5750, roughness: 0.95 }),
-  stoneLight: new THREE.MeshStandardMaterial({ color: 0xb6ae9d, roughness: 0.9 }),
-  wood: new THREE.MeshStandardMaterial({ color: 0x6b4a35, roughness: 0.85 }),
-  vermilion: new THREE.MeshStandardMaterial({ color: 0xb23c2a, roughness: 0.72 }),
-  roof: new THREE.MeshStandardMaterial({ color: 0x343b45, roughness: 0.82, metalness: 0.08 }),
-  plaster: new THREE.MeshStandardMaterial({ color: 0xd6ccb6, roughness: 0.92 }),
-  water: new THREE.MeshStandardMaterial({
-    color: 0x16323c,
-    roughness: 0.12,
-    metalness: 0.55,
-    transparent: true,
-    opacity: 0.86,
-  }),
-  grass: new THREE.MeshStandardMaterial({ color: 0x4c5b40, roughness: 1 }),
-  path: new THREE.MeshStandardMaterial({ color: 0x8c8778, roughness: 0.95, side: THREE.DoubleSide }),
-  bark: new THREE.MeshStandardMaterial({ color: 0x5b4a3a, roughness: 0.95 }),
-  leaf: new THREE.MeshStandardMaterial({ color: 0x3f5138, roughness: 0.95 }),
-  glow: new THREE.MeshBasicMaterial({ color: 0xffb45e, toneMapped: false }),
-  glowSoft: new THREE.MeshBasicMaterial({ color: 0xffd28a, toneMapped: false }),
-  dark: new THREE.MeshStandardMaterial({ color: 0x23282c, roughness: 0.9 }),
-};
-
-type MatKey = keyof typeof MAT;
-
-class Builder {
-  private readonly buckets = new Map<MatKey, THREE.BufferGeometry[]>();
-
-  add(key: MatKey, geometry: THREE.BufferGeometry): void {
-    const list = this.buckets.get(key) ?? [];
-    list.push(geometry);
-    this.buckets.set(key, list);
-  }
-
-  box(key: MatKey, w: number, h: number, d: number, x: number, y: number, z: number, ry = 0, rx = 0): void {
-    const g = new THREE.BoxGeometry(w, h, d);
-    const m = new THREE.Matrix4().compose(
-      new THREE.Vector3(x, y, z),
-      new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, 0)),
-      new THREE.Vector3(1, 1, 1)
-    );
-    g.applyMatrix4(m);
-    this.add(key, g);
-  }
-
-  cyl(key: MatKey, rTop: number, rBottom: number, h: number, seg: number, x: number, y: number, z: number): void {
-    const g = new THREE.CylinderGeometry(rTop, rBottom, h, seg);
-    g.translate(x, y, z);
-    this.add(key, g);
-  }
-
-  cone(key: MatKey, radius: number, h: number, seg: number, x: number, y: number, z: number): void {
-    const g = new THREE.ConeGeometry(radius, h, seg);
-    g.translate(x, y, z);
-    this.add(key, g);
-  }
-
-  ribbon(
-    key: MatKey,
-    zStart: number,
-    zEnd: number,
-    width: number,
-    centerX: (z: number) => number,
-    elev: (z: number) => number,
-    yOffset: number,
-    steps = 32
-  ): void {
-    const positions: number[] = [];
-    const uvs: number[] = [];
-    const indices: number[] = [];
-    for (let i = 0; i <= steps; i += 1) {
-      const t = i / steps;
-      const z = zStart + (zEnd - zStart) * t;
-      const cx = centerX(z);
-      const y = elev(z) + yOffset;
-      positions.push(cx - width / 2, y, z, cx + width / 2, y, z);
-      uvs.push(0, t * 12, 1, t * 12);
-      if (i < steps) {
-        const a = i * 2;
-        indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
-      }
-    }
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-    g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-    g.setIndex(indices);
-    g.computeVertexNormals();
-    this.add(key, g);
-  }
-
-  finish(group: THREE.Group): void {
-    for (const [key, list] of this.buckets) {
-      if (!list.length) continue;
-      const merged = mergeGeometries(list, false);
-      for (const g of list) g.dispose();
-      if (!merged) continue;
-      const mesh = new THREE.Mesh(merged, MAT[key]);
-      mesh.name = `chunk-${key}`;
-      mesh.receiveShadow = false;
-      mesh.castShadow = false;
-      group.add(mesh);
-    }
-    this.buckets.clear();
-  }
 }
 
 function tree(b: Builder, x: number, y: number, z: number, size: number): void {
@@ -148,7 +41,8 @@ function lantern(b: Builder, x: number, y: number, z: number, detail: Builder | 
   target.cone('stoneDark', 0.34, 0.24, 4, x, y + 2.16, z);
 }
 
-function buildBridge(core: Builder, detail: Builder): void {
+/** 桥：河面与两岸在 core（英雄资产加载后仍可见）；桥体占位（桥面带、侧墙、桥墩、端柱）在 stand，hero_bridge.glb 加载后隐藏。 */
+function buildBridge(core: Builder, detail: Builder, stand: Builder): void {
   // 河面与两岸
   const water = new THREE.PlaneGeometry(170, 28, 1, 1);
   water.rotateX(-Math.PI / 2);
@@ -158,7 +52,7 @@ function buildBridge(core: Builder, detail: Builder): void {
   core.box('stoneDark', 170, 3.4, 0.7, 0, -1.3, -141.7);
   core.box('grass', 170, 0.32, 14, 0, -0.18, -107);
   core.box('grass', 170, 0.32, 14, 0, -0.18, -149);
-  core.ribbon(
+  stand.ribbon(
     'path',
     -100,
     -156,
@@ -172,23 +66,23 @@ function buildBridge(core: Builder, detail: Builder): void {
   for (const side of [-1, 1]) {
     for (let z = -101; z >= -155; z -= 2) {
       const y = pathElevation(0, z);
-      core.box('stone', 0.28, 0.82, 2.04, side * 2.88, y + 0.38, z);
+      stand.box('stone', 0.28, 0.82, 2.04, side * 2.88, y + 0.38, z);
     }
     for (let z = -102; z >= -154; z -= 4) {
       const y = pathElevation(0, z);
-      core.box('stoneDark', 0.46, 0.96, 0.46, side * 2.9, y + 0.44, z);
+      stand.box('stoneDark', 0.46, 0.96, 0.46, side * 2.9, y + 0.44, z);
       detail.box('glow', 0.22, 0.24, 0.22, side * 2.9, y + 1.08, z);
       detail.box('stoneDark', 0.36, 0.08, 0.36, side * 2.9, y + 1.26, z);
     }
   }
   for (const z of [-116, -128, -140]) {
     const deckY = pathElevation(0, z);
-    core.box('stoneDark', 5.4, deckY + 3.0, 2.4, 0, (deckY - 3.0) / 2 - 0.35, z);
-    core.box('stone', 6.2, 0.5, 2.8, 0, deckY - 0.5, z);
+    stand.box('stoneDark', 5.4, deckY + 3.0, 2.4, 0, (deckY - 3.0) / 2 - 0.35, z);
+    stand.box('stone', 6.2, 0.5, 2.8, 0, deckY - 0.5, z);
   }
   for (const side of [-1, 1]) {
     for (const z of [-101, -155]) {
-      core.box('stoneDark', 0.7, 3.4, 0.7, side * 3.6, 1.7, z);
+      stand.box('stoneDark', 0.7, 3.4, 0.7, side * 3.6, 1.7, z);
       detail.box('glow', 0.34, 0.4, 0.34, side * 3.6, 3.55, z);
       detail.box('dark', 0.52, 0.1, 0.52, side * 3.6, 3.82, z);
     }
@@ -362,21 +256,28 @@ function buildCastle(core: Builder, detail: Builder): void {
   for (const x of [-7, 7]) core.box('stoneDark', 1.2, 4.5, 1.2, x, base + 16.4, -301);
 }
 
-function buildChunk(id: ChunkId): { core: THREE.Group; detail: THREE.Group } {
+function buildChunk(id: ChunkId): { core: THREE.Group; detail: THREE.Group; stand?: THREE.Group } {
   const core = new THREE.Group();
   core.name = `chunk-${id}`;
   const detail = new THREE.Group();
   detail.name = `chunk-${id}-detail`;
   const cb = new Builder();
   const db = new Builder();
-  if (id === 'bridge') buildBridge(cb, db);
+  const sb = new Builder();
+  if (id === 'bridge') buildBridge(cb, db, sb);
   else if (id === 'shrine') buildShrine(cb, db);
   else if (id === 'hillside') buildHillside(cb, db);
   else if (id === 'castle') buildCastle(cb, db);
   cb.finish(core);
   db.finish(detail);
   core.add(detail);
-  return { core, detail };
+  // stand：只在没有英雄资产时显示的占位体（目前仅桥使用；其余分块整个 core 即占位）
+  const stand = new THREE.Group();
+  stand.name = `chunk-${id}-stand`;
+  sb.finish(stand);
+  if (stand.children.length === 0) return { core, detail };
+  core.add(stand);
+  return { core, detail, stand };
 }
 
 export function createChunkWorld(scene: THREE.Scene): ChunkWorld {
@@ -406,7 +307,8 @@ export function createChunkWorld(scene: THREE.Scene): ChunkWorld {
   applyMap(MAT.wood, 'oak_wood_planks_diff_1k.jpg', 2);
   applyMap(MAT.path, 'stone_wall_04_diff_1k.jpg', 7);
   MAT.path.color.set(0x9c978a);
-  const groups = new Map<ChunkId, { core: THREE.Group; detail: THREE.Group; centerZ: number }>();
+  const groups = new Map<ChunkId, { core: THREE.Group; detail: THREE.Group; stand?: THREE.Group; centerZ: number }>();
+  const models = new Map<ChunkId, THREE.Object3D>();
   const loaded = new Set<ChunkId>(['street']);
   const fallback = new Set<ChunkId>();
   const heroLoaded = new Set<ChunkId>();
@@ -440,8 +342,9 @@ export function createChunkWorld(scene: THREE.Scene): ChunkWorld {
       const gltf = await new mod.GLTFLoader().loadAsync(`./models/hero/${decision.asset.file}`);
       const model = gltf.scene;
       model.name = `hero-${id}`;
-      const entry = groups.get(id);
-      if (entry) entry.core.visible = false;
+      // 资产按“原点 = anchor”交付，运行时平移到锚点
+      model.position.set(...decision.asset.anchor);
+      models.set(id, model);
       root.add(model);
       heroLoaded.add(id);
       fallback.delete(id);
@@ -469,7 +372,13 @@ export function createChunkWorld(scene: THREE.Scene): ChunkWorld {
         loaded.add(id);
         ensure(id);
         const entry = groups.get(id);
-        if (entry) entry.core.visible = true;
+        if (entry) {
+          entry.core.visible = true;
+          // 英雄资产已加载：隐藏占位体（有 stand 只隐藏 stand，保留河面与两岸；否则整个 core）
+          if (heroLoaded.has(id)) (entry.stand ?? entry.core).visible = false;
+        }
+        const model = models.get(id);
+        if (model) model.visible = true;
         const chunk = chunkAt(id === 'bridge' ? -128 : id === 'shrine' ? -184 : id === 'hillside' ? -236 : -280);
         if (chunk.hero && !heroAttempted.has(id)) {
           heroAttempted.add(id);
@@ -481,6 +390,8 @@ export function createChunkWorld(scene: THREE.Scene): ChunkWorld {
         loaded.delete(id);
         const entry = groups.get(id);
         if (entry) entry.core.visible = false;
+        const model = models.get(id);
+        if (model) model.visible = false;
       }
       for (const [id, entry] of groups) {
         if (id === 'street') continue;

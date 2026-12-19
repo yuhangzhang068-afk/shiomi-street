@@ -352,14 +352,14 @@ test('世界路径：chunks 按需加载并回退占位，无人类模型，可�
   expect(start.humanoids).toBe(0);
   expect(start.chunks.loaded).toContain('street');
   expect(start.chunks.loaded).not.toContain('castle');
-  // 传送到桥面：bridge 加载、英雄资产未交付时回退占位；屏幕仍无人类。
+  // 传送到桥面：bridge 加载并换上英雄资产 hero_bridge.glb（河面与两岸保留）；屏幕仍无人类。
   await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(0, -128, 0));
   await expect.poll(async () => (await readQa(page)).chunks.loaded).toContain('bridge');
-  await expect.poll(async () => (await readQa(page)).chunks.fallback, { timeout: 15_000 }).toContain('bridge');
+  await expect.poll(async () => (await readQa(page)).chunks.heroLoaded, { timeout: 30_000 }).toContain('bridge');
   const bridge = await readQa(page);
   expect(bridge.y).toBeGreaterThan(3.5);
   expect(bridge.humanoids).toBe(0);
-  expect(bridge.chunks.heroLoaded).not.toContain('bridge');
+  expect(bridge.chunks.fallback).not.toContain('bridge');
   // 真实按键在桥面向前走：高度随拱面变化，不卡住。
   const beforeZ = bridge.z;
   await page.keyboard.down('KeyW');

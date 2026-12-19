@@ -12,11 +12,11 @@
       "name": "bridge",
       "file": "hero_bridge.glb",
       "anchor": [0, 0, -128],
-      "bbox": [7.6, 9.5, 58],
-      "triangles": 0,
+      "bbox": [8.1, 6.8, 56.0],
+      "triangles": 4384,
       "license": "CC0-1.0",
-      "source": "author/Claude Blender original (pending)",
-      "status": "placeholder"
+      "source": "Claude Blender 程序化原创：assets-src/hero_bridge/build_bridge.py（双拱石桥；贴图为 make_tex.py 程序化生成，亦为原创）",
+      "status": "delivered"
     },
     {
       "name": "torii_steps",

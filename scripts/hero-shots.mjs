@@ -19,7 +19,8 @@ let browser = null;
 try {
   await sleep(2500);
   browser = await chromium.launch({
-    headless: false,
+    headless: true,
+    channel: 'chromium',
     args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-webgl'],
   });
   for (const shot of shots) {

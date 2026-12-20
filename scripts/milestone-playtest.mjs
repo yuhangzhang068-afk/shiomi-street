@@ -42,7 +42,8 @@ async function rafFps(page, ms = 4000) {
 try {
   await sleep(2500);
   const browser = await chromium.launch({
-    headless: false,
+    headless: true,
+    channel: 'chromium',
     args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-webgl'],
   });
   result.browserVersion = browser.version();

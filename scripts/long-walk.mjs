@@ -43,7 +43,8 @@ async function heap(page) {
 try {
   await sleep(2500);
   const browser = await chromium.launch({
-    headless: false,
+    headless: true,
+    channel: 'chromium',
     args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-precise-memory-info'],
   });
   report.browserVersion = browser.version();

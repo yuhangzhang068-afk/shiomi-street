@@ -12,7 +12,8 @@ const result = { startedAt: new Date().toISOString(), engine: null, gpu: null, s
 try {
   await sleep(2200);
   const browser = await chromium.launch({
-    headless: false,
+    headless: true,
+    channel: 'chromium',
     args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-webgl'],
   });
   result.browserVersion = browser.version();

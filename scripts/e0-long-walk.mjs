@@ -11,7 +11,8 @@ const log = { startedAt: new Date().toISOString(), durationSec: 180, samples: []
 try {
   await sleep(2200);
   const browser = await chromium.launch({
-    headless: false,
+    headless: true,
+    channel: 'chromium',
     args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'],
   });
   const ctx = await browser.newContext({

@@ -1,8 +1,7 @@
-# NEXT_ACTION · 唯一的下一步
+# NEXT_ACTION（唯一的下一步，≤ 10 行；每完成一个任务立刻重写）
 
-- **阶段**：F1.4 `hero_shop_akari`（日漫风，05 §3 第 4 行；街道西侧灯里咖啡门面）。
-- **在哪**：先读 `src/world/street.ts`（或 `streetShop` 构建代码）确认「灯里咖啡」占位门面的世界坐标、朝向、宽度与碰撞矩形（碰撞不变，只替换视觉）；新建 `assets-src/hero_shop_akari/{make_tex.py,build_shop_akari.py}` 复用 `_lib/hero.py` / `paint.py`；manifest 锚点 `[-9.2, 0, 92]` 按现有占位对齐。
-- **资产要求**：日漫风咖啡门面——石砌/木骨底层、暖光橱窗与门、布制遮阳篷、招牌（几何色块/贴图，不抄品牌）、二层亮窗与瓦顶、门口木箱/黑板/盆栽等生活痕迹；≥1 个 `glow/window/lamp` 发光材质；无人物；只视觉不互动。
-- **接入**：占位门面视觉与碰撞分离，hero 加载后隐藏对应占位组（`stand` 思路），碰撞保持；e2e 断言可走到原店铺门口且无人类；新增 `scripts/shots/akari.json` 三机位。
-- **验收**：`assets-src/rebuild.sh hero_shop_akari`；`npm run check:hero`（delivered 5）；`gate` / `test:unit` / `build` / `check:bundle`；相关 e2e；`preview` 多角度自审并写差距；三张实机截图。
-- **收尾**：更新 `manifest.json`、`docs/ASSETS.md`、`docs/THIRD_PARTY_LICENSES.md`、`PLAN.md`、`docs/KNOWN_ISSUES.md`、`CONTACT_SHEET.md`、`DECISIONS.md` 如需；prettier；`hygiene_check` 0 WARN；commit `feat(f1.4): …`；重写本文件为 F1.5 `hero_shop_sen`。
+- **方向纠偏（12-20，偏离体检）**：核心验收是“区域过渡自然”（F2），目前 **0 次提交**，却已交付 5 个 hero 资产并在排第 6 个（商店）。**停做新 hero 资产（含 F1.4 商店）。**
+- **下一步 F2**：用现有资产（桥、鸟居石阶、古堡、灯）做过渡段：街→桥、桥→鸟居、石阶→古堡；光、雾、天空、色调、环境声连续渐变；再录 **20 秒漫步录屏**。
+- **验收**：录屏里无人为跳变；三张 vista 截图；写明哪里不够好。
+- **检查点**：录屏与截图交作者看审美，**通过后才继续**商店与其余资产（S1 本规定古堡前先过检查点，已被先做，此处补上）。
+- **边界**：不做互动；无人物；每步 `hygiene_check` 清零。

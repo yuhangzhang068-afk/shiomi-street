@@ -38,7 +38,6 @@
 - `06-bridge.png`、`07-shrine.png`、`08-hillside.png`、`09-castle.png`：石桥 / 神社 / 山坡 / 古堡机位
 - `path-walk-end.png`：自动走通终点（古堡庭院）
 - `teaser-frame.png`、`teaser-frame-2.png`、`teaser-10s.webm`：10 秒生活痕迹试片
-- `stranger-loop-reopen.png`：重开后足迹日记仍保留店主留言
 
 ## 评审对照
 

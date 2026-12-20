@@ -117,27 +117,6 @@ test('入店：走到灯里咖啡门口并步入，位置名称更新', async ({
   await expect(page.locator('#location-name')).toHaveText('灯里咖啡');
 });
 
-test('新可入店铺：回声乐器可步入室内并完成店内小互动', async ({ page }) => {
-  await openGame(page);
-  await startWalk(page);
-  // 回声乐器在东侧 i=8（front 9.2），门牌世界坐标 z = center + door = -49.5 + (-4.37) = -53.87。
-  await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(10.2, -53.87, 0));
-  await expect.poll(async () => (await readQa(page)).location).toBe('回声乐器');
-  await page.keyboard.down('KeyD');
-  await expect.poll(async () => (await readQa(page)).x, { timeout: 45_000 }).toBeGreaterThan(11.5);
-  await page.keyboard.up('KeyD');
-  expect((await readQa(page)).visited).toContain('回声乐器');
-  await expect.poll(async () => (await readQa(page)).shopOpen, { timeout: 30_000 }).toBe(true);
-  await page.keyboard.press('KeyE');
-  await page.waitForSelector('#sheet [data-shop-action]', { timeout: 30_000 });
-  await page.locator('#sheet [data-shop-action]').first().click();
-  await expect
-    .poll(async () => (await readQa(page)).journal.entries.map((e) => e.id), { timeout: 30_000 })
-    .toContain('shop:echo-music');
-  await page.locator('#close').click();
-  await expect(page.locator('#sheet')).toBeHidden();
-});
-
 test('昼夜：N 切换昼夜并平滑过渡，顶栏时钟同步', async ({ page }) => {
   await openGame(page);
   await startWalk(page);
@@ -220,57 +199,6 @@ test('无 QA 参数的正常地址不暴露调试接口', async ({ page }) => {
   expect(exposed).toBe(false);
 });
 
-test('店主留言：进店做小事后读到时段/熟悉度留言，并写入日记', async ({ page }) => {
-  await openGame(page);
-  await startWalk(page);
-  // 灯里咖啡（cafe 08:00–20:00）在初始 18:40 仍营业；站在收集物 1.3 m 外直接触发店内互动。
-  await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(-11.2, 97.2, 0));
-  await expect.poll(async () => (await readQa(page)).shop).toBe('灯里咖啡');
-  await expect.poll(async () => (await readQa(page)).prompt).toContain('按 E');
-  await page.keyboard.press('KeyE');
-  await page.waitForSelector('#sheet [data-shop-action]', { timeout: 30_000 });
-  expect((await readQa(page)).sheet).toBe('shop');
-  await expect(page.locator('#sheet .keeper-note')).toContainText('灯里咖啡');
-  const strangerNote = (await page.locator('#sheet .keeper-note').textContent()) ?? '';
-  await page.locator('#sheet [data-shop-action]').first().click();
-  await expect.poll(async () => (await readQa(page)).journal.familiarity['灯里咖啡'] ?? 0).toBeGreaterThanOrEqual(1);
-  const familiarNote = (await page.locator('#sheet .keeper-note').textContent()) ?? '';
-  expect(familiarNote).not.toBe(strangerNote);
-  const notes = (await readQa(page)).journal.entries.filter((e) => e.kind === 'note');
-  expect(notes.length).toBeGreaterThanOrEqual(2);
-  await page.locator('#close').click();
-  await expect(page.locator('#sheet')).toBeHidden();
-});
-
-test('收集：靠近街上明信片按 E 拾取并计入存档状态', async ({ page }) => {
-  await openGame(page);
-  await startWalk(page);
-  // 明信片在街边，踱步的街坊偶尔会靠近；若提示被街坊占用则重新传送，直到明信片成为最近目标。
-  for (let attempt = 0; attempt < 15; attempt += 1) {
-    await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(3.2, 72));
-    await page.waitForTimeout(300);
-    if ((await readQa(page)).prompt.includes('明信片')) break;
-  }
-  await expect.poll(async () => (await readQa(page)).prompt).toContain('明信片');
-  await page.keyboard.press('KeyE');
-  await expect.poll(async () => (await readQa(page)).collected).toContain('street-postcard');
-  await expect.poll(async () => (await readQa(page)).prompt).toBe('');
-});
-
-test('任务面板：J 打开，接受灯里咖啡任务后状态变为进行中', async ({ page }) => {
-  await openGame(page);
-  await startWalk(page);
-  await page.keyboard.press('KeyJ');
-  await expect(page.locator('#sheet')).toBeVisible();
-  expect((await readQa(page)).sheet).toBe('quests');
-  const accept = page.locator('#sheet [data-accept="shop-01"]');
-  await expect(accept).toBeVisible();
-  await accept.click();
-  await expect.poll(async () => (await readQa(page)).quests.quests['shop-01']?.status).toBe('active');
-  await page.keyboard.press('Escape');
-  await expect(page.locator('#sheet')).toBeHidden();
-});
-
 test('设置与双语：面板切换英文立即生效，高对比度与字幕开关持久到设置状态', async ({ page }) => {
   await openGame(page);
   await startWalk(page);
@@ -319,30 +247,6 @@ test('天气与性能面板：R 切换小雨、P 显示性能读数、首屏耗�
   await expect(page.locator('#perf')).toBeVisible();
   expect((await readQa(page)).perfVisible).toBe(true);
   await expect(page.locator('#perf')).toContainText('帧率');
-});
-
-test('足迹日记：店内小互动写入日记，刷新后仍然存在', async ({ page }) => {
-  await openGame(page);
-  await startWalk(page);
-  // 初始世界时钟 18:40，灯里咖啡（cafe 08:00–20:00）仍在营业；站在收集物 1.3 m 外。
-  await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(-11.2, 97.2, 0));
-  await expect.poll(async () => (await readQa(page)).shop).toBe('灯里咖啡');
-  await expect.poll(async () => (await readQa(page)).shopOpen, { timeout: 30_000 }).toBe(true);
-  // 店内若有可拾取物，第一次 E 会先拾取，再按一次 E 才打开店内小互动面板。
-  await page.keyboard.press('KeyE');
-  await page.waitForTimeout(1500);
-  if ((await page.locator('#sheet [data-shop-action]').count()) === 0) await page.keyboard.press('KeyE');
-  await page.waitForSelector('#sheet [data-shop-action]', { timeout: 30_000 });
-  expect((await readQa(page)).scene).toContain('营业中');
-  await page.locator('#sheet [data-shop-action]').first().click();
-  await expect.poll(async () => (await readQa(page)).journal.entries.length, { timeout: 30_000 }).toBeGreaterThan(0);
-  const before = (await readQa(page)).journal.entries.map((e) => e.id);
-  expect(before.some((id) => id.startsWith('shop:'))).toBe(true);
-  await page.locator('#close').click();
-  await page.reload();
-  await page.waitForFunction(() => Boolean((window as unknown as QaWindow).streetQA), null, { timeout: 120_000 });
-  const after = (await readQa(page)).journal.entries.map((e) => e.id);
-  for (const id of before) expect(after).toContain(id);
 });
 
 test('世界路径：chunks 按需加载并回退占位，无人类模型，可走到山顶古堡', async ({ page }) => {

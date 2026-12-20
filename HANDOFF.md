@@ -9,7 +9,7 @@
 | ------------------ | ------------------------------------------------------------------------------------------------------------------- |
 | 仓库               | `~/WORK/GitHub_Staging/shiomi-street`（分支 `main`，**不推送**）                                                    |
 | Node               | 每个 shell 先 `export PATH=/usr/local/bin:$PATH`（v24.19；需要 ≥ 22）                                               |
-| e2e 浏览器         | `PLAYWRIGHT_BROWSERS_PATH=.cache/ms-playwright`                                                                     |
+| e2e 浏览器         | 共用 `$HOME/Library/Caches/ms-playwright`（不要在各仓库 `.cache` 里各装一份）                                       |
 | Blender 5.2.5      | `~/CreativeStudio/bin/blender`（包装脚本，经 `resource-guard` 串行，占 4 GB）                                       |
 | 贴图脚本 Python    | `/opt/anaconda3/bin/python3`（numpy 2.3.5 + Pillow 13.0.0；系统 python3 没有 numpy/PIL）                            |
 | 真机 GPU 截图/录像 | Playwright 有头 + `--use-angle=metal`（`scripts/screenshots.mjs` 的写法）；e2e 用 SwiftShader                       |
@@ -23,8 +23,7 @@ npm run check:hero            # manifest 与 GLB 登记（delivered 数、三角
 npm run gate                  # privacy + lint + prettier + 行数 + 依赖方向 + 世界模型 + 借用台账 + typecheck
 npm run test:unit             # vitest + 覆盖率（core ≥ 85%）
 npm run build && npm run check:bundle
-PLAYWRIGHT_BROWSERS_PATH=.cache/ms-playwright npm run test:e2e   # 18 条，约 9 分钟，占用 4317 端口
-make accept QUICK=1           # 全闸门（T-M0.3 建成后）
+PLAYWRIGHT_BROWSERS_PATH=$HOME/Library/Caches/ms-playwright npm run test:e2e   # 13 条，约 6 分钟，占用 4317 端口
 ```
 
 重建某个 hero 资产（一条命令，输出到 `assets-src/<资产>/out/`，再复制到 `public/models/hero/`）：
@@ -64,15 +63,13 @@ make accept QUICK=1           # 全闸门（T-M0.3 建成后）
 
 | 脚本                             | 用途                                                                                                                                   |
 | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `scripts/check-hero.mjs`         | hero manifest 校验（T-S1.7 会升级为解析 GLB 实测）                                                                                     |
+| `scripts/check-hero.mjs`         | hero manifest 校验（解析 GLB 实测三角面/包围盒/贴图/许可证）                                                                           |
 | `scripts/optimize-gltf.mjs`      | gltf-transform weld/dedup/prune，输出 `docs/evidence/v2/gltf-transform.json`                                                           |
 | `scripts/path-walk.mjs`          | 自动走通世界路径（奔跑档）                                                                                                             |
-| `scripts/stranger-loop.mjs`      | 3 分钟陌生人闭环自动走查（灯里咖啡）                                                                                                   |
 | `scripts/screenshots.mjs`        | 重拍 `docs/screenshots` 功能截图                                                                                                       |
 | `scripts/milestone-playtest.mjs` | 真机取证 + 三张 vista                                                                                                                  |
 | `scripts/privacy-scan.mjs`       | 入库文件的隐私/素材扫描（自产素材白名单在文件里）                                                                                      |
 | `scripts/borrow_check.py`        | 借用台账硬指标                                                                                                                         |
-| `scripts/accept.py` + `Makefile` | `make accept`（T-M0.3 建）                                                                                                             |
 | `scripts/hero-shots.mjs`         | 实机截图（有头 Chromium + Metal）：`node scripts/hero-shots.mjs scripts/shots/<资产>.json docs/screenshots`；机位表在 `scripts/shots/` |
 
 ## 5. 已知的坑
@@ -87,5 +84,5 @@ make accept QUICK=1           # 全闸门（T-M0.3 建成后）
 
 ## 6. 评审通道
 
-- 美学评审由 Antigravity 做：每个资产截图集放 `docs/review/gaes_pack/<资产名>/`，并新建空文件 `READY`；评审意见写 `docs/review/GAES_gemini.md`，出现后按差异清单修改。
-- 本窗口不自评自过；等评审期间继续下一个资产。
+- 北极星是漫步式场景（`FORM_PLAN.md`）：每件 hero 资产交付后出三机位截图 + 6 角度渲染，自审并写明与日漫背景的差距，作者看一眼说“可以/要改哪里”。
+- 区域过渡四段录屏交 Claude 复核；本窗口不自评自过。

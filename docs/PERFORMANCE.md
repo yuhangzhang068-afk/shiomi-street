@@ -9,7 +9,7 @@
 - 生活痕迹与店主留言：灯里咖啡陌生档→点头档留言变化并写入日记；5 个音频文件均被请求。
 - 移动端 390×844（触屏仿真）：`bootMs = 418 ms`，draws 222，triangles 455,741，qualityTier=high，触屏控件可见，`humanoids: 0`。
 - 路径自动走通：`scripts/path-walk.mjs` 77.14 s 到古堡庭院（z=-288.64，y 1.67→16.71），0 错误；步行 2.55 m/s 约 152 s。
-- 证据：`docs/evidence/v2/playtest.json`、`path-walk.json`、`stranger-loop.json`、`teaser.json`、`teaser-10s.webm`、`06-bridge.png`…`09-castle.png`。
+- 证据：`docs/evidence/v2/playtest.json`、`path-walk.json`、`teaser.json`、`teaser-10s.webm`、`06-bridge.png`…`09-castle.png`（V2 互动期数据仅作历史对照）。
 - 说明：Bloom 由 postprocessing 动态导入，`renderer.info.autoReset=false` 后每帧 reset，draws 读数含 composer 多 pass，故较 G1 的 ~210 增至 ~251（预算 220 的 withinBudget 判定仅影响性能面板提示，不触发降档；是否上调预算见 `KNOWN_ISSUES.md`）。
 
 ## 真机 GPU 实测（2026-12-18，G1 · `docs/evidence/m1/playtest.json`，历史对照）

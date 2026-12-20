@@ -12,6 +12,8 @@ import {
   pathElevation,
   pathLength,
   pathProgress,
+  ridgeHeight,
+  ridgeProfile,
   SHRINE_PLATFORM,
 } from '../../src/core/chunks';
 
@@ -69,6 +71,35 @@ describe('chunks 世界路径', () => {
     expect(chunksToUnload(-128, 60)).not.toContain('bridge');
     expect(chunksToUnload(-128, 60)).toContain('castle');
     expect(chunksToUnload(-128, 60)).not.toContain('street');
+  });
+
+  it('山脊剖面：神社段从河岸起坡，北端与山坡段逐格同高', () => {
+    const south = ridgeProfile('shrine', -156);
+    expect(south.crest).toBeCloseTo(-0.02, 5);
+    expect(south.halfWidth).toBeCloseTo(4.2, 5);
+    expect(south.slope).toBe(0);
+    expect(south.ripple).toBe(0);
+    const north = ridgeProfile('shrine', -212);
+    const hill = ridgeProfile('hillside', -212);
+    expect(north.centerX).toBeCloseTo(hill.centerX, 5);
+    expect(north.crest).toBeCloseTo(hill.crest, 5);
+    expect(north.halfWidth).toBeCloseTo(hill.halfWidth, 5);
+    expect(north.slope).toBeCloseTo(hill.slope, 5);
+    expect(north.ripple).toBeCloseTo(hill.ripple, 5);
+    for (let col = 0; col < 13; col += 1) {
+      const dx = (col / 12 - 0.5) * 24;
+      expect(ridgeHeight(north, dx, col, -212)).toBeCloseTo(ridgeHeight(hill, dx, col, -212), 4);
+    }
+    // 脊顶平台内不下降，两翼按 slope 线性下降；起伏不超过 ripple。
+    const mid = ridgeProfile('hillside', -236);
+    const crest = ridgeHeight(mid, 0, 0, -236);
+    const flat = ridgeHeight(mid, mid.halfWidth, 0, -236);
+    expect(flat).toBeCloseTo(crest, 5);
+    const flank = ridgeHeight(mid, mid.halfWidth + 2, 0, -236);
+    expect(crest - flank).toBeCloseTo(2 * mid.slope, 4);
+    expect(Math.abs(ridgeHeight(mid, 0, 0, -236) - (mid.crest + Math.sin(-236 * 0.21) * mid.ripple))).toBeLessThan(
+      1e-9
+    );
   });
 
   it('路径长度约 390 m，进度从 0 到 1', () => {

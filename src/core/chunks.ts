@@ -109,6 +109,49 @@ export function pathElevation(x: number, z: number): number {
   return CASTLE_HEIGHT;
 }
 
+/** 山脊地形剖面：脊顶平台（半宽 halfWidth）内平，两翼按 slope 下降；神社段与山坡段共用一套网格。 */
+export interface RidgeProfile {
+  readonly centerX: number;
+  /** 脊顶高度（已含相对路径的下沉量）。 */
+  readonly crest: number;
+  readonly halfWidth: number;
+  readonly slope: number;
+  /** 4 m 一格的轻微起伏幅度。 */
+  readonly ripple: number;
+}
+
+/**
+ * 山脊地形剖面。神社段从河岸平地起坡：脊顶在石阶路基下约 1 m（由英雄资产的石墙挡住），两翼渐次下降；
+ * 北端（z=-212）并回山坡段的式子，接缝逐格同高。
+ */
+export function ridgeProfile(chunk: 'shrine' | 'hillside', z: number): RidgeProfile {
+  if (chunk === 'hillside') {
+    return {
+      centerX: hillsideCenterX(z),
+      crest: pathElevation(0, z) - 0.12,
+      halfWidth: 2.2,
+      slope: 0.55,
+      ripple: 0.16,
+    };
+  }
+  const down = smoothstep((-160 - z) / 6); // 路基下沉：河岸 0 → 1 m
+  const join = smoothstep((-204 - z) / 8); // 并回山坡段
+  const flank = smoothstep((-160 - z) / 16); // 两翼展开
+  return {
+    centerX: 0,
+    crest: pathElevation(0, z) - 0.02 - 0.98 * down + 0.88 * join,
+    halfWidth: 4.2 - 2 * join,
+    slope: 0.55 * flank,
+    ripple: 0.16 * join,
+  };
+}
+
+/** 地形网格某格点（离脊线 dx，第 col 列）的高度；列号给起伏取相位。 */
+export function ridgeHeight(p: RidgeProfile, dx: number, col: number, z: number): number {
+  const drop = Math.max(0, Math.abs(dx) - p.halfWidth) * p.slope;
+  return p.crest - drop + Math.sin(z * 0.21 + col * 1.3) * p.ripple;
+}
+
 export interface Corridor {
   centerX: number;
   halfWidth: number;

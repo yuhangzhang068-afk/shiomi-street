@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "汐见漫步：程序生成的第一人称 3D 商业步行街探索游戏",
+  "description": "汐见街：可漫步的日漫风第一人称 3D 场景",
   "license": "MIT",
   "engines": {
     "node": ">=22"

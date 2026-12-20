@@ -8,6 +8,7 @@ import {
   chunksToUnload,
   hillsideCenterX,
   isWalkable,
+  lampSpots,
   pathCorridor,
   pathElevation,
   pathLength,
@@ -61,6 +62,33 @@ describe('chunks 世界路径', () => {
     expect(isWalkable(0, -270)).toBe(true);
     expect(isWalkable(0, -291)).toBe(false);
     expect(isWalkable(0, -330)).toBe(false);
+  });
+
+  it('石灯笼位置表：桥头、石阶灯座与山坡路侧，落点高度正确且不占走廊', () => {
+    const bridge = lampSpots('bridge');
+    expect(bridge).toHaveLength(4);
+    for (const s of bridge) {
+      expect(Math.abs(s.x)).toBeCloseTo(3.6, 5);
+      expect(s.y).toBe(3.4);
+      expect(s.s).toBe(0.62);
+      expect(isWalkable(s.x, s.z)).toBe(false);
+    }
+    const shrine = lampSpots('shrine');
+    expect(shrine).toHaveLength(18);
+    for (const s of shrine) {
+      expect(Math.abs(s.x)).toBeCloseTo(3.65, 5);
+      expect(s.y).toBeCloseTo(pathElevation(0, s.z) + 0.62, 5);
+      expect(isWalkable(s.x, s.z)).toBe(false);
+    }
+    const hillside = lampSpots('hillside');
+    expect(hillside).toHaveLength(12);
+    for (const s of hillside) {
+      expect(Math.abs(s.x - hillsideCenterX(s.z))).toBeCloseTo(2.35, 5);
+      expect(s.y).toBeCloseTo(pathElevation(0, s.z) - 0.2, 5);
+      expect(isWalkable(s.x, s.z)).toBe(false);
+    }
+    expect(lampSpots('street')).toEqual([]);
+    expect(lampSpots('castle')).toEqual([]);
   });
 
   it('按需加载与卸载：street 常驻，其余在 margin 内', () => {

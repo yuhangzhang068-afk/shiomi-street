@@ -157,6 +157,36 @@ export interface Corridor {
   halfWidth: number;
 }
 
+export interface LampSpot {
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly s?: number;
+}
+
+/** 石灯笼位置表（hero_lamps 实例落点）：桥两端柱顶、石阶两侧灯座、山坡小径路侧；均落在可行走走廊之外。 */
+export function lampSpots(chunk: ChunkId): LampSpot[] {
+  const out: LampSpot[] = [];
+  if (chunk === 'bridge') {
+    for (const z of [-101, -155]) for (const side of [-1, 1]) out.push({ x: side * 3.6, y: 3.4, z, s: 0.62 });
+  } else if (chunk === 'shrine') {
+    for (const side of [-1, 1]) {
+      for (let k = 0; k < 9; k += 1) {
+        const z = -162 - 4 * k;
+        out.push({ x: side * 3.65, y: pathElevation(0, z) + 0.62, z });
+      }
+    }
+  } else if (chunk === 'hillside') {
+    for (let k = 0; k < 12; k += 1) {
+      const z = -214 - 4 * k;
+      const cx = hillsideCenterX(z);
+      const side = k % 2 === 0 ? -1 : 1;
+      out.push({ x: cx + side * 2.35, y: pathElevation(0, z) - 0.2, z });
+    }
+  }
+  return out;
+}
+
 /** 街道以北的可行走走廊；z >= -100 时返回 null（交给街道矩形边界）。 */
 export function pathCorridor(z: number): Corridor | null {
   if (z >= STREET_NORTH) return null;

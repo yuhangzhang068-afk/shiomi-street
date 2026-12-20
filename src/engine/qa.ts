@@ -12,6 +12,7 @@ export interface QaChunks {
   fallback: ChunkId[];
   heroLoaded: ChunkId[];
   toonMeshes: number;
+  heroLamps: boolean;
 }
 
 export interface QaState {

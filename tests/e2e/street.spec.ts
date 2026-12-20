@@ -30,7 +30,7 @@ type QaState = {
   shopOpen: boolean;
   scene: string;
   humanoids: number;
-  chunks: { loaded: string[]; fallback: string[]; heroLoaded: string[]; toonMeshes: number };
+  chunks: { loaded: string[]; fallback: string[]; heroLoaded: string[]; toonMeshes: number; heroLamps: boolean };
   journal: { entries: { id: string; kind: string; zh: string }[]; familiarity: Record<string, number> };
   settings: {
     muted: boolean;
@@ -279,6 +279,8 @@ test('世界路径：chunks 按需加载并回退占位，无人类模型，可�
   expect(shrine.y).toBeGreaterThan(4.5);
   expect(shrine.humanoids).toBe(0);
   expect(shrine.chunks.fallback).not.toContain('shrine');
+  // hero_lamps 已接手桥头、神社灯座与山坡小径的石灯笼实例（占位灯笼组被移除）。
+  await expect.poll(async () => (await readQa(page)).chunks.heroLamps, { timeout: 30_000 }).toBe(true);
   // 传送到山顶庭院：castle 加载并换上 hero_castle.glb（含庭院与地面），位置显示灯守古堡、y 抬升到 15+。
   await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(0, -270, 0));
   await expect.poll(async () => (await readQa(page)).location).toBe('灯守古堡');

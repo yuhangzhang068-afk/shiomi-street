@@ -25,6 +25,7 @@
 | hero_bridge.glb（双拱石桥）                                         | Zcode 日漫风 v2（形体沿用 Claude 的写实风 v1），Blender 脚本 `assets-src/hero_bridge/` + `assets-src/_lib/` | CC0-1.0             | 是     | 嵌入     | `docs/ASSETS.md` §5.1                                   |
 | hero_torii_steps.glb（鸟居石阶与山顶小社殿）                        | Zcode 日漫风，Blender 脚本 `assets-src/hero_torii_steps/` + `assets-src/_lib/`                              | CC0-1.0             | 是     | 嵌入     | `docs/ASSETS.md` §5.1                                   |
 | hero_castle.glb（山顶灯守古堡）                                     | Zcode 日漫风，Blender 脚本 `assets-src/hero_castle/` + `assets-src/_lib/`                                   | CC0-1.0             | 是     | 嵌入     | `docs/ASSETS.md` §5.1                                   |
+| hero_lamps.glb（石灯笼组）                                          | Zcode 日漫风，Blender 脚本 `assets-src/hero_lamps/` + `assets-src/_lib/`                                    | CC0-1.0             | 是     | 嵌入     | `docs/ASSETS.md` §5.1                                   |
 
 ## 3. 开发与测试依赖（不进入产物）
 

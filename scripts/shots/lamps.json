@@ -1,0 +1,26 @@
+[
+  {
+    "name": "hero_lamps_bridge",
+    "x": 0,
+    "z": -147.5,
+    "yaw": 0,
+    "wait": "bridge",
+    "hideHud": true
+  },
+  {
+    "name": "hero_lamps_shrine",
+    "x": 0,
+    "z": -156.5,
+    "yaw": 0,
+    "wait": "shrine",
+    "hideHud": true
+  },
+  {
+    "name": "hero_lamps_hillside",
+    "x": 3.9,
+    "z": -220,
+    "yaw": 0.12,
+    "settle": 4000,
+    "hideHud": true
+  }
+]

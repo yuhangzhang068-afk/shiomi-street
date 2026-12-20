@@ -50,13 +50,15 @@
     {
       "name": "lamps",
       "file": "hero_lamps.glb",
-      "anchor": [0, 0, -128],
-      "bbox": [8.0, 4.5, 2.0],
-      "triangles": 0,
+      "anchor": [0, 0, 0],
+      "bbox": [1.27, 2.44, 1.277],
+      "triangles": 1000,
       "license": "CC0-1.0",
-      "source": "author/Claude Blender original (pending)",
-      "status": "placeholder",
-      "style": null
+      "source": "Zcode Blender 程序化原创（日漫风）：assets-src/hero_lamps/build_lamps.py，共享库 assets-src/_lib/hero.py；贴图为 assets-src/hero_lamps/make_tex.py + assets-src/_lib/paint.py 程序化手绘风生成，亦为原创。",
+      "status": "delivered",
+      "style": "anime",
+      "mainTriangles": 822,
+      "outlineTriangles": 178
     },
     {
       "name": "shop_akari",

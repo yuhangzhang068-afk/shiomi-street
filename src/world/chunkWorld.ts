@@ -6,15 +6,17 @@ import {
   chunksNear,
   chunksToUnload,
   hillsideCenterX,
+  lampSpots,
   pathElevation,
   ridgeHeight,
   ridgeProfile,
   SHRINE_PLATFORM,
 } from '../core/chunks';
-import type { ChunkId, RidgeProfile } from '../core/chunks';
+import type { ChunkId, LampSpot, RidgeProfile } from '../core/chunks';
 import { heroDecision, parseHeroManifest } from '../core/heroAssets';
 import type { HeroManifest } from '../core/heroAssets';
 import { Builder, MAT } from './chunkBuilder';
+import { HeroLamps } from './heroLamps';
 import { toonify, updateToonStyle } from './toonStyle';
 import type { ToonStyle } from './toonStyle';
 
@@ -24,6 +26,8 @@ export interface ChunkStatus {
   heroLoaded: ChunkId[];
   /** 已换成日漫风卡通材质的网格数。 */
   toonMeshes: number;
+  /** hero_lamps 是否已接手灯笼实例。 */
+  heroLamps: boolean;
 }
 
 export interface ChunkWorld {
@@ -45,14 +49,15 @@ function tree(b: Builder, x: number, y: number, z: number, size: number): void {
   b.cone('leaf', 1.15 * size, 2.3 * size, 8, x, y + 5.5 * size, z);
 }
 
-function lantern(b: Builder, x: number, y: number, z: number, detail: Builder | null): void {
-  const target = detail ?? b;
-  target.box('stoneDark', 0.36, 0.5, 0.36, x, y + 0.25, z);
-  target.cyl('stoneDark', 0.1, 0.13, 1.0, 6, x, y + 1.0, z);
-  target.box('stoneDark', 0.46, 0.12, 0.46, x, y + 1.56, z);
-  target.box('glow', 0.28, 0.3, 0.28, x, y + 1.78, z);
-  target.box('stoneDark', 0.5, 0.12, 0.5, x, y + 2.0, z);
-  target.cone('stoneDark', 0.34, 0.24, 4, x, y + 2.16, z);
+/** 石灯笼占位体（hero_lamps 未交付时的回退），位置取自 chunks.lampSpots()。 */
+function lantern(target: Builder, spot: LampSpot): void {
+  const { x, y, z, s = 1 } = spot;
+  target.box('stoneDark', 0.36 * s, 0.5 * s, 0.36 * s, x, y + 0.25 * s, z);
+  target.cyl('stoneDark', 0.1 * s, 0.13 * s, 1.0 * s, 6, x, y + 1.0 * s, z);
+  target.box('stoneDark', 0.46 * s, 0.12 * s, 0.46 * s, x, y + 1.56 * s, z);
+  target.box('glow', 0.28 * s, 0.3 * s, 0.28 * s, x, y + 1.78 * s, z);
+  target.box('stoneDark', 0.5 * s, 0.12 * s, 0.5 * s, x, y + 2.0 * s, z);
+  target.cone('stoneDark', 0.34 * s, 0.24 * s, 4, x, y + 2.16 * s, z);
 }
 
 /** 桥：河面与两岸在 core（英雄资产加载后仍可见）；桥体占位（桥面带、侧墙、桥墩、端柱）在 stand，hero_bridge.glb 加载后隐藏。 */
@@ -97,8 +102,6 @@ function buildBridge(core: Builder, detail: Builder, stand: Builder): void {
   for (const side of [-1, 1]) {
     for (const z of [-101, -155]) {
       stand.box('stoneDark', 0.7, 3.4, 0.7, side * 3.6, 1.7, z);
-      detail.box('glow', 0.34, 0.4, 0.34, side * 3.6, 3.55, z);
-      detail.box('dark', 0.52, 0.1, 0.52, side * 3.6, 3.82, z);
     }
   }
 }
@@ -141,8 +144,8 @@ function buildRidgeTerrain(core: Builder, kind: 'shrine' | 'hillside', zStart: n
   core.add('grass', terrain);
 }
 
-/** 神社：山坡地形保留在 core；占位台阶/平台/鸟居/社殿在 stand，hero_torii_steps 加载后隐藏；灯笼占位在 detail。 */
-function buildShrine(core: Builder, detail: Builder, stand: Builder): void {
+/** 神社：山坡地形保留在 core；占位台阶/平台/鸟居/社殿在 stand，hero_torii_steps 加载后隐藏；灯笼占位单独成组、由 hero_lamps 替换。 */
+function buildShrine(core: Builder, stand: Builder): void {
   buildRidgeTerrain(core, 'shrine', -156, 15);
   stand.box('stone', 6.6, 0.4, 4, 0, -0.2, -158);
   const steps = 18;
@@ -162,7 +165,6 @@ function buildShrine(core: Builder, detail: Builder, stand: Builder): void {
       const z = -162 - 4 * k;
       const seat = pathElevation(0, z) + 0.62;
       stand.box('stone', 0.72, 1.4, 0.72, side * 3.65, seat - 0.7, z);
-      lantern(detail, side * 3.65, seat, z, detail);
     }
   }
   torii(stand, 0.45, -163, 1);
@@ -191,8 +193,6 @@ function buildHillside(core: Builder, detail: Builder): void {
     const y = pathElevation(0, z);
     const side = z % 8 === 0 ? -1 : 1;
     core.box('stoneDark', 0.4, 0.9, 3.9, cx + side * 2.45, y - 0.25, z - 1.8);
-    if (z % 8 === 0) lantern(core, cx - 2.0, y + 0.1, z, detail);
-    else lantern(core, cx + 2.0, y + 0.1, z, detail);
   }
   const trees: Array<[number, number, number]> = [
     [-8, -218, 1.1],
@@ -276,7 +276,15 @@ function buildCastle(stand: Builder): void {
   for (const x of [-7, 7]) stand.box('stoneDark', 1.2, 4.5, 1.2, x, base + 16.4, -301);
 }
 
-function buildChunk(id: ChunkId): { core: THREE.Group; detail: THREE.Group; stand?: THREE.Group } {
+interface BuiltChunk {
+  core: THREE.Group;
+  detail: THREE.Group;
+  stand?: THREE.Group;
+  lampSpots: LampSpot[];
+  lampPlaceholder?: THREE.Group;
+}
+
+function buildChunk(id: ChunkId): BuiltChunk {
   const core = new THREE.Group();
   core.name = `chunk-${id}`;
   const detail = new THREE.Group();
@@ -284,8 +292,11 @@ function buildChunk(id: ChunkId): { core: THREE.Group; detail: THREE.Group; stan
   const cb = new Builder();
   const db = new Builder();
   const sb = new Builder();
+  const lb = new Builder();
+  const spots = lampSpots(id);
+  for (const spot of spots) lantern(lb, spot);
   if (id === 'bridge') buildBridge(cb, db, sb);
-  else if (id === 'shrine') buildShrine(cb, db, sb);
+  else if (id === 'shrine') buildShrine(cb, sb);
   else if (id === 'hillside') buildHillside(cb, db);
   else if (id === 'castle') buildCastle(sb);
   cb.finish(core);
@@ -295,9 +306,19 @@ function buildChunk(id: ChunkId): { core: THREE.Group; detail: THREE.Group; stan
   const stand = new THREE.Group();
   stand.name = `chunk-${id}-stand`;
   sb.finish(stand);
-  if (stand.children.length === 0) return { core, detail };
-  core.add(stand);
-  return { core, detail, stand };
+  if (stand.children.length > 0) core.add(stand);
+  // 占位灯笼单独成组，hero_lamps 接手后整体移除
+  const lampPlaceholder = new THREE.Group();
+  lampPlaceholder.name = `chunk-${id}-lamp-placeholder`;
+  lb.finish(lampPlaceholder);
+  if (lampPlaceholder.children.length > 0) core.add(lampPlaceholder);
+  return {
+    core,
+    detail,
+    stand: stand.children.length > 0 ? stand : undefined,
+    lampSpots: spots,
+    lampPlaceholder: lampPlaceholder.children.length > 0 ? lampPlaceholder : undefined,
+  };
 }
 
 /** onModelAdded：英雄资产入场景后回调（主循环用它请求刷新一次阴影贴图）。 */
@@ -305,8 +326,20 @@ export function createChunkWorld(scene: THREE.Scene, onModelAdded?: () => void):
   const root = new THREE.Group();
   root.name = 'world-path-chunks';
   scene.add(root);
-  const groups = new Map<ChunkId, { core: THREE.Group; detail: THREE.Group; stand?: THREE.Group; centerZ: number }>();
+  const groups = new Map<
+    ChunkId,
+    {
+      core: THREE.Group;
+      detail: THREE.Group;
+      stand?: THREE.Group;
+      centerZ: number;
+      lampSpots: LampSpot[];
+      lampPlaceholder?: THREE.Group;
+      lampRoot?: THREE.Group;
+    }
+  >();
   const models = new Map<ChunkId, { model: THREE.Object3D; style: ToonStyle; centerZ: number }>();
+  const lampSet = new HeroLamps();
   let toonMeshes = 0;
   const loaded = new Set<ChunkId>(['street']);
   const fallback = new Set<ChunkId>();
@@ -314,6 +347,8 @@ export function createChunkWorld(scene: THREE.Scene, onModelAdded?: () => void):
   const heroAttempted = new Set<ChunkId>();
   let manifest: HeroManifest | null = null;
   let manifestReady = false;
+  let heroLamps = false;
+  let lampsAttempted = false;
   const manifestPromise = fetch('./models/hero/manifest.json')
     .then((r) => (r.ok ? r.json() : null))
     .then((raw) => {
@@ -326,6 +361,33 @@ export function createChunkWorld(scene: THREE.Scene, onModelAdded?: () => void):
     .finally(() => {
       manifestReady = true;
     });
+
+  // hero_lamps：加载一次，转成模板后按各分段登记的位置用 InstancedMesh 摆放，替换占位灯笼组。
+  async function tryHeroLamps(): Promise<void> {
+    await manifestPromise;
+    if (!manifestReady) return;
+    const decision = heroDecision(manifest, 'hero_lamps.glb');
+    if (decision.action !== 'load') return;
+    try {
+      const mod = await import('three/examples/jsm/loaders/GLTFLoader.js');
+      const gltf = await new mod.GLTFLoader().loadAsync(`./models/hero/${decision.asset.file}`);
+      const meshes = lampSet.adopt(gltf.scene);
+      if (!lampSet.ready) return;
+      toonMeshes += meshes;
+      for (const id of groups.keys()) installLamps(id);
+    } catch {
+      // 加载失败保留占位灯笼
+    }
+  }
+
+  function installLamps(id: ChunkId): void {
+    const entry = groups.get(id);
+    if (!entry || !lampSet.ready || entry.lampRoot || entry.lampSpots.length === 0) return;
+    const root = lampSet.install(entry.core, `hero-lamps-${id}`, entry.lampSpots, entry.centerZ, entry.lampPlaceholder);
+    if (!root) return;
+    entry.lampRoot = root;
+    heroLamps = true;
+  }
 
   async function tryHero(id: ChunkId, file: string): Promise<void> {
     await manifestPromise;
@@ -362,12 +424,17 @@ export function createChunkWorld(scene: THREE.Scene, onModelAdded?: () => void):
     built.core.visible = false;
     root.add(built.core);
     groups.set(id, { ...built, centerZ });
+    if (lampSet.ready) installLamps(id);
   }
 
   return {
     update(cameraZ: number, time: number, nightBlend: number): void {
       void time;
       updateToonStyle(nightBlend);
+      if (!lampsAttempted) {
+        lampsAttempted = true;
+        void tryHeroLamps();
+      }
       const wanted = new Set(chunksNear(cameraZ, 35));
       for (const id of wanted) {
         if (id === 'street') continue;
@@ -401,6 +468,7 @@ export function createChunkWorld(scene: THREE.Scene, onModelAdded?: () => void):
         const far = Math.abs(cameraZ - entry.centerZ);
         entry.detail.visible = far < 82 && entry.core.visible;
       }
+      lampSet.update(cameraZ);
       MAT.glow.color.setRGB(0.62 + nightBlend * 0.86, 0.42 + nightBlend * 0.6, 0.2 + nightBlend * 0.3);
       MAT.glowSoft.color.setRGB(0.6 + nightBlend * 0.62, 0.48 + nightBlend * 0.48, 0.3 + nightBlend * 0.28);
     },
@@ -409,6 +477,7 @@ export function createChunkWorld(scene: THREE.Scene, onModelAdded?: () => void):
       fallback: [...fallback],
       heroLoaded: [...heroLoaded],
       toonMeshes,
+      heroLamps,
     }),
   };
 }

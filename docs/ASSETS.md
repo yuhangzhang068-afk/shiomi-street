@@ -73,7 +73,8 @@
 | -------------------- | ----------------------------------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
 | 汐见桥（双拱石桥）   | `public/models/hero/hero_bridge.glb`      | 7,476（6,160 + 1,316）      | `assets-src/hero_bridge/`（`build_bridge.py`、`make_tex.py`、`tex_web/`）+ 共享库 `assets-src/_lib/`           | 日漫风 v2 已交付（2026-12-20；形体沿用 Claude 的写实风 v1） |
 | 鸟居石阶与山顶小社殿 | `public/models/hero/hero_torii_steps.glb` | 10,436（9,096 + 1,340）     | `assets-src/hero_torii_steps/`（`build_torii_steps.py`、`make_tex.py`、`tex_web/`）+ 共享库 `assets-src/_lib/` | 日漫风已交付（2026-12-20）                                  |
-| 山顶灯守古堡         | `public/models/hero/hero_castle.glb`      | 24,274（20,268 + 4,006）    | `assets-src/hero_castle/`（`build_castle.py`、`make_tex.py`、`tex_web/`）+ 共享库 `assets-src/_lib/`             | 日漫风已交付（2026-12-20）                                  |
+| 山顶灯守古堡         | `public/models/hero/hero_castle.glb`      | 24,274（20,268 + 4,006）    | `assets-src/hero_castle/`（`build_castle.py`、`make_tex.py`、`tex_web/`）+ 共享库 `assets-src/_lib/`           | 日漫风已交付（2026-12-20）                                  |
+| 石灯笼组             | `public/models/hero/hero_lamps.glb`       | 1,000（822 + 178）          | `assets-src/hero_lamps/`（`build_lamps.py`、`make_tex.py`、`tex_web/`）+ 共享库 `assets-src/_lib/`             | 日漫风已交付（2026-12-20）                                  |
 
 - 交付约定：局部原点 = `manifest.json` 的 `anchor`（桥为 `[0, 0, -128]`），运行时 `chunkWorld.ts` 加载后按锚点平移；桥面顶高度与 `pathElevation` 一致（`2.4·sin(π·t)`）；栏墙柱位置与占位桥一致（每 4 m 一根，顶高 +0.92），占位灯笼继续放在柱顶。
 - 加载后只隐藏占位桥体（桥面带、侧墙、桥墩、端柱），河面与两岸保留。
@@ -81,7 +82,10 @@
 - 风格（06 号美术方向）：GLB 只带手绘低频 baseColor 贴图（WebP 1024/512，由 `make_tex.py` + `assets-src/_lib/paint.py` 生成：大石块、大块铺石、素石）与顶点色，不带法线/金属度贴图，不用 Draco；整份 GLB 490 KB。运行时由 `src/world/toonStyle.ts` 统一换成卡通材质。
 - 一条命令重建：`assets-src/rebuild.sh hero_bridge`（贴图 → Blender 无头导出 → 直接写入 `public/models/hero/`）；`assets-src/rebuild.sh hero_bridge preview` 渲染 6 角度卡通预览到 `assets-src/hero_bridge/out/`。
 - 校验：`npm run check:hero` 解析 GLB 实测三角面、包围盒、贴图尺寸、材质与描边比例，与 manifest 逐项比对（数字不是手抄的）。
-- `hero_torii_steps`：锚点 `[0, 0, -160]`（局部 zL = 世界 z + 160），包围盒 `[9.72, 13.237, 56.03]`，覆盖世界 z -156 → -212。下鸟居 z=-163（base y=0.711）、18 级石阶（顶高 = `pathElevation`，z -160→-196）、过渡两级与平台（y=6.6，z -198→-212）、上鸟居 z=-198.5（×0.82）、小社殿中心 z=-208.4（石基座、朱柱、障子门与侧窗暖光、注连绳与纸垂、檐下灯笼、赛钱箱、四坡和瓦屋顶）。两侧每 4 m 一座石灯笼座（x=±3.65，z=-162-4k，座面 = 脚下高度 + 0.62），运行时占位灯笼放在座面上（F1.3 换 `hero_lamps`）。
+- `hero_torii_steps`：锚点 `[0, 0, -160]`（局部 zL = 世界 z + 160），包围盒 `[9.72, 13.237, 56.03]`，覆盖世界 z -156 → -212。下鸟居 z=-163（base y=0.711）、18 级石阶（顶高 = `pathElevation`，z -160→-196）、过渡两级与平台（y=6.6，z -198→-212）、上鸟居 z=-198.5（×0.82）、小社殿中心 z=-208.4（石基座、朱柱、障子门与侧窗暖光、注连绳与纸垂、檐下灯笼、赛钱箱、四坡和瓦屋顶）。两侧每 4 m 一座石灯笼座（x=±3.65，z=-162-4k，座面 = 脚下高度 + 0.62），座面由 `hero_lamps` 石灯笼占用。
 - `hero_torii_steps` 接入：`chunkWorld.ts` 的 `buildShrine` 把石阶/平台/挡墙/灯座/两座鸟居/小社殿占位视觉拆进 `stand`（hero 加载后隐藏），神社段地形网格留在 core，用 `ridgeProfile/ridgeHeight` 与桥岸、山坡逐格同高；GLB 约 684 KB，贴图 11 张 WebP（roof 1024，其余 512/256）。
 - `hero_castle`：锚点 `[0, 15, -304]`（局部 yL = 世界 y - 15、zL = 世界 z + 304），包围盒 `[28.851, 31.32, 50.747]`。南侧庭院地面顶面 yL=0（世界 y=15，zL 12→44 即 z -292→-260），石砌基座/挡土墙、铺地与浅色中线、两侧及南侧围墙压顶、院门（双柱、木额、匾额、瓦檐与两盏挂灯）、6 座石灯（x=±7.55，z=-285/-275.5/-266）。主体底层石墙（zL -4→12）+ 上层木骨架灰泥（zL -3.4→11.65），四角圆塔（x=±11.25，zL=9.4 与 -2.35，进深 14 边、四坡瓦顶 + 宝珠），中央主塔（zL 1.8→12，顶 yL 27.1 含宝珠），正门（三级台阶、石套木门、暖光横披窗、门廊瓦檐、壁灯）。共 41 扇窗（暖窗 28、暗窗 13），含主立面、主塔中央大窗、圆塔南向/外侧窗与西侧山墙窗，全部带木框与窗棂。
 - `hero_castle` 接入：`buildCastle` 全部占位视觉（庭院、院门、塔楼、主楼、窗与屋顶）拆进 `stand`，hero 加载后隐藏；资产自带庭院地面（顶面 y=15）与 `pathElevation` 齐平，山坡小径 z=-260 直接接院门。GLB 约 1.44 MB，贴图 11 张 WebP（roof 1024，其余 512/256/128）。
+
+- `hero_lamps`：单体石灯笼，原点 = 底面中心（y=0），总高 2.44 m，包围盒 `[1.27, 2.44, 1.277]`；两层方石座、八棱石柱双箍、中台、木框暖光灯室（`toro_glow` 自发光）、四坡和瓦小顶与八棱宝珠。GLB 约 77 KB，贴图 5 张 WebP（256/128）。
+- `hero_lamps` 接入：位置表 `lampSpots(chunk)`（`src/core/chunks.ts`）共 34 处——桥两端柱顶 4 盏（x=±3.6，z=-101/-155，y=3.4，×0.62）、石阶两侧灯座 18 盏（x=±3.65，z=-162-4k，y=脚下高度+0.62）、山坡小径 12 盏（z=-214..-258 每 4 m，左右交替、路侧 ±2.35，y=脚下高度-0.2），全部落在可行走走廊外；`src/world/heroLamps.ts` 加载一次并把模板网格卡通化，再按分段生成 `InstancedMesh`（描边随距离开关），`chunkWorld.ts` 移除占位灯笼组；未交付或加载失败保留占位。e2e 断言 `chunks.heroLamps`。

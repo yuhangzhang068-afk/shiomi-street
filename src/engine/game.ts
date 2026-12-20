@@ -469,7 +469,8 @@ export async function boot(): Promise<void> {
     prompt: () => (byId('prompt').hidden ? '' : (byId('prompt').textContent ?? '')),
     sheet: () => byId('sheet').dataset.kind ?? null,
     worldMinutes: () => clock.minutes(),
-    chunks: () => chunkWorld?.status() ?? { loaded: ['street'], fallback: [], heroLoaded: [], toonMeshes: 0 },
+    chunks: () =>
+      chunkWorld?.status() ?? { loaded: ['street'], fallback: [], heroLoaded: [], toonMeshes: 0, heroLamps: false },
     humanoids: () => auditScene(scene).humanoids,
     state: () => ({
       yaw,

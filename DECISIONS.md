@@ -117,3 +117,9 @@
 - 情形：原 `buildCastle` 把庭院/院门/塔楼/主楼/窗全部建在 `core`/`detail`，hero 加载后无处隐藏；`hero_castle` 资产自带庭院基座与铺地，且 `hero.roof()` 不接受 `hull=` 参数。
 - 决定：`buildCastle(stand)` 全部占位视觉进 `stand`（hero 加载后隐藏）；资产庭院地面顶面 yL=0 = 世界 y 15 与 `pathElevation` 齐平，山坡小径 z=-260 接院门；`build_castle.py` 用 `roof_pair()` 同步写入 `roof` 与 `hull_roof` 两个目标；e2e 古堡断言由 `fallback` 占位改为 `heroLoaded` 含 `castle` 且 `fallback` 不含 `castle`。
 - 理由：古堡 chunk 在地形上无独立地形网格（岩石基座即资产本身），占位整体进 stand 最干净，避免留下悬空占位碎片；屋顶描边与表面必须同参生成，否则描边错位。
+
+## D-020 F1.3 石灯笼：位置表入 core、模板实例化、山坡灯位交替并退到走廊外
+
+- 情形：`hero_lamps` 是单体石灯笼而非分段资产，需要判定在桥头/神社/山坡多处的落点；原地在 `buildShrine`/`buildHillside` 里直接写 `lantern()` 占位，位置散落且山坡灯实际全部落在右侧（`z % 8 === 0` 对 z=-214-4k 永不成立），灯位 x 偏移 2.0 落在可行走走廊（半宽 2.2）内。
+- 决定：在 `src/core/chunks.ts` 增加 `LampSpot` 与 `lampSpots(chunk)` 纯函数作为唯一位置表：桥两端柱顶 4 盏（×0.62）、神社灯座 18 盏（座面高度）、山坡 12 盏（左右交替，偏移 2.35，y=脚下高度-0.2 嵌入坡肩），全部在可行走走廊外；`src/world/heroLamps.ts`（`HeroLamps`）加载一次后把模板网格卡通化，按分段生成 `InstancedMesh` 并随距离开关描边，`chunkWorld.ts` 用其替换占位灯笼组并移除占位；`ChunkStatus`/QA 增加 `heroLamps`，e2e 断言其变为 true；`tests/unit/chunks.test.ts` 覆盖数量、落点高度与 `isWalkable === false`。
+- 理由：位置表纯函数可单测且与渲染解耦；实例化避免 34 盏 × 多材质产生上百 draw call；修正山坡灯单侧/占道问题。

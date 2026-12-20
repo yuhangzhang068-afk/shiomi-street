@@ -1,7 +1,8 @@
 # NEXT_ACTION · 唯一的下一步
 
-- **阶段**：F1.3 `hero_lamps`（日漫风，05 §3 第 3 行）。
-- **在哪**：新建 `assets-src/hero_lamps/{make_tex.py,build_lamps.py}`（复用 `assets-src/_lib/hero.py` / `paint.py`）；建议做一盏石灯笼（式样对齐神社灯座：石座 + 柱 + 火袋暖光 + 四坡小瓦顶，总高约 1.9 m，底面 y=0；锚点 `[0, 0, -128]` 先占位，实际按实例摆放）。
-- **接入**：`chunkWorld.ts` 中 `lantern()` 占位（桥头/桥栏柱顶、神社石阶两侧灯座、山坡小径）改为加载 `hero_lamps.glb` 后克隆实例替换；保留 `glow/lamp` 材质名；e2e 可加神灯 hero 断言；无碰撞变化。
-- **验收**：`assets-src/rebuild.sh hero_lamps`；`npm run check:hero`（delivered 4）；`gate` / `test:unit` / `build` / `check:bundle`；`npm run test:e2e -g "世界路径"`；先 `npm run build` 再 `node scripts/hero-shots.mjs scripts/shots/lamps.json docs/screenshots`（≥3 机位：桥头、神社石阶、山坡）；`preview` 多角度自审并写差距。
-- **收尾**：更新 `manifest.json`、`docs/ASSETS.md`、`docs/THIRD_PARTY_LICENSES.md`、`PLAN.md` 勾选、`docs/KNOWN_ISSUES.md`、`CONTACT_SHEET.md`、`DECISIONS.md` 如需；prettier；`hygiene_check` 0 WARN；commit `feat(f1.3): …`；重写本文件为 F1.4 `hero_shop_akari`。
+- **阶段**：F1.4 `hero_shop_akari`（日漫风，05 §3 第 4 行；街道西侧灯里咖啡门面）。
+- **在哪**：先读 `src/world/street.ts`（或 `streetShop` 构建代码）确认「灯里咖啡」占位门面的世界坐标、朝向、宽度与碰撞矩形（碰撞不变，只替换视觉）；新建 `assets-src/hero_shop_akari/{make_tex.py,build_shop_akari.py}` 复用 `_lib/hero.py` / `paint.py`；manifest 锚点 `[-9.2, 0, 92]` 按现有占位对齐。
+- **资产要求**：日漫风咖啡门面——石砌/木骨底层、暖光橱窗与门、布制遮阳篷、招牌（几何色块/贴图，不抄品牌）、二层亮窗与瓦顶、门口木箱/黑板/盆栽等生活痕迹；≥1 个 `glow/window/lamp` 发光材质；无人物；只视觉不互动。
+- **接入**：占位门面视觉与碰撞分离，hero 加载后隐藏对应占位组（`stand` 思路），碰撞保持；e2e 断言可走到原店铺门口且无人类；新增 `scripts/shots/akari.json` 三机位。
+- **验收**：`assets-src/rebuild.sh hero_shop_akari`；`npm run check:hero`（delivered 5）；`gate` / `test:unit` / `build` / `check:bundle`；相关 e2e；`preview` 多角度自审并写差距；三张实机截图。
+- **收尾**：更新 `manifest.json`、`docs/ASSETS.md`、`docs/THIRD_PARTY_LICENSES.md`、`PLAN.md`、`docs/KNOWN_ISSUES.md`、`CONTACT_SHEET.md`、`DECISIONS.md` 如需；prettier；`hygiene_check` 0 WARN；commit `feat(f1.4): …`；重写本文件为 F1.5 `hero_shop_sen`。

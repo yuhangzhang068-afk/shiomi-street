@@ -17,7 +17,7 @@
 
 - [x] **F1.1** `hero_torii_steps`：下鸟居 z=-163、18 级石阶（高度 = `pathElevation`）、两侧石灯笼座、过渡与平台 y=6.6、上鸟居 z=-198.5 ×0.82、小社殿 z≈-208.4 与注连绳；`buildShrine` 占位视觉拆进 `stand`，地形用 `ridgeProfile/ridgeHeight` 合并神社与山坡接缝；e2e 神社断言 `heroLoaded` 含 `shrine`。已完成：`check:hero` delivered=2；4 张实机截图 `docs/screenshots/hero_torii_steps_*.png`（真机 Metal 56–60 fps）；自审差距见提交说明与 `CONTACT_SHEET.md`。
 - [x] **F1.2** `hero_castle`：正立面朝南 z=-292、主体与四角圆塔、中央主塔、≥20 扇窗（部分暗）、正门台阶、屋顶女儿墙、庭院地面/院门/石灯；`buildCastle` 拆 `stand`；e2e 古堡断言 `heroLoaded` 含 `castle`。已完成：`check:hero` delivered=3（24,274 三角面，描边 19.8%）；3 张实机截图 `docs/screenshots/hero_castle_*.png`（真机 Metal 55–60 fps）；自审差距见 `CONTACT_SHEET.md`。
-- [ ] **F1.3** `hero_lamps` + 加载器：GLB 石灯笼（自发光灯窗）；`src/core/chunks.ts` 位置表（桥两端、石阶两侧、神社、庭院），`chunkWorld.ts` 克隆实例替换 `lantern()` 占位；单测覆盖位置表（数量、落点高度、不占走廊）。
+- [x] **F1.3** `hero_lamps` + 加载器：GLB 石灯笼（自发光灯窗）；`src/core/chunks.ts` 位置表（桥两端、石阶两侧、神社、庭院），`chunkWorld.ts` 克隆实例替换 `lantern()` 占位；单测覆盖位置表（数量、落点高度、不占走廊）。已完成：`check:hero` delivered=4（1,000 三角面，描边 21.7%）；`lampSpots(chunk)` 34 处（桥 4、神社 18、山坡 12）由 `src/world/heroLamps.ts` 用 `InstancedMesh` 摆放，单测覆盖落点与走廊外；3 张实机截图 `docs/screenshots/hero_lamps_*.png`（真机 Metal 60 fps）。
 - [ ] **F1.4** `hero_shop_akari`：门面只替换视觉（占位视觉进 `stand`，碰撞矩形不变，不做互动）；三机位截图。
 - [ ] **F1.5** `hero_shop_sen`（西侧）。
 - [ ] **F1.6** `hero_shop_ushio`（东侧）。

@@ -38,12 +38,14 @@
       "name": "castle",
       "file": "hero_castle.glb",
       "anchor": [0, 15, -304],
-      "bbox": [26, 20, 26],
-      "triangles": 0,
+      "bbox": [28.851, 31.32, 50.747],
+      "triangles": 24274,
       "license": "CC0-1.0",
-      "source": "author/Claude Blender original (pending)",
-      "status": "placeholder",
-      "style": null
+      "source": "Zcode Blender 程序化原创（日漫风）：assets-src/hero_castle/build_castle.py，共享库 assets-src/_lib/hero.py；贴图为 assets-src/hero_castle/make_tex.py + assets-src/_lib/paint.py 程序化手绘风生成，亦为原创。",
+      "status": "delivered",
+      "style": "anime",
+      "mainTriangles": 20268,
+      "outlineTriangles": 4006
     },
     {
       "name": "lamps",

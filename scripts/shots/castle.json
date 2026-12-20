@@ -1,0 +1,5 @@
+[
+  { "name": "hero_castle_courtyard", "x": 0, "z": -257.5, "yaw": 0, "wait": "castle", "hideHud": true },
+  { "name": "hero_castle_facade", "x": -4.5, "z": -272, "yaw": 0.22, "wait": "castle", "hideHud": true },
+  { "name": "hero_castle_side", "x": 6.2, "z": -280, "yaw": 0.62, "wait": "castle", "hideHud": true }
+]

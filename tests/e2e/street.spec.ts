@@ -279,14 +279,15 @@ test('世界路径：chunks 按需加载并回退占位，无人类模型，可�
   expect(shrine.y).toBeGreaterThan(4.5);
   expect(shrine.humanoids).toBe(0);
   expect(shrine.chunks.fallback).not.toContain('shrine');
-  // 传送到山顶庭院：castle 加载、fallback 占位、位置显示灯守古堡、y 抬升到 15+。
+  // 传送到山顶庭院：castle 加载并换上 hero_castle.glb（含庭院与地面），位置显示灯守古堡、y 抬升到 15+。
   await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(0, -270, 0));
   await expect.poll(async () => (await readQa(page)).location).toBe('灯守古堡');
   await expect.poll(async () => (await readQa(page)).chunks.loaded).toContain('castle');
-  await expect.poll(async () => (await readQa(page)).chunks.fallback, { timeout: 15_000 }).toContain('castle');
+  await expect.poll(async () => (await readQa(page)).chunks.heroLoaded, { timeout: 30_000 }).toContain('castle');
   const castle = await readQa(page);
   expect(castle.y).toBeGreaterThan(16.5);
   expect(castle.humanoids).toBe(0);
+  expect(castle.chunks.fallback).not.toContain('castle');
   // 回到街道后远处 chunk 被卸载。
   await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(0.55, 99, 0));
   await expect.poll(async () => (await readQa(page)).chunks.loaded).not.toContain('castle');

@@ -218,34 +218,35 @@ function buildHillside(core: Builder, detail: Builder): void {
   }
 }
 
-function buildCastle(core: Builder, detail: Builder): void {
+/** 古堡：占位庭院/院门/塔楼全部在 stand，hero_castle 加载后隐藏（英雄资产自带庭院与地面，顶面 y=15 与 pathElevation 齐平）。 */
+function buildCastle(stand: Builder): void {
   const base = CASTLE_HEIGHT;
-  core.box('stone', 18.4, 0.5, 32.4, 0, base - 0.25, -276);
+  stand.box('stone', 18.4, 0.5, 32.4, 0, base - 0.25, -276);
   for (const side of [-1, 1]) {
-    core.box('stoneDark', 0.5, 1.2, 32, side * 9.2, base + 0.6, -276);
+    stand.box('stoneDark', 0.5, 1.2, 32, side * 9.2, base + 0.6, -276);
     for (const z of [-264, -274, -284]) {
-      core.box('stoneDark', 0.6, 3.0, 0.6, side * 5.4, base + 1.5, z);
-      core.box('glow', 0.34, 0.4, 0.34, side * 5.4, base + 3.15, z);
-      detail.box('dark', 0.52, 0.12, 0.52, side * 5.4, base + 3.42, z);
+      stand.box('stoneDark', 0.6, 3.0, 0.6, side * 5.4, base + 1.5, z);
+      stand.box('glow', 0.34, 0.4, 0.34, side * 5.4, base + 3.15, z);
+      stand.box('dark', 0.52, 0.12, 0.52, side * 5.4, base + 3.42, z);
     }
   }
   // 南侧院门
-  for (const x of [-3.8, 3.8]) core.box('stoneDark', 1.0, 4.0, 1.0, x, base + 2.0, -260.4);
-  core.box('stoneDark', 8.8, 0.9, 1.1, 0, base + 4.2, -260.4);
+  for (const x of [-3.8, 3.8]) stand.box('stoneDark', 1.0, 4.0, 1.0, x, base + 2.0, -260.4);
+  stand.box('stoneDark', 8.8, 0.9, 1.1, 0, base + 4.2, -260.4);
   // 主体与塔楼（立面 z=-292 朝南）
-  core.box('stone', 24, 1.4, 16, 0, base + 0.7, -300);
-  core.box('stone', 22, 13, 14, 0, base + 7.9, -299);
+  stand.box('stone', 24, 1.4, 16, 0, base + 0.7, -300);
+  stand.box('stone', 22, 13, 14, 0, base + 7.9, -299);
   for (const x of [-11.2, 11.2]) {
     for (const z of [-294, -304]) {
-      core.cyl('stone', 2.5, 2.7, 20, 12, x, base + 10, z);
-      core.cone('roof', 3.1, 5.6, 12, x, base + 22.8, z);
-      core.box('glow', 0.5, 0.9, 0.1, x, base + 16.5, z + 2.52);
-      core.box('glow', 0.5, 0.9, 0.1, x, base + 12.5, z + 2.55);
+      stand.cyl('stone', 2.5, 2.7, 20, 12, x, base + 10, z);
+      stand.cone('roof', 3.1, 5.6, 12, x, base + 22.8, z);
+      stand.box('glow', 0.5, 0.9, 0.1, x, base + 16.5, z + 2.52);
+      stand.box('glow', 0.5, 0.9, 0.1, x, base + 12.5, z + 2.55);
     }
   }
-  core.box('stone', 6.4, 20, 6.4, 0, base + 11.4, -304);
-  core.cone('roof', 4.8, 7.2, 4, 0, base + 25, -304);
-  core.box('glow', 0.8, 1.2, 0.1, 0, base + 19.5, -300.75);
+  stand.box('stone', 6.4, 20, 6.4, 0, base + 11.4, -304);
+  stand.cone('roof', 4.8, 7.2, 4, 0, base + 25, -304);
+  stand.box('glow', 0.8, 1.2, 0.1, 0, base + 19.5, -300.75);
   // 主立面暖窗（部分窗暗着/半亮，加窗棂让立面像有人住的古堡）
   for (let row = 0; row < 3; row += 1) {
     for (let col = 0; col < 7; col += 1) {
@@ -254,25 +255,25 @@ function buildCastle(core: Builder, detail: Builder): void {
       const x = -7.8 + col * 2.6;
       const y = base + 4.6 + row * 3.4;
       const lit = (row + col) % 3 === 0 ? 'glowSoft' : 'glow';
-      core.box(lit, 1.05, 1.65, 0.12, x, y, -291.9);
-      detail.box('dark', 1.3, 1.9, 0.08, x, y, -291.96);
-      detail.box('dark', 0.08, 1.65, 0.1, x, y, -291.83);
-      detail.box('dark', 1.05, 0.08, 0.1, x, y, -291.83);
+      stand.box(lit, 1.05, 1.65, 0.12, x, y, -291.9);
+      stand.box('dark', 1.3, 1.9, 0.08, x, y, -291.96);
+      stand.box('dark', 0.08, 1.65, 0.1, x, y, -291.83);
+      stand.box('dark', 1.05, 0.08, 0.1, x, y, -291.83);
     }
   }
   // 正门
-  core.box('dark', 3.0, 4.6, 0.3, 0, base + 2.9, -291.7);
-  core.box('glow', 2.0, 3.2, 0.12, 0, base + 2.6, -291.54);
-  core.box('stoneDark', 4.2, 0.4, 2.6, 0, base + 0.2, -290.6);
+  stand.box('dark', 3.0, 4.6, 0.3, 0, base + 2.9, -291.7);
+  stand.box('glow', 2.0, 3.2, 0.12, 0, base + 2.6, -291.54);
+  stand.box('stoneDark', 4.2, 0.4, 2.6, 0, base + 0.2, -290.6);
   for (const x of [-2.2, 2.2]) {
-    core.box('glow', 0.42, 0.62, 0.42, x, base + 3.3, -291.3);
-    detail.box('dark', 0.56, 0.1, 0.56, x, base + 3.68, -291.3);
+    stand.box('glow', 0.42, 0.62, 0.42, x, base + 3.3, -291.3);
+    stand.box('dark', 0.56, 0.1, 0.56, x, base + 3.68, -291.3);
   }
   // 屋顶女儿墙
   for (let x = -10.2; x <= 10.2; x += 2.4) {
-    detail.box('stone', 1.3, 0.8, 0.4, x, base + 14.9, -292.1);
+    stand.box('stone', 1.3, 0.8, 0.4, x, base + 14.9, -292.1);
   }
-  for (const x of [-7, 7]) core.box('stoneDark', 1.2, 4.5, 1.2, x, base + 16.4, -301);
+  for (const x of [-7, 7]) stand.box('stoneDark', 1.2, 4.5, 1.2, x, base + 16.4, -301);
 }
 
 function buildChunk(id: ChunkId): { core: THREE.Group; detail: THREE.Group; stand?: THREE.Group } {
@@ -286,11 +287,11 @@ function buildChunk(id: ChunkId): { core: THREE.Group; detail: THREE.Group; stan
   if (id === 'bridge') buildBridge(cb, db, sb);
   else if (id === 'shrine') buildShrine(cb, db, sb);
   else if (id === 'hillside') buildHillside(cb, db);
-  else if (id === 'castle') buildCastle(cb, db);
+  else if (id === 'castle') buildCastle(sb);
   cb.finish(core);
   db.finish(detail);
   core.add(detail);
-  // stand：只在没有英雄资产时显示的占位体（桥、神社已用；其余分块整个 core 即占位）
+  // stand：只在没有英雄资产时显示的占位体（桥、神社、古堡已用；其余分块整个 core 即占位）
   const stand = new THREE.Group();
   stand.name = `chunk-${id}-stand`;
   sb.finish(stand);

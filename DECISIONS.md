@@ -111,3 +111,9 @@
 - 情形：`buildShrine` 原先把地形与占位视觉都塞进 `core`，hero 加载后整块 core 隐藏会露出空洞；神社段与山坡段在 z=-212 处地形高度必须逐格一致。
 - 决定：神社种子地形用 `ridgeProfile/ridgeHeight` 生成并保留在 `core`（与山坡段共用剖面）；占位石阶/平台/挡墙/灯座/两座鸟居/小社殿视觉拆进 `stand`；hero 自带 18 级石阶、平台、鸟居、社殿与灯座，加锚点 `[0, 0, -160]` 放置；灯笼仍由 `detail` 的 `lantern()` 占位放在座面上，F1.3 `hero_lamps` 再替换。e2e `世界路径` 增加神社 `heroLoaded` 断言；`package.json` 的 `test:e2e` 改为 `PLAYWRIGHT_BROWSERS_PATH=${PLAYWRIGHT_BROWSERS_PATH:-.cache/ms-playwright}`，可用共享浏览器缓存覆盖。
 - 理由：来源单一、无缝过渡；逐步替换避免一次性大改；不另行安装浏览器副本。
+
+## D-019 F1.2 接入：古堡占位整体进 stand、资产自带庭院地面、`hero.py` roof 需成对调用
+
+- 情形：原 `buildCastle` 把庭院/院门/塔楼/主楼/窗全部建在 `core`/`detail`，hero 加载后无处隐藏；`hero_castle` 资产自带庭院基座与铺地，且 `hero.roof()` 不接受 `hull=` 参数。
+- 决定：`buildCastle(stand)` 全部占位视觉进 `stand`（hero 加载后隐藏）；资产庭院地面顶面 yL=0 = 世界 y 15 与 `pathElevation` 齐平，山坡小径 z=-260 接院门；`build_castle.py` 用 `roof_pair()` 同步写入 `roof` 与 `hull_roof` 两个目标；e2e 古堡断言由 `fallback` 占位改为 `heroLoaded` 含 `castle` 且 `fallback` 不含 `castle`。
+- 理由：古堡 chunk 在地形上无独立地形网格（岩石基座即资产本身），占位整体进 stand 最干净，避免留下悬空占位碎片；屋顶描边与表面必须同参生成，否则描边错位。

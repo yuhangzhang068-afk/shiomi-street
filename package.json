@@ -24,10 +24,10 @@
     "privacy": "node scripts/privacy-scan.mjs",
     "gate": "npm run privacy && npm run lint && npm run format:check && npm run check:lines && npm run check:arch && npm run check:world && npm run check:borrow && npm run typecheck",
     "test:unit": "vitest run --coverage",
-    "test:e2e": "PLAYWRIGHT_BROWSERS_PATH=.cache/ms-playwright playwright test",
+    "test:e2e": "PLAYWRIGHT_BROWSERS_PATH=${PLAYWRIGHT_BROWSERS_PATH:-.cache/ms-playwright} playwright test",
     "verify": "npm run gate && npm run test:unit && npm run build && npm run check:bundle && npm run test:e2e",
     "browser:install": "playwright install chromium",
-    "test:e2e:ci": "PLAYWRIGHT_BROWSERS_PATH=.cache/ms-playwright playwright test",
+    "test:e2e:ci": "PLAYWRIGHT_BROWSERS_PATH=${PLAYWRIGHT_BROWSERS_PATH:-.cache/ms-playwright} playwright test",
     "check:borrow": "python3 scripts/borrow_check.py --ledger docs/BORROW_LEDGER.csv --profile compact",
     "check:hero": "node scripts/check-hero.mjs",
     "assets:optimize": "node scripts/optimize-gltf.mjs"

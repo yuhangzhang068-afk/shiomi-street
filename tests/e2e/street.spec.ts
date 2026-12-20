@@ -271,6 +271,14 @@ test('世界路径：chunks 按需加载并回退占位，无人类模型，可�
   await page.keyboard.down('KeyW');
   await expect.poll(async () => (await readQa(page)).z, { timeout: 20_000 }).toBeLessThan(beforeZ - 1.5);
   await page.keyboard.up('KeyW');
+  // 传送到石阶中段：shrine 加载并换上 hero_torii_steps.glb，地形保留，屏幕仍无人类。
+  await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(0, -176, 0));
+  await expect.poll(async () => (await readQa(page)).chunks.loaded).toContain('shrine');
+  await expect.poll(async () => (await readQa(page)).chunks.heroLoaded, { timeout: 30_000 }).toContain('shrine');
+  const shrine = await readQa(page);
+  expect(shrine.y).toBeGreaterThan(4.5);
+  expect(shrine.humanoids).toBe(0);
+  expect(shrine.chunks.fallback).not.toContain('shrine');
   // 传送到山顶庭院：castle 加载、fallback 占位、位置显示灯守古堡、y 抬升到 15+。
   await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(0, -270, 0));
   await expect.poll(async () => (await readQa(page)).location).toBe('灯守古堡');

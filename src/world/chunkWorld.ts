@@ -7,9 +7,11 @@ import {
   chunksToUnload,
   hillsideCenterX,
   pathElevation,
+  ridgeHeight,
+  ridgeProfile,
   SHRINE_PLATFORM,
 } from '../core/chunks';
-import type { ChunkId } from '../core/chunks';
+import type { ChunkId, RidgeProfile } from '../core/chunks';
 import { heroDecision, parseHeroManifest } from '../core/heroAssets';
 import type { HeroManifest } from '../core/heroAssets';
 import { Builder, MAT } from './chunkBuilder';
@@ -112,58 +114,17 @@ function torii(core: Builder, baseY: number, z: number, scale: number): void {
   core.box('dark', 0.56 * scale, 0.86 * scale, 0.16 * scale, 0, baseY + 4.22 * scale, z);
 }
 
-function buildShrine(core: Builder, detail: Builder): void {
-  core.box('stone', 9, 0.4, 4, 0, -0.2, -158);
-  const steps = 18;
-  const rise = 6.4 / steps;
-  for (let i = 0; i < steps; i += 1) {
-    const top = (i + 1) * rise;
-    core.box('stone', 5.6, top, 2.04, 0, top / 2 - 0.02, -160 - (i + 0.5) * 2);
-  }
-  core.box('stone', 9.2, 0.6, 14.2, 0, SHRINE_PLATFORM - 0.3, -205.1);
-  for (const side of [-1, 1]) {
-    for (let z = -160; z >= -196; z -= 4) {
-      const y = pathElevation(0, z);
-      core.box('stoneDark', 0.5, 0.9, 3.8, side * 3.15, y + 0.3, z - 1.8);
-      lantern(core, side * 3.55, y + 0.6, z - 1.8, detail);
-    }
-    core.box('stoneDark', 0.34, 0.85, 13.8, side * 4.45, SHRINE_PLATFORM + 0.42, -205);
-  }
-  torii(core, 0.45, -163, 1);
-  torii(core, SHRINE_PLATFORM, -198.5, 0.82);
-  // 小社殿
-  const base = SHRINE_PLATFORM;
-  core.box('stoneLight', 5.2, 0.5, 3.8, 0, base + 0.25, -208.4);
-  core.box('wood', 4.2, 2.5, 3.0, 0, base + 1.75, -208.4);
-  for (const x of [-1.85, 1.85]) core.box('vermilion', 0.22, 2.7, 0.22, x, base + 1.85, -206.8);
-  core.box('roof', 5.8, 0.22, 2.5, 0, base + 3.35, -209.4, 0, 0.5);
-  core.box('roof', 5.8, 0.22, 2.5, 0, base + 3.35, -207.4, 0, -0.5);
-  core.box('dark', 6.1, 0.2, 0.3, 0, base + 3.95, -208.4);
-  core.box('wood', 1.0, 0.55, 0.7, 0, base + 0.8, -206.9);
-  core.box('glowSoft', 0.62, 1.5, 0.08, 0, base + 1.65, -206.86);
-  for (const x of [-1.4, 1.4]) {
-    core.box('glow', 0.28, 0.42, 0.28, x, base + 2.45, -206.7);
-    detail.box('dark', 0.36, 0.08, 0.36, x, base + 2.72, -206.7);
-  }
-  detail.box('plaster', 1.6, 0.3, 0.12, 0, base + 3.05, -206.82);
-}
-
-function buildHillside(core: Builder, detail: Builder): void {
-  // 山坡地形网格
+/** 山坡地形网格：神社段与山坡段共用 ridgeProfile / ridgeHeight，边界 z=-212 处逐格同高。 */
+function buildRidgeTerrain(core: Builder, kind: 'shrine' | 'hillside', zStart: number, rows: number): void {
   const cols = 12;
-  const rows = 13;
   const positions: number[] = [];
   const indices: number[] = [];
   for (let r = 0; r < rows; r += 1) {
-    const z = -212 - r * 4;
-    const cx = hillsideCenterX(z);
-    const elev = pathElevation(0, z);
+    const z = zStart - r * 4;
+    const profile: RidgeProfile = ridgeProfile(kind, z);
     for (let c = 0; c < cols; c += 1) {
       const dx = (c - (cols - 1) / 2) * 4;
-      const d = Math.abs(dx);
-      const drop = d <= 2.2 ? 0 : (d - 2.2) * 0.55;
-      const ripple = Math.sin(z * 0.21 + c * 1.3) * 0.16;
-      positions.push(cx + dx, elev - 0.12 - drop + ripple, z);
+      positions.push(profile.centerX + dx, ridgeHeight(profile, dx, c, z), z);
     }
   }
   for (let r = 0; r < rows - 1; r += 1) {
@@ -178,6 +139,52 @@ function buildHillside(core: Builder, detail: Builder): void {
   terrain.setIndex(indices);
   terrain.computeVertexNormals();
   core.add('grass', terrain);
+}
+
+/** 神社：山坡地形保留在 core；占位台阶/平台/鸟居/社殿在 stand，hero_torii_steps 加载后隐藏；灯笼占位在 detail。 */
+function buildShrine(core: Builder, detail: Builder, stand: Builder): void {
+  buildRidgeTerrain(core, 'shrine', -156, 15);
+  stand.box('stone', 6.6, 0.4, 4, 0, -0.2, -158);
+  const steps = 18;
+  const rise = 6.4 / steps;
+  for (let i = 0; i < steps; i += 1) {
+    const top = (i + 1) * rise;
+    stand.box('stone', 5.7, top, 2.04, 0, top / 2 - 0.02, -160 - (i + 0.5) * 2);
+  }
+  stand.box('stone', 8.8, 0.6, 14.2, 0, SHRINE_PLATFORM - 0.3, -205.1);
+  for (const side of [-1, 1]) {
+    for (let z = -160; z >= -196; z -= 4) {
+      const y = pathElevation(0, z);
+      stand.box('stoneDark', 0.5, 0.9, 3.8, side * 3.05, y + 0.3, z - 1.8);
+    }
+    stand.box('stoneDark', 0.34, 0.85, 13.8, side * 4.45, SHRINE_PLATFORM + 0.42, -205);
+    for (let k = 0; k < 9; k += 1) {
+      const z = -162 - 4 * k;
+      const seat = pathElevation(0, z) + 0.62;
+      stand.box('stone', 0.72, 1.4, 0.72, side * 3.65, seat - 0.7, z);
+      lantern(detail, side * 3.65, seat, z, detail);
+    }
+  }
+  torii(stand, 0.45, -163, 1);
+  torii(stand, SHRINE_PLATFORM, -198.5, 0.82);
+  // 小社殿
+  const base = SHRINE_PLATFORM;
+  stand.box('stoneLight', 5.2, 0.5, 3.8, 0, base + 0.25, -208.4);
+  stand.box('wood', 4.2, 2.5, 3.0, 0, base + 1.75, -208.4);
+  for (const x of [-1.85, 1.85]) stand.box('vermilion', 0.22, 2.7, 0.22, x, base + 1.85, -206.8);
+  stand.box('roof', 5.8, 0.22, 2.5, 0, base + 3.35, -209.4, 0, 0.5);
+  stand.box('roof', 5.8, 0.22, 2.5, 0, base + 3.35, -207.4, 0, -0.5);
+  stand.box('dark', 6.1, 0.2, 0.3, 0, base + 3.95, -208.4);
+  stand.box('wood', 1.0, 0.55, 0.7, 0, base + 0.8, -206.9);
+  stand.box('glowSoft', 0.62, 1.5, 0.08, 0, base + 1.65, -206.86);
+  for (const x of [-1.4, 1.4]) {
+    stand.box('glow', 0.28, 0.42, 0.28, x, base + 2.45, -206.7);
+    stand.box('dark', 0.36, 0.08, 0.36, x, base + 2.72, -206.7);
+  }
+}
+
+function buildHillside(core: Builder, detail: Builder): void {
+  buildRidgeTerrain(core, 'hillside', -212, 13);
   core.ribbon('path', -212, -260, 4.2, hillsideCenterX, (z) => pathElevation(0, z), 0.03, 36);
   for (let z = -214; z >= -258; z -= 4) {
     const cx = hillsideCenterX(z);
@@ -277,13 +284,13 @@ function buildChunk(id: ChunkId): { core: THREE.Group; detail: THREE.Group; stan
   const db = new Builder();
   const sb = new Builder();
   if (id === 'bridge') buildBridge(cb, db, sb);
-  else if (id === 'shrine') buildShrine(cb, db);
+  else if (id === 'shrine') buildShrine(cb, db, sb);
   else if (id === 'hillside') buildHillside(cb, db);
   else if (id === 'castle') buildCastle(cb, db);
   cb.finish(core);
   db.finish(detail);
   core.add(detail);
-  // stand：只在没有英雄资产时显示的占位体（目前仅桥使用；其余分块整个 core 即占位）
+  // stand：只在没有英雄资产时显示的占位体（桥、神社已用；其余分块整个 core 即占位）
   const stand = new THREE.Group();
   stand.name = `chunk-${id}-stand`;
   sb.finish(stand);

@@ -99,3 +99,15 @@
 - 情形：作者修订北极星（CR-3）：作品是可漫步的日漫风 3D 场景，不要求互动与可玩；仓库里仍有 V2 时代的陌生人闭环、店铺互动点、任务、收集、店主留言文档与用例。
 - 决定：删除 `docs/STRANGER_LOOP.md`、`scripts/stranger-loop.mjs`、`docs/PLAYTEST_E0.md`、`docs/product/*`、`scripts/trailer.mjs`、`docs/design/REVIEW.md` 与根目录 `TODO.md`；e2e 删 5 条互动用例（新可入店铺小互动 / 店主留言 / 收集 / 任务面板 / 足迹日记），保留入店行走、世界路径、触屏与碰撞；`src/` 下互动源码保留可逆，不再进入验收；`FORM_PLAN.md` 中的本机绝对路径改写为相对措辞以通过隐私扫描。
 - 理由：FORM_PLAN §2 与 SOP 元信息（过时/重复文档直接删除，`pre-sop-v1` 标签与 git 历史可还原）；保留源码避免无谓破坏，且碰撞是漫步稳定的一部分。
+
+## D-017 共享库 `hero.py` 的 `roof()` 修正：相对中心求高、屋脊改沿 x
+
+- 情形：`roof()` 的 `height()` 用 `abs(x)` / `abs(z)` 而不是相对屋顶中心 `(cx, cz)` 的距离；社殿中心 zL=-48.4 非零时，檐角上翘项被放大到 500 m 以上，预览出现尖刺。另原实现把脊放在 z 方向，正对社殿立面时看到的是山尖而不是水平屋脊。
+- 决定：`dx, dz = abs(x - cx), abs(z - cz)`；`rx = min(ridge / 2, a)`，`s = 1 - max(max(0, dx - rx) / (a - rx), dz / b)`，即脊沿 x，`ridge=0` 四坡攒尖、`ridge=2a` 两坡；docstring 同步更新。当前只有 `hero_torii_steps` 调用，已重验预览与 GLB。
+- 理由：和式社殿正立面应有水平正脊与两端鬼瓦；共享库错误会污染后续资产。
+
+## D-018 F1.1 接入：神社地形留 core、占位视觉进 stand、灯座入资产
+
+- 情形：`buildShrine` 原先把地形与占位视觉都塞进 `core`，hero 加载后整块 core 隐藏会露出空洞；神社段与山坡段在 z=-212 处地形高度必须逐格一致。
+- 决定：神社种子地形用 `ridgeProfile/ridgeHeight` 生成并保留在 `core`（与山坡段共用剖面）；占位石阶/平台/挡墙/灯座/两座鸟居/小社殿视觉拆进 `stand`；hero 自带 18 级石阶、平台、鸟居、社殿与灯座，加锚点 `[0, 0, -160]` 放置；灯笼仍由 `detail` 的 `lantern()` 占位放在座面上，F1.3 `hero_lamps` 再替换。e2e `世界路径` 增加神社 `heroLoaded` 断言；`package.json` 的 `test:e2e` 改为 `PLAYWRIGHT_BROWSERS_PATH=${PLAYWRIGHT_BROWSERS_PATH:-.cache/ms-playwright}`，可用共享浏览器缓存覆盖。
+- 理由：来源单一、无缝过渡；逐步替换避免一次性大改；不另行安装浏览器副本。

@@ -15,7 +15,7 @@
 
 每件完成定义：`npm run check:hero` delivered +1；`gate` / `test:unit` / `build` / `check:bundle` 通过；三机位实机截图存 `docs/screenshots/hero_<name>_*.png`（隐藏 HUD）；渲染图自行审并写明与日漫背景的差距；`manifest.json`、`docs/ASSETS.md` 登记；源码在 `assets-src/hero_<name>/` 且 `assets-src/rebuild.sh` 一条命令可重建。
 
-- [ ] **F1.1** `hero_torii_steps`：下鸟居 z=-163、18 级石阶（高度 = `pathElevation`）、两侧石灯笼座、过渡与平台 y=6.6、上鸟居 z=-198.5 ×0.82、小社殿 z≈-208.4 与注连绳；`buildShrine` 占位视觉拆进 `stand`，地形用 `ridgeProfile/ridgeHeight` 合并神社与山坡接缝；e2e 神社断言 `heroLoaded` 含 `shrine`。
+- [x] **F1.1** `hero_torii_steps`：下鸟居 z=-163、18 级石阶（高度 = `pathElevation`）、两侧石灯笼座、过渡与平台 y=6.6、上鸟居 z=-198.5 ×0.82、小社殿 z≈-208.4 与注连绳；`buildShrine` 占位视觉拆进 `stand`，地形用 `ridgeProfile/ridgeHeight` 合并神社与山坡接缝；e2e 神社断言 `heroLoaded` 含 `shrine`。已完成：`check:hero` delivered=2；4 张实机截图 `docs/screenshots/hero_torii_steps_*.png`（真机 Metal 56–60 fps）；自审差距见提交说明与 `CONTACT_SHEET.md`。
 - [ ] **F1.2** `hero_castle`：正立面朝南 z=-292、主体与四角圆塔、中央主塔、≥20 扇窗（部分暗）、正门台阶、屋顶女儿墙、庭院地面/院门/石灯；`buildCastle` 拆 `stand`；e2e 古堡断言 `heroLoaded` 含 `castle`。
 - [ ] **F1.3** `hero_lamps` + 加载器：GLB 石灯笼（自发光灯窗）；`src/core/chunks.ts` 位置表（桥两端、石阶两侧、神社、庭院），`chunkWorld.ts` 克隆实例替换 `lantern()` 占位；单测覆盖位置表（数量、落点高度、不占走廊）。
 - [ ] **F1.4** `hero_shop_akari`：门面只替换视觉（占位视觉进 `stand`，碰撞矩形不变，不做互动）；三机位截图。

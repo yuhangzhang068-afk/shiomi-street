@@ -43,10 +43,10 @@ PLAYWRIGHT_BROWSERS_PATH=$HOME/Library/Caches/ms-playwright npm run test:e2e   #
 
 ## 2c. 建模管线（日漫风）
 
-- 共享库 `assets-src/_lib/hero.py`：`Model` / `Part` / `Outline`、`box / prism / revolve / grid / strip_x / roof`、焊接倒角、描边外壳、导出与 EEVEE 卡通预览；`assets-src/_lib/paint.py`：手绘贴图（`ashlar / flagstones / tiles / wood / plaster / lacquer / mottle`）。
+- 共享库 `assets-src/_lib/hero.py`：`Model` / `Part` / `Outline`、`box / prism / revolve / grid / strip_x / roof`、焊接倒角、描边外壳、导出与 EEVEE 卡通预览；`roof()` 的 `ridge` 沿 x（0 = 攒尖，2a = 两坡），中心参数 `cx/cz` 必须传；`assets-src/_lib/paint.py`：手绘贴图（`ashlar / flagstones / tiles / wood / plaster / lacquer / mottle`）。
 - 资产目录 `assets-src/hero_<名字>/`：`build_<名字>.py` + `make_tex.py` + `tex_web/`；输出 `public/models/hero/hero_<名字>.glb`。
 - 一条命令：`assets-src/rebuild.sh hero_<名字>`（导出）或 `assets-src/rebuild.sh hero_<名字> preview`（6 角度预览到 `out/`）。
-- 导出后：把 `HERO_STATS` 打印的三角面（总数与主/外壳）和包围盒写进 `manifest.json`，跑 `npm run check:hero`（实测比对）。GLB 里只能有 baseColor 贴图 + 自发光（强度 1–3）+ 顶点色，材质单面，名字别撞人形词。
+- 导出后：把 `HERO_STATS` 打印的三角面（总数与主/外壳）和包围盒写进 `manifest.json`，跑 `npm run check:hero`（实测比对）。`manifest.json` 的 bbox 必须用 check 实测值（有的轴与 HERO_STATS 差 1–2 mm）。GLB 里只能有 baseColor 贴图 + 自发光（强度 1–3）+ 顶点色，材质单面，名字别撞人形词。
 - 截图：`scripts/shots/<名字>.json` 配机位 → `node scripts/hero-shots.mjs scripts/shots/<名字>.json docs/screenshots`；评审包：`node scripts/review-pack.mjs <名字> scripts/shots/hero_<名字>.json "docs/screenshots/hero_<名字>_render_*.png"`（生成 `docs/review/gaes_pack/<名字>/` + `READY`）。
 - 注意：`export_keep_originals` 只在 `AUTO` 格式下生效，与 `WEBP` 同用会导出 1×1 占位图；Blender 导入会生成 `__pycache__`（已 gitignore）。
 
@@ -76,6 +76,7 @@ PLAYWRIGHT_BROWSERS_PATH=$HOME/Library/Caches/ms-playwright npm run test:e2e   #
 
 - `npm` 不在默认 PATH：必须先 `export PATH=/usr/local/bin:$PATH`。
 - e2e 与 `vite preview` 端口 4317；跑 e2e 时别同时起 preview。
+- `scripts/hero-shots.mjs` 用 `vite preview` 读 `dist/`：改了 GLB 或源码后先 `npm run build` 再截图，否则拍到的仍是旧构建（本次屋顶修正后踩过一次）。
 - `src/` 单文件 ≤ 500 行（`check:lines`），`chunkWorld.ts` 已 411 行：新逻辑放 `chunkBuilder.ts` 或新文件。
 - `prettier --check .` 覆盖全仓库（含 md/json）：写完文件跑 `npx prettier --write <file>`。
 - `privacy-scan` 会扫所有入库文本：文档里不要出现指向本机用户目录的绝对路径、邮箱、未白名单 URL。

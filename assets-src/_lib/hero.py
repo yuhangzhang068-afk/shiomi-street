@@ -253,21 +253,22 @@ def strip_x(t, zs, xa, xb, ya_fn, yb_fn, normal, color=None, hull=None, tile=3.0
 
 def roof(t, cx, y0, cz, a, b, h, ridge=0.0, thick=0.18, curve=0.55, lift=0.0, nu=12, nv=8,
          tile=1.0, color=None, gable=False):
-    """和式坡屋顶：平面半宽 a（x）、半深 b（z），檐口高 y0，脊高 h，脊长 ridge（0 = 四坡攒尖，2b = 悬山两坡）。
+    """和式坡屋顶：平面半宽 a（x）、半深 b（z），檐口高 y0，脊高 h，脊长 ridge（沿 x；0 = 四坡攒尖，2a = 悬山两坡）。
     曲线：curve 越小檐口越平、屋脊越陡（凹曲面）；lift 为檐角上翘量；gable 时两端竖直。返回 (上面, 底面, 檐口立面)。"""
-    rz = min(ridge / 2, b)
-    reach = max(1e-6, b - rz)
+    rx = min(ridge / 2, a)
+    reach = max(1e-6, a - rx)
 
     def height(x, z):
-        s = 1.0 - max(abs(x) / a, max(0.0, abs(z) - rz) / reach)
+        dx, dz = abs(x - cx), abs(z - cz)
+        s = 1.0 - max(max(0.0, dx - rx) / reach, dz / b)
         s = max(0.0, s)
         y = h * (curve * s + (1 - curve) * s * s)
         if lift > 0 and not gable:
-            cx_ = max(0.0, (abs(x) / a - 0.55) / 0.45)
-            cz_ = max(0.0, (abs(z) / b - 0.55) / 0.45)
+            cx_ = max(0.0, (dx / a - 0.55) / 0.45)
+            cz_ = max(0.0, (dz / b - 0.55) / 0.45)
             y += lift * cx_ * cx_ * cz_ * cz_
         elif lift > 0:
-            cx_ = max(0.0, (abs(x) / a - 0.55) / 0.45)
+            cx_ = max(0.0, (dx / a - 0.55) / 0.45)
             y += lift * cx_ * cx_
         return y
 

@@ -1,6 +1,6 @@
 # HANDOFF · 如何恢复（环境、命令、坑、脚本用途）
 
-> 接手顺序见 `_briefs/standards/10_长程执行手册与接力协议.md` §2：读标准 → 读 `NEXT_ACTION.md` / `PLAN.md` / `PROGRESS.md` 末 80 行 / `git log -20` → 跑闸门 → 从 `NEXT_ACTION.md` 继续，不向作者提问。
+> 接手顺序见 `_briefs/standards/10_长程执行手册与接力协议.md` §2：读标准 → 读 `NEXT_ACTION.md` / `PLAN.md` / 末 80 行 / `git log -20` → 跑闸门 → 从 `NEXT_ACTION.md` 继续，不向作者提问。
 > 本仓库是**汐见街唯一的执行窗口**；ET Lab 在另一个窗口，不要碰。
 
 ## 1. 环境

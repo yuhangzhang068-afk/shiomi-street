@@ -4,8 +4,7 @@ import { streetAudio } from '../audio/streetAudio';
 import { stepNightBlend, lightingValues } from '../core/daynight';
 import { t } from '../core/i18n';
 import { defaultJournal, readJournal } from '../core/journal';
-import { actionForCode, keyLabel, padToInput } from '../core/input';
-import type { Action } from '../core/input';
+import { actionForCode, keyLabel, padToInput, type Action } from '../core/input';
 import { floorHeight, stepMovement } from '../core/movement';
 import { defaultSave, readSave } from '../core/save';
 import type { Weather } from '../core/weather';
@@ -29,6 +28,7 @@ import { auditScene } from '../world/sceneAudit';
 import { createHalos } from './halos';
 import { glassRain } from '../world/surfaces';
 import { createInteriorLamp, setupLighting } from './lighting';
+import { createAtmosphereRig } from './atmosphereRig';
 import { createSky } from './sky';
 import { createSettingsApplier } from './settingsApply';
 import { StreetHub } from './streetHub';
@@ -103,7 +103,7 @@ export async function boot(): Promise<void> {
     });
   hud.setLoadingProgress(62, 'zh');
   const sky = createSky(nightUniform);
-  scene.add(sky);
+  scene.add(sky.mesh);
   loadEnvironment(scene, renderer);
   // Bloom 后处理按需分块：不占首屏包，加载失败时直接退回 renderer.render。
   void import('./postfx')
@@ -141,6 +141,7 @@ export async function boot(): Promise<void> {
   const canvas = renderer.domElement;
   const mini = byId<HTMLCanvasElement>('mini');
   const ambient = streetAudio();
+  const airRig = createAtmosphereRig({ sky, lighting, renderer, ambient });
   let collectedField: CollectibleField | null = null;
   function persist(): void {
     persistGame({ storage, hub, camera, night, minutes: clock.minutes(), yaw, pitch, visited });
@@ -418,7 +419,6 @@ export async function boot(): Promise<void> {
       pitch = THREE.MathUtils.clamp(pitch + lookY * dt * 1.45 * sens, -1.28, 1.31);
     }
     camera.rotation.set(pitch, yaw, 0);
-    sky.position.copy(camera.position);
     world.updateDetail(camera.position.z);
     cycle.update(dt);
     collectedField?.animate(time, hub.settings.reduceMotion);
@@ -428,7 +428,7 @@ export async function boot(): Promise<void> {
     chunkWorld?.update(camera.position.z, time, blend);
     traces.update(time, dt, blend);
     halos.material.opacity = lightingValues(blend).haloOpacity;
-    lighting.update(blend, camera.position.z, yaw, renderer);
+    airRig.frame(camera, blend, yaw, postfx);
     halos.aim(camera, world.warmPoints);
     const rainGoal = hub.weather === 'rain' ? 1 : 0;
     rainBlend += (rainGoal - rainBlend) * Math.min(1, dt * 1.6);
@@ -472,6 +472,7 @@ export async function boot(): Promise<void> {
     chunks: () =>
       chunkWorld?.status() ?? { loaded: ['street'], fallback: [], heroLoaded: [], toonMeshes: 0, heroLamps: false },
     humanoids: () => auditScene(scene).humanoids,
+    sound: () => ambient.state(),
     state: () => ({
       yaw,
       pitch,

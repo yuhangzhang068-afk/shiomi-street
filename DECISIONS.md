@@ -123,3 +123,21 @@
 - 情形：`hero_lamps` 是单体石灯笼而非分段资产，需要判定在桥头/神社/山坡多处的落点；原地在 `buildShrine`/`buildHillside` 里直接写 `lantern()` 占位，位置散落且山坡灯实际全部落在右侧（`z % 8 === 0` 对 z=-214-4k 永不成立），灯位 x 偏移 2.0 落在可行走走廊（半宽 2.2）内。
 - 决定：在 `src/core/chunks.ts` 增加 `LampSpot` 与 `lampSpots(chunk)` 纯函数作为唯一位置表：桥两端柱顶 4 盏（×0.62）、神社灯座 18 盏（座面高度）、山坡 12 盏（左右交替，偏移 2.35，y=脚下高度-0.2 嵌入坡肩），全部在可行走走廊外；`src/world/heroLamps.ts`（`HeroLamps`）加载一次后把模板网格卡通化，按分段生成 `InstancedMesh` 并随距离开关描边，`chunkWorld.ts` 用其替换占位灯笼组并移除占位；`ChunkStatus`/QA 增加 `heroLamps`，e2e 断言其变为 true；`tests/unit/chunks.test.ts` 覆盖数量、落点高度与 `isWalkable === false`。
 - 理由：位置表纯函数可单测且与渲染解耦；实例化避免 34 盏 × 多材质产生上百 draw call；修正山坡灯单侧/占道问题。
+
+## D-021 F2 区域过渡：12 通道 z 连续曲线（关键帧 smoothstep），按指令交付 3 条 20 秒录屏
+
+- 情形：`FORM_PLAN.md` 把 F2 写成 4 个过渡段（街→桥、桥→鸟居、石阶→神社、神社→古堡）各录 1 条；12-21 窗口指令与 `NEXT_ACTION.md` 指定 3 段（街→桥、桥→鸟居、石阶→古堡）+ 20 秒录屏 + 3 张 vista，并要求完成后停下交作者看审美，不再做商店与其余资产。
+- 决定：新增 `src/core/atmosphere.ts` 以 12 个通道（天冷暖/天深邃/潮雾幕/雾密度/雾冷暖/半球光/太阳/饱和/曝光/Bloom/风/雨）沿 z 关键帧（-84 街、-116/-140 桥、-172/-196 神社、-224/-234 山坡、-258 古堡）做 smoothstep 插值；`src/engine/atmosphereRig.ts` 每帧只采样一次并同步喂给 `sky`/`lighting`/曝光/`postfx`/`streetAudio.setAtmosphere`，不在任何 chunk 边界切表；音频只在现有 street/rain 混音层调 `wind`/`rain` 倍率（0.01 量化），不新增音源或系统。录屏按指令交付 3 条、分段以窗口指令为准（原“石阶→神社”并入片 2 后段与片 3 起点，偏差记入 `PLAN.md` F2 与 `REPORT.md` §5）；`FORM_PLAN.md` F2 的 4 段表述暂不改，等作者在检查点一并裁定是否修订。
+- 理由：北极星是“区域过渡自然”；连续 z 函数 + 同帧单次采样能从根上去掉边界跳变；声音在既有层上做倍数改动风险最小。
+
+## D-022 F2 取证脚本：headless QA 采样、SSIM 裁切校准、突变帧重录、片 3 起点绕开社殿
+
+- 情形：现有 `milestone-playtest.mjs` / `screenshots.mjs` 面向截图与通用走查，没有逐 100 ms 采样大气/声增益与成片完整性检测；Playwright raw 录屏起录时刻与按键时刻有 0.1–0.5 s 漂移且偶发单帧黑帧；社殿占神社平台中线且无碰撞，沿中线从 -205 起步镜头会穿窗。
+- 决定：新增 `scripts/f2-transition.mjs`（headless Chromium，`channel: 'chromium'`，Metal，隐藏 HUD，自起 `vite preview` 4347）：每 ~100 ms 读 `streetQA()` 记录 z/偏航/12 通道/`wind`/`rainGain`/人物/回落，按阈值（坡度 < 0.12、100 ms 步进 < 0.045、转向 < 0.08、声音失配 0）判定；raw 录屏用起始截图做 SSIM 候选扫描（0.1 s 步长，取 SSIM ≥ 0.85 的最晚时刻再提前 0.1 s）粗裁，再统一编码 20 秒 VP9；成片用 ffmpeg 场景分（> 0.25）检测单帧突变并自动重录最多 3 次；片 3 改从神社平台北端 z=-211.9（社殿背后）起步，沿山坡用 QA `teleport(x, z, yaw)`（位置传当前值，只改偏航跟切线）模拟转向；`vista_castle` 机位由 -274 退到 -264 以收进塔顶。社殿占中线与无碰撞不在本次范围，不修改，记入 `docs/KNOWN_ISSUES.md` 并在 `REPORT.md` §5 明示。
+- 理由：连续性验收需要可复核的量化数据与干净成片；不改世界几何避免把 F2 扩成布局改动；QA 传送仅用于镜头转向且每次约 100 ms 小步，已在报告披露。
+
+## D-023 F2 交付的仓库卫生：证据只留一层目录、根目录不新开文档、F1.4 WIP 保持 stash 不动
+
+- 情形：`scripts/privacy-scan.mjs` 的自产素材白名单只允许 `docs/evidence/<一层>/<文件>`，`docs/evidence/f2/before/*.png` 会被判 WARN；SOP 要求根目录不新开说明文档（`PROGRESS.md` 已删，不恢复）；F1.4 商店改动的 `stash@{0}` 属于暂停中的支线。
+- 决定：对比基线截图迁出跟踪目录到已忽略的 `.cache/f2-before/`，探针脚本留在 `.cache/`；F2 报告写在 `docs/evidence/f2/REPORT.md`；`FORM_PLAN.md` 仅做 prettier 格式化随本次提交，不改语义；不执行 `git stash pop/drop`，`stash@{0}` 保持原样；本次提交只按路径 `git add`，不推送、不绕钩子。
+- 理由：遵守隐私扫描与 SOP 文档收敛，避免误删作者/上一窗口的未完成工作。

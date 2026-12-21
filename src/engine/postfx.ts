@@ -1,12 +1,15 @@
 // 借用 postprocessing（pmndrs，MIT）做 Bloom 与日漫风调色：灯笼、窗光与古堡暖窗在雨夜里发光，
 // 阴影偏紫、高光偏橙、饱和度略提（参数来自 world/toonPalette，06 号美术方向 §2.4）。
+// F2 起按 z 向大气曲线微调 Bloom 强度、饱和度与冷暖（区域过渡）。
 import * as THREE from 'three';
 import { BlendFunction, BloomEffect, Effect, EffectComposer, EffectPass, RenderPass } from 'postprocessing';
+import type { Atmosphere } from '../core/atmosphere';
 import { BLOOM, GRADE } from '../world/toonStyle';
 
 export interface PostFX {
   render(delta: number): void;
   setSize(width: number, height: number): void;
+  update(air: Atmosphere): void;
 }
 
 // 在线性 HDR 空间里做：先提饱和，再按亮度把阴影推向紫、高光推向橙。
@@ -22,7 +25,22 @@ void mainImage(const in vec4 inputColor,const in vec2 uv,out vec4 outputColor){
 	outputColor=vec4(c,inputColor.a);
 }`;
 
+// 冷（warm=-1）与暖（warm=+1）两端的调色乘数。
+const SHADOW_COOL = [0.86, 0.92, 1.24] as const;
+const SHADOW_WARM = [0.98, 0.88, 1.18] as const;
+const HIGH_COOL = [1.04, 1.05, 0.98] as const;
+const HIGH_WARM = [1.15, 1.0, 0.8] as const;
+
 const tint = (rgb: readonly [number, number, number]): THREE.Uniform => new THREE.Uniform(new THREE.Vector3(...rgb));
+
+function mixWarm(out: THREE.Vector3, warm: number, cool: readonly number[], hot: readonly number[]): void {
+  const k = (Math.max(-1, Math.min(1, warm)) + 1) / 2;
+  out.set(
+    cool[0]! + (hot[0]! - cool[0]!) * k,
+    cool[1]! + (hot[1]! - cool[1]!) * k,
+    cool[2]! + (hot[2]! - cool[2]!) * k
+  );
+}
 
 export function createPostFX(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): PostFX | null {
   try {
@@ -35,12 +53,15 @@ export function createPostFX(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
       radius: BLOOM.radius,
       mipmapBlur: true,
     });
+    const uSat = new THREE.Uniform<number>(GRADE.saturation);
+    const uShadowTint = tint(GRADE.shadowTint);
+    const uHighlightTint = tint(GRADE.highlightTint);
     const grade = new Effect('ToonGrade', GRADE_SHADER, {
       blendFunction: BlendFunction.NORMAL,
       uniforms: new Map<string, THREE.Uniform>([
-        ['uSaturation', new THREE.Uniform(GRADE.saturation)],
-        ['uShadowTint', tint(GRADE.shadowTint)],
-        ['uHighlightTint', tint(GRADE.highlightTint)],
+        ['uSaturation', uSat],
+        ['uShadowTint', uShadowTint],
+        ['uHighlightTint', uHighlightTint],
         ['uStrength', new THREE.Uniform(GRADE.strength)],
         ['uShadowMax', new THREE.Uniform(GRADE.shadowMax)],
         ['uHighlightMin', new THREE.Uniform(GRADE.highlightMin)],
@@ -50,6 +71,12 @@ export function createPostFX(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
     return {
       render: (delta: number) => composer.render(delta),
       setSize: (width: number, height: number) => composer.setSize(width, height),
+      update: (air: Atmosphere) => {
+        bloom.intensity = BLOOM.intensity * air.bloom;
+        uSat.value = GRADE.saturation * air.sat;
+        mixWarm(uShadowTint.value as THREE.Vector3, air.skyWarm, SHADOW_COOL, SHADOW_WARM);
+        mixWarm(uHighlightTint.value as THREE.Vector3, air.skyWarm, HIGH_COOL, HIGH_WARM);
+      },
     };
   } catch {
     return null;

@@ -26,9 +26,11 @@
 
 四段：街→桥、桥→鸟居、石阶→神社、神社→古堡。光线、雾、天空、色调、环境声随 z 连续渐变，无加载缝、无突然跳变、无穿帮；不新增声音系统，只在现有音频/灯光/天空/调色层上调。
 
-- [ ] **F2.1** 分段参数化：按 z 插值的灯光/雾/天空/色调曲线（在 `lighting.ts`、`sky.ts`、`postfx.ts` 现有接口上扩展），chunk 边界处连续。
-- [ ] **F2.2** 环境声随区域淡入淡出（在 `streetAudio.ts` 现有层上按 z 调 gain）。
-- [ ] **F2.3** 每段 20 秒漫步录屏（4 条）存 `docs/evidence/f2/`，逐段自查无加载缝/跳变并记录；**Claude 复核录屏**。
+> 执行偏差（D-021）：按 12-21 窗口指令改为 3 段录屏（街→桥、桥→鸟居、石阶→古堡）；片 3 起点在神社平台北端（社殿背后 z=-211.9）。
+
+- [x] **F2.1** 分段参数化：按 z 插值的灯光/雾/天空/色调曲线（在 `lighting.ts`、`sky.ts`、`postfx.ts` 现有接口上扩展），chunk 边界处连续。已完成：新增 `src/core/atmosphere.ts`（12 通道 × 5 组关键帧，相邻关键帧 smoothstep、关键帧处斜率为 0、全程 C1 连续）+ `src/engine/atmosphereRig.ts`（每帧同一 z 采样喂给 sky/lighting/exposure/postfx/audio）；`tests/unit/atmosphere.test.ts` 8 条；四条 chunk 边界跨边界审计步进 ≤ 0.0147、坡度 ≤ 0.0593（`docs/evidence/f2/f2-report.json`）。
+- [x] **F2.2** 环境声随区域淡入淡出（在 `streetAudio.ts` 现有层上按 z 调 gain）。已完成：只在现有 street/rain 混音层上加 `wind`/`rain` 倍率（0.01 量化），不新增音源与系统；三条录屏逐样本核对 `wind`/`rainGain` 与大气曲线量化值失配 0；原混音分支单测保持通过。
+- [>] **F2.3** 每段 20 秒漫步录屏（4 条；按指令实际交付 3 条：街→桥、桥→鸟居、石阶→古堡）存 `docs/evidence/f2/`，逐段自查无加载缝/跳变并记录；**Claude 复核录屏**。已交付 3 条 20 秒 VP9 录屏（三条首录 0 突变帧、0 黑帧、最大步进 ≤ 0.0254/100 ms、最大坡度 ≤ 0.0906/m、无人物/无占位回落）+ 3 张 vista + `REPORT.md`；**待作者审美检查点**（`AUTHOR_FACTS.md` B-4），通过前不做商店与其余资产；不够好之处见 `docs/evidence/f2/REPORT.md` §5。
 
 ## F3 · 展示物
 

@@ -1,5 +1,8 @@
 // QA 测量接口：只在 URL 带 ?qa 时暴露，生产页面默认不挂载。
 import type * as THREE from 'three';
+import type { StreetAudio } from '../audio/streetAudio';
+import { atmosphereAt } from '../core/atmosphere';
+import type { Atmosphere } from '../core/atmosphere';
 import type { ChunkId } from '../core/chunks';
 import type { Settings } from '../core/settings';
 import type { JournalEntry } from '../core/journal';
@@ -51,6 +54,8 @@ export interface QaState {
   scene: string;
   chunks: QaChunks;
   humanoids: number;
+  atmosphere: Atmosphere;
+  sound: ReturnType<StreetAudio['state']>;
 }
 
 export type QaTeleport = (x: number, z: number, yaw?: number) => void;
@@ -90,6 +95,7 @@ export interface QaSources {
   scene(): string;
   chunks(): QaChunks;
   humanoids(): number;
+  sound(): ReturnType<StreetAudio['state']>;
 }
 
 export function installQa(src: QaSources): void {
@@ -137,6 +143,8 @@ export function installQa(src: QaSources): void {
         scene: src.scene(),
         chunks: src.chunks(),
         humanoids: src.humanoids(),
+        atmosphere: atmosphereAt(src.camera.position.z),
+        sound: src.sound(),
       };
     },
     { teleport: src.teleport }

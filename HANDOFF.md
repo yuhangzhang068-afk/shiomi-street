@@ -61,16 +61,17 @@ PLAYWRIGHT_BROWSERS_PATH=$HOME/Library/Caches/ms-playwright npm run test:e2e   #
 
 ## 4. 脚本用途
 
-| 脚本                             | 用途                                                                                                                                   |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `scripts/check-hero.mjs`         | hero manifest 校验（解析 GLB 实测三角面/包围盒/贴图/许可证）                                                                           |
-| `scripts/optimize-gltf.mjs`      | gltf-transform weld/dedup/prune，输出 `docs/evidence/v2/gltf-transform.json`                                                           |
-| `scripts/path-walk.mjs`          | 自动走通世界路径（奔跑档）                                                                                                             |
-| `scripts/screenshots.mjs`        | 重拍 `docs/screenshots` 功能截图                                                                                                       |
-| `scripts/milestone-playtest.mjs` | 真机取证 + 三张 vista                                                                                                                  |
-| `scripts/privacy-scan.mjs`       | 入库文件的隐私/素材扫描（自产素材白名单在文件里）                                                                                      |
-| `scripts/borrow_check.py`        | 借用台账硬指标                                                                                                                         |
-| `scripts/hero-shots.mjs`         | 实机截图（有头 Chromium + Metal）：`node scripts/hero-shots.mjs scripts/shots/<资产>.json docs/screenshots`；机位表在 `scripts/shots/` |
+| 脚本                             | 用途                                                                                                                                                                                                                                    |
+| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scripts/check-hero.mjs`         | hero manifest 校验（解析 GLB 实测三角面/包围盒/贴图/许可证）                                                                                                                                                                            |
+| `scripts/optimize-gltf.mjs`      | gltf-transform weld/dedup/prune，输出 `docs/evidence/v2/gltf-transform.json`                                                                                                                                                            |
+| `scripts/path-walk.mjs`          | 自动走通世界路径（奔跑档）                                                                                                                                                                                                              |
+| `scripts/screenshots.mjs`        | 重拍 `docs/screenshots` 功能截图                                                                                                                                                                                                        |
+| `scripts/milestone-playtest.mjs` | 真机取证 + 三张 vista                                                                                                                                                                                                                   |
+| `scripts/privacy-scan.mjs`       | 入库文件的隐私/素材扫描（自产素材白名单在文件里）                                                                                                                                                                                       |
+| `scripts/borrow_check.py`        | 借用台账硬指标                                                                                                                                                                                                                          |
+| `scripts/hero-shots.mjs`         | 实机截图（有头 Chromium + Metal）：`node scripts/hero-shots.mjs scripts/shots/<资产>.json docs/screenshots`；机位表在 `scripts/shots/`                                                                                                  |
+| `scripts/f2-transition.mjs`      | F2 过渡取证（headless Chromium，`channel: 'chromium'`，Metal）：录 3 条 20 秒漫步 + 3 张 vista 到 `docs/evidence/f2/`，逐 100 ms 读 QA 审计连续性，自动 SSIM 裁切对齐与突变帧重录；先 `npm run build` 并确保 `ffmpeg`/`ffprobe` 在 PATH |
 
 ## 5. 已知的坑
 
@@ -82,8 +83,10 @@ PLAYWRIGHT_BROWSERS_PATH=$HOME/Library/Caches/ms-playwright npm run test:e2e   #
 - `privacy-scan` 会扫所有入库文本：文档里不要出现指向本机用户目录的绝对路径、邮箱、未白名单 URL。
 - `assets-src/*/tex/`（PNG 原图）不入库，只入库 `tex_web/*.webp`。
 - Blender 导出用 `export_image_format="WEBP"`；`bpy.ops.export_scene.gltf` 参数不认时脚本会自动去掉该参数重试。
+- `scripts/f2-transition.mjs` 需先把 `$HOME/CreativeStudio/bin` 加进 PATH（ffmpeg/ffprobe）且先 `npm run build`；自起 `vite preview` 4347，别与 e2e 的 4317 冲突；raw 录屏留在 `.cache/f2-video/`（已 gitignore）。
+- `privacy-scan` 的自产素材白名单只允许 `docs/evidence/<一层>/<文件>`：证据子目录（如 `before/`）会被判 WARN，对比基线放 `.cache/`。
 
 ## 6. 评审通道
 
 - 北极星是漫步式场景（`FORM_PLAN.md`）：每件 hero 资产交付后出三机位截图 + 6 角度渲染，自审并写明与日漫背景的差距，作者看一眼说“可以/要改哪里”。
-- 区域过渡四段录屏交 Claude 复核；本窗口不自评自过。
+- 区域过渡三条录屏 + 三张 vista 交作者审美检查点（`docs/evidence/f2/REPORT.md`；原 Claude 复核槽位按 12-21 指令改为作者看审美，D-021），通过前不做商店与其余资产；本窗口不自评自过。

@@ -1,5 +1,5 @@
 // 位置 → 地段名 / 店铺归属 / 门牌号。
-import { chunkAt } from './chunks';
+import { chunkAt, isOnVistaDeck } from './chunks';
 import type { Shop } from './types';
 
 export interface District {
@@ -20,7 +20,10 @@ export function distanceFromSouth(z: number): number {
   return 100 - z;
 }
 
-export function districtFor(z: number): District {
+export function districtFor(z: number, x = 0): District {
+  if (x > 8.5 && isOnVistaDeck(x, z)) {
+    return { name: '汐见观景台', nameEn: 'Shiomi Vista Deck', maxDistance: Infinity };
+  }
   if (z < -100) {
     const chunk = chunkAt(z);
     return { name: chunk.label.zh, nameEn: chunk.label.en, maxDistance: Infinity };

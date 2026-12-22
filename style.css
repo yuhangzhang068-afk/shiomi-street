@@ -1138,3 +1138,39 @@ body.contrast .vignette {
   font-family: 'ZCOOL XiaoWei', 'Noto Sans SC', serif;
   letter-spacing: 0.06em;
 }
+
+#vista-ui {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  padding: 5px 7px;
+  background: #17272be6;
+  border: 1px solid #f6e5cc4a;
+  border-radius: 999px;
+  font:
+    600 12px/1 'Noto Sans SC',
+    sans-serif;
+  color: #fff1d9;
+  z-index: 20;
+  pointer-events: auto;
+  backdrop-filter: blur(6px);
+}
+#vista-ui button {
+  border: 0;
+  border-radius: 999px;
+  padding: 6px 11px;
+  background: transparent;
+  color: #d8ccb9;
+  cursor: pointer;
+}
+#vista-ui button.on {
+  background: #f4dfbb38;
+  color: #fff8e8;
+}
+#vista-ui button[aria-pressed='true'] {
+  background: #f4dfbb;
+  color: #262321;
+}

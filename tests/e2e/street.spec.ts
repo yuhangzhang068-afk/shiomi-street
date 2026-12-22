@@ -295,6 +295,35 @@ test('世界路径：chunks 按需加载并回退占位，无人类模型，可�
   await expect.poll(async () => (await readQa(page)).chunks.loaded).not.toContain('castle');
 });
 
+test('F3 神社碰撞与观景台：社殿拦路但可绕行，观景台可切换日出/日落与静候', async ({ page }) => {
+  await openGame(page);
+  await startWalk(page);
+  // 神社平台：从社殿正南向前走会被碰撞盒挡住，不会穿进社殿内部（z < -206.52）
+  await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(0, -203.5, 0));
+  await page.keyboard.down('KeyW');
+  await page.waitForTimeout(1600);
+  await page.keyboard.up('KeyW');
+  const blocked = await readQa(page);
+  expect(blocked.z).toBeGreaterThan(-206.4);
+  // 从东侧通道（x=3.55）按住 Shift+W 可顺利绕过社殿南沿（-206.52）并进入侧道
+  await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(3.55, -205.5, 0));
+  await page.keyboard.down('ShiftLeft');
+  await page.keyboard.down('KeyW');
+  await expect.poll(async () => (await readQa(page)).z, { timeout: 35_000 }).toBeLessThan(-208.5);
+  await page.keyboard.up('KeyW');
+  await page.keyboard.up('ShiftLeft');
+  // 传送到汐见观景台：地段名更新、时段控件可见、日出/日落一键切换与静候开关可用
+  await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(18, -254, -1.8));
+  await expect.poll(async () => (await readQa(page)).location).toBe('汐见观景台');
+  await expect(page.locator('#vista-ui')).toBeVisible();
+  await page.locator('#vista-ui [data-vista="sunrise"]').click();
+  await expect.poll(async () => (await readQa(page)).night).toBe(false);
+  await page.locator('#vista-ui [data-vista="sunset"]').click();
+  await expect.poll(async () => (await readQa(page)).night).toBe(true);
+  await page.locator('#vista-ui [data-vista="wait"]').click();
+  await expect(page.locator('#vista-ui [data-vista="wait"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('触屏：移动端显示双摇杆与奔跑键，拖动左摇杆前进并实时更新位置', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   const page = await context.newPage();

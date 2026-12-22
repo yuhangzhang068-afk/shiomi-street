@@ -4,12 +4,13 @@
 import * as THREE from 'three';
 import { BlendFunction, BloomEffect, Effect, EffectComposer, EffectPass, RenderPass } from 'postprocessing';
 import type { Atmosphere } from '../core/atmosphere';
+import type { SolarState } from '../core/vista';
 import { BLOOM, GRADE } from '../world/toonStyle';
 
 export interface PostFX {
   render(delta: number): void;
   setSize(width: number, height: number): void;
-  update(air: Atmosphere): void;
+  update(air: Atmosphere, solar?: SolarState): void;
 }
 
 // 在线性 HDR 空间里做：先提饱和，再按亮度把阴影推向紫、高光推向橙。
@@ -71,11 +72,15 @@ export function createPostFX(renderer: THREE.WebGLRenderer, scene: THREE.Scene, 
     return {
       render: (delta: number) => composer.render(delta),
       setSize: (width: number, height: number) => composer.setSize(width, height),
-      update: (air: Atmosphere) => {
-        bloom.intensity = BLOOM.intensity * air.bloom;
-        uSat.value = GRADE.saturation * air.sat;
-        mixWarm(uShadowTint.value as THREE.Vector3, air.skyWarm, SHADOW_COOL, SHADOW_WARM);
-        mixWarm(uHighlightTint.value as THREE.Vector3, air.skyWarm, HIGH_COOL, HIGH_WARM);
+      update: (air: Atmosphere, solar?: SolarState) => {
+        const golden = solar ? Math.min(1, solar.dawn + solar.dusk) : 0;
+        bloom.intensity = BLOOM.intensity * air.bloom * (1 + 0.16 * golden);
+        uSat.value = GRADE.saturation * air.sat * (1 + 0.08 * golden);
+        const warmShift = solar
+          ? Math.max(-1, Math.min(1, air.skyWarm + golden * 0.55 - solar.nightMix * 0.12))
+          : air.skyWarm;
+        mixWarm(uShadowTint.value as THREE.Vector3, warmShift, SHADOW_COOL, SHADOW_WARM);
+        mixWarm(uHighlightTint.value as THREE.Vector3, warmShift, HIGH_COOL, HIGH_WARM);
       },
     };
   } catch {

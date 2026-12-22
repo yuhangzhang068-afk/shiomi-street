@@ -27,7 +27,7 @@ export function createPlaceSync(deps: PlaceSyncDeps): { tick(): void; perf(): vo
   return {
     tick(): void {
       const { x, z } = camera.position;
-      const district = districtFor(z);
+      const district = districtFor(z, x);
       const shop = shopAt(shops, x, z);
       if (shop && !visited.has(shop.name)) {
         visited.add(shop.name);

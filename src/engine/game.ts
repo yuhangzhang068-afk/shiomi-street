@@ -11,7 +11,6 @@ import type { Weather } from '../core/weather';
 import { byId } from '../ui/dom';
 import { createHud } from '../ui/hud';
 import { applyDomLanguage } from '../ui/i18nDom';
-import { iconSvg } from '../ui/icons';
 import { closeSheet, isSheetOpen } from '../ui/sheets';
 import { shops } from '../world/catalog';
 import { buildCollectibles } from '../world/collectibles';
@@ -30,6 +29,8 @@ import { glassRain } from '../world/surfaces';
 import { createInteriorLamp, setupLighting } from './lighting';
 import { createAtmosphereRig } from './atmosphereRig';
 import { createSky } from './sky';
+import { bindSheetChrome, createVistaCtrl, initHeaderIcons, initRenderer } from './vistaCtrl';
+import { solarAt } from '../core/vista';
 import { createSettingsApplier } from './settingsApply';
 import { StreetHub } from './streetHub';
 import { bindStreetInput } from './inputBinding';
@@ -44,24 +45,9 @@ export async function boot(): Promise<void> {
   const bootStart = performance.now();
   const hud = createHud();
   hud.setLoadingProgress(8, 'zh');
-  byId('audio').innerHTML = iconSvg('mute');
-  byId('map-btn').innerHTML = iconSvg('map');
-  byId('journal-btn').innerHTML = iconSvg('book');
-  byId('help-btn').innerHTML = iconSvg('help');
-  byId('set-btn').innerHTML = iconSvg('gear');
-  byId('time-icon').innerHTML = iconSvg('moon');
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  byId('game').appendChild(renderer.domElement);
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-  renderer.shadowMap.autoUpdate = false;
-  renderer.info.autoReset = false;
+  initHeaderIcons();
+  const { renderer, camera } = initRenderer(byId('game'));
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(67, 1, 0.065, 260);
-  camera.rotation.order = 'YXZ';
   const storage = browserStorage();
   const restored = storage ? readSave(storage) : null;
   const initial = restored ?? defaultSave();
@@ -185,12 +171,16 @@ export async function boot(): Promise<void> {
   );
   hud.setLoadingProgress(74, 'zh');
   const clock = createWorldClock(initial.worldMinutes);
+  const vistaCtrl = createVistaCtrl(clock, (n) => {
+    night = n;
+    hud.setNight(n);
+  });
   const cycle = createWorldCycle(clock, hub, {
     hud,
     ambient,
     getNight: () => night,
-    setNight: (value) => {
-      night = value;
+    setNight: (v) => {
+      night = v;
     },
   });
   collectedField = buildCollectibles(scene, hub.collectibles);
@@ -254,25 +244,12 @@ export async function boot(): Promise<void> {
     hub.onSheetClosed();
     hud.setPrompt(null);
   }
-  byId('map-btn').addEventListener('click', () => openPanel('map'));
-  byId('journal-btn').addEventListener('click', () => openPanel('journal'));
-  byId('help-btn').addEventListener('click', () => openPanel('help'));
-  byId('set-btn').addEventListener('click', () => openPanel('settings'));
-  byId('close').addEventListener('click', closePanel);
-  byId('sheet').addEventListener('click', (e) => {
-    const el = e.target instanceof HTMLElement ? e.target : null;
-    if (el && byId('sheet-body').contains(el)) {
-      hub.onSheetClick(el);
-      return;
-    }
-    if (e.target === byId('sheet')) closePanel();
-  });
-  const onField = (e: Event): void => {
-    const el = e.target;
-    if (el instanceof HTMLInputElement || el instanceof HTMLSelectElement) hub.onSheetInput(el);
-  };
-  byId('sheet-body').addEventListener('input', onField);
-  byId('sheet-body').addEventListener('change', onField);
+  bindSheetChrome(
+    openPanel,
+    closePanel,
+    (el) => hub.onSheetClick(el),
+    (el) => hub.onSheetInput(el)
+  );
 
   function setTime(): void {
     night = !night;
@@ -420,15 +397,18 @@ export async function boot(): Promise<void> {
     }
     camera.rotation.set(pitch, yaw, 0);
     world.updateDetail(camera.position.z);
+    if (vistaCtrl.isWaiting()) clock.update(dt * 28);
     cycle.update(dt);
+    const solar = solarAt(clock.minutes());
+    vistaCtrl.sync(camera.position.x, camera.position.z, solar.preset);
     collectedField?.animate(time, hub.settings.reduceMotion);
     lightPool.update(camera);
     const blend = (nightUniform.value = stepNightBlend(nightUniform.value, night, dt));
     for (const u of world.groundMaterials) u.value = blend;
-    chunkWorld?.update(camera.position.z, time, blend);
+    chunkWorld?.update(camera.position.z, time, blend, solar);
     traces.update(time, dt, blend);
     halos.material.opacity = lightingValues(blend).haloOpacity;
-    airRig.frame(camera, blend, yaw, postfx);
+    airRig.frame(camera, blend, yaw, postfx, solar);
     halos.aim(camera, world.warmPoints);
     const rainGoal = hub.weather === 'rain' ? 1 : 0;
     rainBlend += (rainGoal - rainBlend) * Math.min(1, dt * 1.6);
@@ -458,6 +438,19 @@ export async function boot(): Promise<void> {
   }
 
   // QA 只暴露测量值；普通 URL 不挂载调试接口。
+  const stateSnap = () => ({
+    yaw,
+    pitch,
+    playing,
+    night,
+    nightBlend: nightUniform.value,
+    rainBlend,
+    fps: qualityState.measuredFPS,
+    ratio,
+    qualityTier: qualityState.qualityTier,
+    perfVisible,
+    bootMs,
+  });
   bindGameQa({
     camera,
     canvas,
@@ -473,25 +466,19 @@ export async function boot(): Promise<void> {
       chunkWorld?.status() ?? { loaded: ['street'], fallback: [], heroLoaded: [], toonMeshes: 0, heroLamps: false },
     humanoids: () => auditScene(scene).humanoids,
     sound: () => ambient.state(),
-    state: () => ({
-      yaw,
-      pitch,
-      playing,
-      night,
-      nightBlend: nightUniform.value,
-      rainBlend,
-      fps: qualityState.measuredFPS,
-      ratio,
-      qualityTier: qualityState.qualityTier,
-      perfVisible,
-      bootMs,
-    }),
+    state: stateSnap,
     teleport: (x, z, newYaw) => {
       camera.position.set(x, 1.69 + floorHeight(x, z), z);
       if (newYaw !== undefined) yaw = newYaw;
       camera.rotation.set(pitch, yaw, 0);
       placeSync.tick();
     },
+    setPitch: (p) => {
+      pitch = THREE.MathUtils.clamp(p, -1.28, 1.31);
+      camera.rotation.set(pitch, yaw, 0);
+    },
+    setVistaMode: (preset) => vistaCtrl.setPreset(preset),
+    setWait: (on) => vistaCtrl.setWait(on),
   });
 
   hud.setNight(night);

@@ -8,6 +8,7 @@ import type { Settings } from '../core/settings';
 import type { JournalEntry } from '../core/journal';
 import type { QualityTier } from '../core/performance';
 import type { Lang, Weather } from '../core/weather';
+import type { VistaPreset } from '../core/vista';
 import type { StreetHub } from './streetHub';
 
 export interface QaChunks {
@@ -62,7 +63,12 @@ export type QaTeleport = (x: number, z: number, yaw?: number) => void;
 
 declare global {
   interface Window {
-    streetQA?: (() => QaState) & { teleport: QaTeleport };
+    streetQA?: (() => QaState) & {
+      teleport: QaTeleport;
+      setPitch?: (pitch: number) => void;
+      setVistaMode?: (preset: VistaPreset) => void;
+      setWait?: (on: boolean) => void;
+    };
   }
 }
 
@@ -90,6 +96,9 @@ export interface QaSources {
     bootMs: number;
   };
   teleport(x: number, z: number, yaw?: number): void;
+  setPitch?(pitch: number): void;
+  setVistaMode?(preset: VistaPreset): void;
+  setWait?(on: boolean): void;
   worldMinutes(): number;
   shopOpen(): boolean;
   scene(): string;
@@ -147,6 +156,11 @@ export function installQa(src: QaSources): void {
         sound: src.sound(),
       };
     },
-    { teleport: src.teleport }
+    {
+      teleport: src.teleport,
+      ...(src.setPitch ? { setPitch: src.setPitch } : {}),
+      ...(src.setVistaMode ? { setVistaMode: src.setVistaMode } : {}),
+      ...(src.setWait ? { setWait: src.setWait } : {}),
+    }
   );
 }

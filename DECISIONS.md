@@ -141,3 +141,42 @@
 - 情形：`scripts/privacy-scan.mjs` 的自产素材白名单只允许 `docs/evidence/<一层>/<文件>`，`docs/evidence/f2/before/*.png` 会被判 WARN；SOP 要求根目录不新开说明文档（`PROGRESS.md` 已删，不恢复）；F1.4 商店改动的 `stash@{0}` 属于暂停中的支线。
 - 决定：对比基线截图迁出跟踪目录到已忽略的 `.cache/f2-before/`，探针脚本留在 `.cache/`；F2 报告写在 `docs/evidence/f2/REPORT.md`；`FORM_PLAN.md` 仅做 prettier 格式化随本次提交，不改语义；不执行 `git stash pop/drop`，`stash@{0}` 保持原样；本次提交只按路径 `git add`，不推送、不绕钩子。
 - 理由：遵守隐私扫描与 SOP 文档收敛，避免误删作者/上一窗口的未完成工作。
+
+## D-024 F3 去突现与闪烁：Bayer 互补抖动、滞回阈值 ≥15%、阴影 texel 对齐与近远裁剪面调整
+
+- 情形：作者看过 F2 后反馈出街景色突现、偶发闪烁；排查定位出 chunk 硬加载（35 m 过晚）、`detail`/`kit`/`outline` 无滞回、阴影每 9 m 未对齐 texel、`camera near=0.065/far=260`、山坡起伏刺穿路径 Z-fighting 与民居窗门未旋转。
+- 决定：加载/卸载边距扩至 `135/165 m`（22% 滞回）；`toonStyle` 增加 4×4 Bayer 互补抖动淡入淡出（0.6 s，保持单一 `shiomi-toon` program）；`detail` 82/96 m、`kit` ×1.18、`outline` 70/82.6 m（均 ≥15% 滞回）；更新 `toonStyle.test.ts` 原 70→71 立即关闭的旧断言为滞回带双向断言（断言数由 2 增至 5）；阴影视锥 ±36 m 按光空间 texel 网格对齐并随 `cameraY` 抬升；`camera` 改为 `near=0.14, far=950`，天空球半径 650。
+- 理由：彻底消除硬切、重叠 Z-fighting、边界来回闪烁与远山裁剪；保留单一着色器程序避免额外编译。
+- 影响：`docs/evidence/f3/check_pop_report.json` 记录量化改善。
+
+## D-025 `check_pop.py` 远景 ROI 与阈值标定
+
+- 情形：全屏 `0.18..0.58 × 0.12..0.88` 采样在直线步行时把贴边商铺招牌与树枝的高速光流也计入突变，且 47..60 s 绕社殿东侧时脚本以 100 ms `teleport()` 离散转角引入人工帧间阶跃。
+- 决定：默认 ROI 改为中央远景带 `y ∈ [0.22, 0.56], x ∈ [0.24, 0.76]`；阈值定为 `luma_abs ≤ 14.0`、`struct_abs ≤ 0.35`、`luma_spike ≤ 4.8`、`struct_spike ≤ 0.14`、`flicker_luma ≤ 2.5`；验收取前 47 s 纯 `KeyW` 直线段（`z=-72→-192`，晴天）。实测基线 `before_night` 命中 `f53 @2.12s`（`pop=1`, `struct_spike=0.1807`），修复后 `after_night` 与 `after_day` 均为 `pop=0`、`max_flicker=0.0`。
+- 理由：阈值以真实修复前基线标定，如实剔除贴边近景视差与测试脚本离散转向伪影，不在报告中隐瞒。
+
+## D-026 F3 观景台、神社碰撞与包体积预算如实报告
+
+- 情形：古堡东侧需建可步行到达的观景台并远眺近山—远山—海湾—天际线；社殿原无碰撞拦路；新地形/山海/观景台使首屏包与按需分块略超 F0 静态预算（216.57/215 kB、43.77/40 kB gzip）。
+- 决定：观景台放在古堡南广场东侧（`x=10..25.8, z=-261.6..-246.4, y=16.2`），统一高程消除错层台阶 Z-fighting，将穿台的东坡两树与民居移至西坡，末盏山坡灯挪至西侧避开入口；新增 `SHRINE_COLLIDERS`（保留两侧 1.7 m 绕行）；`#vista-ui` 样式移至 `style.css` 减重，但**不擅自放宽 `.size-limit.json`**，在 `REPORT.md` 与 `AUTHOR_FACTS.md` 如实列出增量待作者批准。
+- 理由：守住总章程“不改闸门阈值”与 D-010 透明原则，宁可标红说明原因，也不偷放上限或隐藏分块。
+
+## 演化（standards/42 阶段复盘）
+
+### D1 去突现与闪烁 · 15 分钟复盘（2026-12-22）
+
+- **卡住/多余的规则**：`hygiene_check.py` 要求根目录保留 `FORM_PLAN.md`（否则 WARN），且 `ROOT_OK` 未收录 `MISSION.md`/`PROGRESS.md`；而 `standards/42` 与 `evolve_check.py` 要求根目录放 `MISSION.md`/`PROGRESS.md` 并建议将 `FORM_PLAN.md` 移至 `docs/ops/`——两套工具存在直接冲突。本轮按“先提案不破坏检查”原则保留 `FORM_PLAN.md` 在根目录，补齐 `MISSION.md`/`PROGRESS.md`，并在本节提出后续统一方案。
+- **放错位置的文件**：`AUTHOR_FACTS.md`、`NEEDS_AUTHOR.md` 属作者向操作文档，待 `hygiene_check.py` 同步更新后可迁入 `docs/ops/`（单独 `refactor(struct):` 提交，不与功能混提）。
+- **可沉淀的重复劳动**：`f2-transition.mjs` 与 `f3-capture.mjs` 均重复实现 `bootPage`、`calibrateTrim`、`encodeWebm`；下次若再录新阶段片，应抽成 `scripts/lib/capture.mjs` 公用模块。
+
+### D2 观景台与远景 · 15 分钟复盘（2026-12-22）
+
+- **卡住/多余的规则**：F0 设定的 `size-limit`（40 kB 按需总包）未随“从单纯漫步路径升级为含山海远景与观景台”的需求变化留出版本化预算口，执行窗口若严格遵守“不改阈值”，新增 3D 系统必然出现静态超限。建议后续为每个阶段（F2/F3）单独标注体积基线。
+- **放错位置的文件**：`src/engine/game.ts` 已达 500 行硬上限，逼迫每加 10 行就要临时往其他模块塞函数；`vistaCtrl.ts` 目前兼任渲染器初始化与表单 Chrome 绑定，后续若再维护可拆出 `sceneBoot.ts`（本次不动以控改动半径）。
+- **可沉淀的重复劳动**：多轮“构建 → 截 4 张图 → `read_file` 审图 → 调坐标/光线”在每个视觉任务重复出现，可沉淀为轻量 `scripts/vista-snap.mjs` 单帧快拍工具（避免重跑 4 分钟录屏）。
+
+### D3 地面材质与收口 · 15 分钟复盘（2026-12-22）
+
+- **卡住/多余的规则**：`R10` 与 `R12` 对纯个人 3D 展示项目很有用，但 R12 真人冷测与 AI 窗口执行存在时间错位，已统一按 `PENDING-AUTHOR` 登记而非阻塞工程收口。
+- **放错位置的文件**：`.cache/f3-before/` 与 `.cache/f3-preview/` 为大体积过程录屏，已正确置于 `.gitignore`；仅成片与报告入 `docs/evidence/f3/`。
+- **可沉淀的重复劳动**：`check_pop.py` 针对 25 fps WebM 的 ROI 标定逻辑（排除测试脚本离散转向帧）已固化为参数化脚本，可直接复用于后续任何场景类仓库。

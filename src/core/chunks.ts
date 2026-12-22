@@ -82,15 +82,45 @@ export function smoothstep(t: number): number {
   return x * x * (3 - 2 * x);
 }
 
+/** 滞回开关：未激活时 <= enter 开启，已激活时 > exit 关闭（exit/enter >= 1.15 防边界抖动）。 */
+export function hysteresis(dist: number, active: boolean, enter: number, exit: number): boolean {
+  return active ? dist <= exit : dist <= enter;
+}
+
+/** 神社社殿与赛钱箱的基本碰撞盒（避免沿中线直接穿墙；两侧各留约 1.7 m 绕行通道）。 */
+export const SHRINE_COLLIDERS: ReadonlyArray<readonly [number, number, number, number]> = [
+  [-2.68, 2.68, -210.48, -206.52],
+  [-0.8, 0.8, -205.48, -204.8],
+];
+
+/** 汐见观景台：自古堡南广场东侧（z=-259.4..-254.6）经缓坡伸向东侧高台，无挡遮俯视街道并远眺海山。 */
+export const VISTA_RAMP = { xMin: 1.0, xMax: 10.2, zMin: -259.4, zMax: -254.6 } as const;
+export const VISTA_DECK = { xMin: 10.0, xMax: 25.8, zMin: -261.6, zMax: -246.4, y: 16.2 } as const;
+export const VISTA_PROW = VISTA_DECK;
+
+export function isOnVistaDeck(x: number, z: number): boolean {
+  const onRamp = x >= VISTA_RAMP.xMin && x <= VISTA_RAMP.xMax && z >= VISTA_RAMP.zMin && z <= VISTA_RAMP.zMax;
+  const onDeck = x >= VISTA_DECK.xMin && x <= VISTA_DECK.xMax && z >= VISTA_DECK.zMin && z <= VISTA_DECK.zMax;
+  return onRamp || onDeck;
+}
+
+export function vistaDeckElevation(x: number, z: number): number {
+  if (x < VISTA_DECK.xMin) {
+    const startY = pathElevation(0, z);
+    return startY + (VISTA_DECK.y - startY) * smoothstep((x - 2.2) / (VISTA_DECK.xMin - 2.2));
+  }
+  return VISTA_DECK.y;
+}
+
 /** 山坡路径中心线（z ∈ [-260, -212]），两端回到 x=0。 */
 export function hillsideCenterX(z: number): number {
   const t = clamp((HILLSIDE_NORTH - z) / (HILLSIDE_NORTH - SHRINE_NORTH), 0, 1);
   return 6 * Math.sin(Math.PI * t);
 }
 
-/** 地面高度：街道为 0，桥拱、石阶、山坡、山顶依次抬升。 */
+/** 地面高度：街道为 0，桥拱、石阶、山坡、山顶与观景台依次抬升。 */
 export function pathElevation(x: number, z: number): number {
-  void x;
+  if (x > VISTA_RAMP.xMin && isOnVistaDeck(x, z)) return vistaDeckElevation(x, z);
   if (z >= STREET_NORTH) return 0;
   if (z >= BRIDGE_NORTH) {
     const t = (STREET_NORTH - z) / (STREET_NORTH - BRIDGE_NORTH);
@@ -180,7 +210,7 @@ export function lampSpots(chunk: ChunkId): LampSpot[] {
     for (let k = 0; k < 12; k += 1) {
       const z = -214 - 4 * k;
       const cx = hillsideCenterX(z);
-      const side = k % 2 === 0 ? -1 : 1;
+      const side = k === 11 ? -1 : k % 2 === 0 ? -1 : 1; // z=-258 处东侧让给观景台入口
       out.push({ x: cx + side * 2.35, y: pathElevation(0, z) - 0.2, z });
     }
   }
@@ -199,8 +229,9 @@ export function pathCorridor(z: number): Corridor | null {
   return { centerX: 0, halfWidth: 0 };
 }
 
-/** 某坐标是否在可行走范围内（街道矩形 + 北延走廊）。 */
+/** 某坐标是否在可行走范围内（街道矩形 + 北延走廊 + 汐见观景台）。 */
 export function isWalkable(x: number, z: number): boolean {
+  if (isOnVistaDeck(x, z)) return true;
   if (z >= STREET_NORTH) {
     return z <= 99.5 && x >= -15.2 && x <= 15.2;
   }

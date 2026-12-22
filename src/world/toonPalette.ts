@@ -35,8 +35,8 @@ export const TOON = {
   duskExposure: 0.8,
 } as const;
 
-/** 描边外壳：反向外壳，世界空间宽度 0.02–0.04 m，相机拉远后按距离关闭（避免亚像素闪烁）。 */
-export const OUTLINE = { widthMin: 0.02, widthMax: 0.04, maxDistance: 70 } as const;
+/** 描边外壳：反向外壳，世界空间宽度 0.02–0.04 m；开关带 18% 滞回（70 m 开 / 82.6 m 关）防边界闪烁。 */
+export const OUTLINE = { widthMin: 0.02, widthMax: 0.04, maxDistance: 70, offDistance: 82.6 } as const;
 
 /** 后期调色：饱和度 +20%，阴影偏紫、高光偏橙（线性 HDR 空间里的乘数）。 */
 export const GRADE = {
@@ -119,7 +119,7 @@ export function emissiveScale(blend: number): number {
   return 0.2 + 0.8 * smoothstep(0.25, 0.7, blend);
 }
 
-/** 相机离资产超过 OUTLINE.maxDistance 就关掉描边外壳。 */
-export function outlineOn(distance: number): boolean {
-  return distance <= OUTLINE.maxDistance;
+/** 相机离资产超过阈值就关掉描边外壳；传入上一帧状态 wasOn 时启用滞回（>=15% 阈值差）。 */
+export function outlineOn(distance: number, wasOn = false): boolean {
+  return wasOn ? distance <= OUTLINE.offDistance : distance <= OUTLINE.maxDistance;
 }

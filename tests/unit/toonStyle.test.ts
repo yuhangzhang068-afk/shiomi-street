@@ -93,6 +93,11 @@ describe('toonPalette 世界色板与风格参数（06 号美术方向）', () =
     expect(outlineOn(0)).toBe(true);
     expect(outlineOn(OUTLINE.maxDistance)).toBe(true);
     expect(outlineOn(OUTLINE.maxDistance + 0.01)).toBe(false);
+    // 滞回区间：已开启状态下超过 maxDistance 但未过 offDistance 仍保持开启，且进出阈值差 ≥15%
+    expect(OUTLINE.offDistance / OUTLINE.maxDistance).toBeGreaterThanOrEqual(1.15);
+    expect(outlineOn(OUTLINE.maxDistance + 1, true)).toBe(true);
+    expect(outlineOn(OUTLINE.offDistance, true)).toBe(true);
+    expect(outlineOn(OUTLINE.offDistance + 0.01, true)).toBe(false);
     // 饱和度 +15–25%；阴影乘数偏紫蓝、高光乘数偏橙
     expect(GRADE.saturation).toBeGreaterThanOrEqual(1.15);
     expect(GRADE.saturation).toBeLessThanOrEqual(1.25);
@@ -216,10 +221,25 @@ describe('toonStyle 卡通着色与描边外壳', () => {
 
     style.update(OUTLINE.maxDistance);
     expect(shellDeck.visible).toBe(true);
+    // 滞回带内不抖动关闭
     style.update(OUTLINE.maxDistance + 1);
+    expect(shellDeck.visible).toBe(true);
+    // 超过 offDistance 才关闭；回退带内不立即重新开启
+    style.update(OUTLINE.offDistance + 0.1);
     expect(shellDeck.visible).toBe(false);
     expect(shellPost.visible).toBe(false);
+    style.update(OUTLINE.offDistance - 1);
+    expect(shellDeck.visible).toBe(false);
+    style.update(OUTLINE.maxDistance);
+    expect(shellDeck.visible).toBe(true);
     expect(a.visible).toBe(true);
+    // 抖动淡入期间关闭描边，避免半透明噪点外圈
+    style.setFade(0.4);
+    style.update(10);
+    expect(shellDeck.visible).toBe(false);
+    style.setFade(1);
+    style.update(10);
+    expect(shellDeck.visible).toBe(true);
     const flat = toonify(model, { outline: false });
     flat.update(1);
     expect(shellDeck.visible).toBe(false);

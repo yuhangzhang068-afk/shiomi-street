@@ -78,11 +78,19 @@ function gradientMap(): THREE.DataTexture {
 const TOON_PARS = /* glsl */ `
 uniform vec3 uShadowTint;uniform vec3 uMidTint;uniform vec3 uLightTint;uniform vec3 uRimColor;uniform vec3 uSunLight;
 uniform vec4 uRamp;uniform float uSpecular;uniform float uShininess;uniform float uRim;uniform float uEmissive;
+uniform float uFade;uniform float uFadeInv;
+float toonBayer(vec2 p){
+	vec2 q=mod(floor(p),4.);
+	float i=q.x+q.y*4.;
+	return (mod(i*5.+q.y*3.,16.)+0.5)/16.;
+}
 `;
 
-// 接在光照累加之后：用“实际受光 ÷ 应受光”得到受光系数（含阴影贴图），再按三阶渐变取色。
+// 接在光照累加之后：用“实际受光 ÷ 应受光”得到受光系数（含阴影贴图），再按三阶渐变取色；支持 4x4 抖动淡入淡出。
 const TOON_OUT = /* glsl */ `
 {
+	if(uFadeInv<0.5){if(uFade<0.999&&toonBayer(gl_FragCoord.xy)>=uFade)discard;}
+	else{if(uFade>0.001&&toonBayer(gl_FragCoord.xy)<uFade)discard;}
 	vec3 toonLum=vec3(.2126,.7152,.0722);
 	float toonFull=max(1e-4,dot(diffuseColor.rgb*uSunLight*RECIPROCAL_PI,toonLum));
 	float toonKey=clamp(dot(reflectedLight.directDiffuse,toonLum)/toonFull,0.,1.);
@@ -101,13 +109,20 @@ const TOON_OUT = /* glsl */ `
 #include <opaque_fragment>
 `;
 
-function patchToon(spec: RoleSpec, light: boolean): NonNullable<THREE.Material['onBeforeCompile']> {
+function patchToon(
+  spec: RoleSpec,
+  light: boolean,
+  fade: { value: number },
+  fadeInv: { value: number }
+): NonNullable<THREE.Material['onBeforeCompile']> {
   return (sh) => {
     Object.assign(sh.uniforms, U, {
       uSpecular: { value: spec.spec },
       uShininess: { value: spec.shininess },
       uRim: { value: spec.rim },
       uEmissive: light ? LIGHT.uEmissive : { value: 1 },
+      uFade: fade,
+      uFadeInv: fadeInv,
     });
     sh.fragmentShader = TOON_PARS + sh.fragmentShader.replace('#include <opaque_fragment>', TOON_OUT);
   };
@@ -126,11 +141,15 @@ export interface ToonOptions {
   side?: THREE.Side;
   vertexColors?: boolean;
   alphaTest?: number;
+  fade?: { value: number };
+  fadeInv?: { value: number };
 }
 
 /** 造一个卡通材质：只认 baseColor 贴图与自发光，法线/金属度/粗糙度贴图一律不读。 */
 export function toonMaterial(o: ToonOptions): THREE.MeshToonMaterial {
   const role = o.role ?? toonRoleOf(o.name ?? '');
+  const fade = o.fade ?? { value: 1 };
+  const fadeInv = o.fadeInv ?? { value: 0 };
   const mat = new THREE.MeshToonMaterial({
     name: o.name ?? `toon_${role}`,
     color: o.color ?? 0xffffff,
@@ -145,7 +164,9 @@ export function toonMaterial(o: ToonOptions): THREE.MeshToonMaterial {
     vertexColors: o.vertexColors ?? false,
     alphaTest: o.alphaTest ?? 0,
   });
-  mat.onBeforeCompile = patchToon(ROLE[role], role === 'light');
+  mat.userData.fade = fade;
+  mat.userData.fadeInv = fadeInv;
+  mat.onBeforeCompile = patchToon(ROLE[role], role === 'light', fade, fadeInv);
   // 所有卡通材质的着色器代码相同，共用一个 program。
   mat.customProgramCacheKey = (): string => 'shiomi-toon';
   return mat;
@@ -166,7 +187,7 @@ export function isOutlineMesh(name: string, material: THREE.Material | THREE.Mat
   return [name, ...names].some((n) => OUTLINE_NAME.test(n));
 }
 
-function toonFrom(src: THREE.Material): THREE.Material {
+function toonFrom(src: THREE.Material, fade: { value: number }, fadeInv: { value: number }): THREE.Material {
   const s = src as THREE.MeshStandardMaterial;
   return toonMaterial({
     name: s.name,
@@ -180,6 +201,8 @@ function toonFrom(src: THREE.Material): THREE.Material {
     side: s.side,
     vertexColors: s.vertexColors,
     alphaTest: s.alphaTest,
+    fade,
+    fadeInv,
   });
 }
 
@@ -189,23 +212,28 @@ export interface ToonStyle {
   meshes: number;
   /** 描边外壳网格数。 */
   outlines: number;
-  /** 相机移动后调用：按距离开关描边外壳。 */
+  /** 相机移动后调用：按带滞回的距离开关描边外壳。 */
   update(cameraDistance: number): void;
+  /** 0..1 抖动淡入进度（invert=true 用于占位体互补淡出）。 */
+  setFade(value: number, invert?: boolean): void;
 }
 
 /** 把加载好的英雄资产整体换成日漫风：材质统一卡通化，描边外壳单独登记。同一源材质只转换一次。 */
 export function toonify(model: THREE.Object3D, opts: { outline?: boolean } = {}): ToonStyle {
+  const fade = { value: 1 };
+  const fadeInv = { value: 0 };
   const cache = new Map<THREE.Material, THREE.Material>();
   const convert = (m: THREE.Material): THREE.Material => {
     let out = cache.get(m);
     if (!out) {
-      out = toonFrom(m);
+      out = toonFrom(m, fade, fadeInv);
       cache.set(m, out);
     }
     return out;
   };
   const shells: THREE.Mesh[] = [];
   let meshes = 0;
+  let outlineActive = false;
   model.traverse((obj) => {
     if (!(obj instanceof THREE.Mesh)) return;
     if (isOutlineMesh(obj.name, obj.material)) {
@@ -225,8 +253,14 @@ export function toonify(model: THREE.Object3D, opts: { outline?: boolean } = {})
     meshes,
     outlines: shells.length,
     update(cameraDistance) {
-      const on = opts.outline !== false && outlineOn(cameraDistance);
-      for (const shell of shells) shell.visible = on;
+      outlineActive = opts.outline !== false && outlineOn(cameraDistance, outlineActive);
+      const show = outlineActive && fade.value >= 0.72;
+      for (const shell of shells) shell.visible = show;
+    },
+    setFade(value, invert = false) {
+      fade.value = Math.max(0, Math.min(1, value));
+      fadeInv.value = invert ? 1 : 0;
+      if (fade.value < 0.72) for (const shell of shells) shell.visible = false;
     },
   };
 }

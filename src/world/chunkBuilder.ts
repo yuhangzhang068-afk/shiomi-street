@@ -34,11 +34,16 @@ export type MatKey = keyof typeof MAT;
 
 export class Builder {
   private readonly buckets = new Map<MatKey, THREE.BufferGeometry[]>();
+  private readonly custom: THREE.Mesh[] = [];
 
   add(key: MatKey, geometry: THREE.BufferGeometry): void {
     const list = this.buckets.get(key) ?? [];
     list.push(geometry);
     this.buckets.set(key, list);
+  }
+
+  addMesh(mesh: THREE.Mesh): void {
+    this.custom.push(mesh);
   }
 
   box(key: MatKey, w: number, h: number, d: number, x: number, y: number, z: number, ry = 0, rx = 0): void {
@@ -97,13 +102,36 @@ export class Builder {
     this.add(key, g);
   }
 
-  finish(group: THREE.Group): void {
+  finish(group: THREE.Group, fade?: { value: number }, fadeInv?: { value: number }): void {
+    for (const m of this.custom) {
+      if (fade && m.material instanceof THREE.MeshToonMaterial) {
+        const cloned = m.material.clone();
+        cloned.onBeforeCompile = m.material.onBeforeCompile;
+        cloned.userData.fade = fade;
+        cloned.userData.fadeInv = fadeInv ?? { value: 0 };
+        m.material = cloned;
+      }
+      group.add(m);
+    }
+    this.custom.length = 0;
     for (const [key, list] of this.buckets) {
       if (!list.length) continue;
       const merged = mergeGeometries(list, false);
       for (const g of list) g.dispose();
       if (!merged) continue;
-      const mesh = new THREE.Mesh(merged, MAT[key]);
+      let mat: THREE.Material = MAT[key];
+      if (fade && key !== 'glow' && key !== 'glowSoft') {
+        const cloned = (MAT[key] as THREE.MeshToonMaterial).clone();
+        const roleMat = MAT[key] as THREE.MeshToonMaterial;
+        cloned.onBeforeCompile = (sh, r) => {
+          roleMat.onBeforeCompile?.(sh, r);
+          sh.uniforms.uFade = fade;
+          sh.uniforms.uFadeInv = fadeInv ?? { value: 0 };
+        };
+        cloned.customProgramCacheKey = () => 'shiomi-toon';
+        mat = cloned;
+      }
+      const mesh = new THREE.Mesh(merged, mat);
       mesh.name = `chunk-${key}`;
       // 地形与占位体接收英雄资产投下的阴影；自发光的灯不参与
       mesh.receiveShadow = key !== 'glow' && key !== 'glowSoft';

@@ -12,7 +12,7 @@ interface LampPart {
 
 export class HeroLamps {
   private parts: LampPart[] | null = null;
-  private outlines: Array<{ mesh: THREE.InstancedMesh; centerZ: number }> = [];
+  private outlines: Array<{ mesh: THREE.InstancedMesh; centerZ: number; on: boolean }> = [];
   active = false;
 
   get ready(): boolean {
@@ -66,7 +66,7 @@ export class HeroLamps {
       inst.receiveShadow = !part.outline;
       if (part.outline) {
         inst.visible = false;
-        this.outlines.push({ mesh: inst, centerZ });
+        this.outlines.push({ mesh: inst, centerZ, on: false });
       } else {
         inst.computeBoundingSphere();
       }
@@ -79,6 +79,9 @@ export class HeroLamps {
   }
 
   update(cameraZ: number): void {
-    for (const oil of this.outlines) oil.mesh.visible = outlineOn(Math.abs(cameraZ - oil.centerZ));
+    for (const oil of this.outlines) {
+      oil.on = outlineOn(Math.abs(cameraZ - oil.centerZ), oil.on);
+      oil.mesh.visible = oil.on;
+    }
   }
 }

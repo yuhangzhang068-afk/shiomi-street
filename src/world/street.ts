@@ -279,9 +279,9 @@ function flooring(scene: THREE.Scene, x: number, w: number, path: boolean): void
 
 function skyline(): void {
   for (const side of [-1, 1])
-    for (let j = 0; j < 18; j++) {
+    for (let j = 0; j < 15; j++) {
       const x = side * range(26, 48);
-      const z = -126 + j * 15 + range(-4, 4);
+      const z = -88 + j * 13 + range(-3, 3);
       const w = range(9, 16);
       const h = range(16, 39);
       const dep = range(8, 14);
@@ -312,8 +312,8 @@ export function buildStreet(scene: THREE.Scene): void {
     flooring(scene, side * 7.9, 6.0, true);
     for (let j = -103; j <= 103; j += 1.15) box(side * 4.91, 0.065, j, 0.22, 0.12, 1.13, '#a3a295');
     for (let j = -96; j < 100; j += 8.4) {
-      box(side * 4.66, 0.029, j, 0.24, 0.017, 0.67, '#414847');
-      for (let n = 0; n < 7; n++) box(side * 4.66, 0.04, j - 0.26 + n * 0.084, 0.19, 0.006, 0.019, '#777c77');
+      box(side * 4.66, 0.036, j, 0.24, 0.02, 0.67, '#414847');
+      for (let n = 0; n < 7; n++) box(side * 4.66, 0.049, j - 0.26 + n * 0.084, 0.19, 0.008, 0.019, '#777c77');
     }
     for (let i = 0; i < 9; i++) {
       const z = 93 - i * 23 + (side === 1 ? -6 : 0);
@@ -330,7 +330,7 @@ export function buildStreet(scene: THREE.Scene): void {
   skyline();
   for (let n = 0; n < 4; n++) {
     const z = 74 - n * 49;
-    form('round', -0.79, 0.03, z, 0.8, 0.018, 0.8, '#585d5a');
-    for (let j = -2; j <= 2; j++) box(-0.79, 0.042, z + j * 0.095, 0.49, 0.008, 0.018, '#797a70');
+    form('round', -0.79, 0.036, z, 0.8, 0.022, 0.8, '#585d5a');
+    for (let j = -2; j <= 2; j++) box(-0.79, 0.049, z + j * 0.095, 0.49, 0.01, 0.018, '#797a70');
   }
 }

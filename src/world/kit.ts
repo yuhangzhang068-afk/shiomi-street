@@ -14,7 +14,13 @@ export type ShapeKind = 'box' | 'cyl' | 'round' | 'pot' | 'shade' | 'ball' | 'le
 export const colliders: Rect[] = [];
 export const glowMaterials: THREE.Material[] = [];
 
-const distances: Array<{ mesh: THREE.InstancedMesh; far?: THREE.InstancedMesh; z: number; range: number }> = [];
+const distances: Array<{
+  mesh: THREE.InstancedMesh;
+  far?: THREE.InstancedMesh;
+  z: number;
+  range: number;
+  on: boolean;
+}> = [];
 const batches = new Map<string, Batch>();
 const labelBatches = new Map<string, LabelBatch>();
 const pages: Page[] = [];
@@ -337,8 +343,8 @@ export function finish(scene: THREE.Scene): void {
       }
       far.computeBoundingSphere();
       scene.add(far);
-      distances.push({ mesh, far, z: b.zone * 36 + 18, range: 60 });
-    } else if (b.fine) distances.push({ mesh, z: b.zone * 36 + 18, range: 78 });
+      distances.push({ mesh, far, z: b.zone * 36 + 18, range: 60, on: true });
+    } else if (b.fine) distances.push({ mesh, z: b.zone * 36 + 18, range: 78, on: true });
   }
   for (const p of pages) {
     glowMaterials.push(p.mat);
@@ -356,8 +362,10 @@ export function finish(scene: THREE.Scene): void {
 
 export function updateDetail(z: number): void {
   for (const b of distances) {
-    const nearby = Math.abs(z - b.z) < b.range;
-    b.mesh.visible = nearby;
-    if (b.far) b.far.visible = !nearby;
+    const d = Math.abs(z - b.z);
+    // 18% 滞回区间：进入 <= range，退出 > range * 1.18，避免临界点来回切换闪烁。
+    b.on = b.on ? d <= b.range * 1.18 : d <= b.range;
+    b.mesh.visible = b.on;
+    if (b.far) b.far.visible = !b.on;
   }
 }

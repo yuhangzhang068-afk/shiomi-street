@@ -1,6 +1,7 @@
 // 生活痕迹：没有人的街道也要有烟火气——亮窗、炊烟/蒸汽、猫、门口小物、灯笼。
 // 全部为轻量程序化几何；不包含任何人形模型。
 import * as THREE from 'three';
+import { pathElevation } from '../core/chunks';
 import { shops } from './catalog';
 
 export interface Traces {
@@ -188,7 +189,7 @@ export function buildTraces(scene: THREE.Scene): Traces {
   const cats = [
     buildCat(0x3b3632, 0x2b2724, -8.2, 0.02, 94.6, 0.6),
     buildCat(0xd9c7a8, 0xb49a76, 5.9, 0.02, 40, -1.2),
-    buildCat(0xc98d55, 0x9c6537, 2.2, 0.02, -104, 0.2),
+    buildCat(0xc98d55, 0x9c6537, 2.2, pathElevation(2.2, -104) + 0.02, -104, 0.2),
     buildCat(0x4b4744, 0x2e2b29, 3.5, 15.02, -268, 0.9),
   ];
   for (const cat of cats) group.add(cat);

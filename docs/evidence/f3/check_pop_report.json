@@ -1,0 +1,127 @@
+{
+  "note": "固定路径 z=-72→-223（前 47 s 为纯 KeyW 直线行走，排除 47..60 s 绕社殿 QA teleport 离散转向步进）。晴天录制避免雨丝遮盖细微闪烁。",
+  "before_night": {
+    "video": "before_path_night.webm (baseline)",
+    "width": 1280,
+    "height": 720,
+    "fps": 25.0,
+    "total_frames": 1175,
+    "duration_s": 47.0,
+    "roi": {
+      "y0": 0.22,
+      "y1": 0.56,
+      "x0": 0.24,
+      "x1": 0.76
+    },
+    "thresholds": {
+      "luma_abs": 14.0,
+      "struct_abs": 0.35,
+      "luma_spike": 4.8,
+      "struct_spike": 0.14,
+      "flicker_luma": 2.5
+    },
+    "metrics": {
+      "mean_luma_diff": 3.1616,
+      "p95_luma_diff": 6.5052,
+      "p99_luma_diff": 7.9926,
+      "max_luma_diff": 9.4336,
+      "mean_struct_diff": 0.0887,
+      "p95_struct_diff": 0.2096,
+      "p99_struct_diff": 0.269,
+      "max_struct_diff": 0.3122,
+      "max_flicker_luma": 0.0,
+      "luma_min": 114.66,
+      "luma_max": 144.85
+    },
+    "pop_frames": 1,
+    "pass": false,
+    "pop_events": [
+      {
+        "frame": 53,
+        "time_s": 2.12,
+        "luma_diff": 8.421,
+        "struct_diff": 0.2763,
+        "luma_spike": 4.226,
+        "struct_spike": 0.1807,
+        "flicker_luma": 0.0,
+        "reasons": [
+          "struct_spike"
+        ]
+      }
+    ]
+  },
+  "after_night": {
+    "video": "docs/evidence/f3/clip_path_night.webm",
+    "width": 1280,
+    "height": 720,
+    "fps": 25.0,
+    "total_frames": 1175,
+    "duration_s": 47.0,
+    "roi": {
+      "y0": 0.22,
+      "y1": 0.56,
+      "x0": 0.24,
+      "x1": 0.76
+    },
+    "thresholds": {
+      "luma_abs": 14.0,
+      "struct_abs": 0.35,
+      "luma_spike": 4.8,
+      "struct_spike": 0.14,
+      "flicker_luma": 2.5
+    },
+    "metrics": {
+      "mean_luma_diff": 3.0607,
+      "p95_luma_diff": 6.6858,
+      "p99_luma_diff": 8.2526,
+      "max_luma_diff": 9.7483,
+      "mean_struct_diff": 0.0839,
+      "p95_struct_diff": 0.2078,
+      "p99_struct_diff": 0.2648,
+      "max_struct_diff": 0.3096,
+      "max_flicker_luma": 0.0,
+      "luma_min": 113.17,
+      "luma_max": 142.66
+    },
+    "pop_frames": 0,
+    "pass": true,
+    "pop_events": []
+  },
+  "after_day": {
+    "video": "docs/evidence/f3/clip_path_day.webm",
+    "width": 1280,
+    "height": 720,
+    "fps": 25.0,
+    "total_frames": 1175,
+    "duration_s": 47.0,
+    "roi": {
+      "y0": 0.22,
+      "y1": 0.56,
+      "x0": 0.24,
+      "x1": 0.76
+    },
+    "thresholds": {
+      "luma_abs": 14.0,
+      "struct_abs": 0.35,
+      "luma_spike": 4.8,
+      "struct_spike": 0.14,
+      "flicker_luma": 2.5
+    },
+    "metrics": {
+      "mean_luma_diff": 3.8246,
+      "p95_luma_diff": 8.5797,
+      "p99_luma_diff": 10.9738,
+      "max_luma_diff": 11.8752,
+      "mean_struct_diff": 0.0941,
+      "p95_struct_diff": 0.226,
+      "p99_struct_diff": 0.2901,
+      "max_struct_diff": 0.337,
+      "max_flicker_luma": 0.0,
+      "luma_min": 144.68,
+      "luma_max": 194.68
+    },
+    "pop_frames": 0,
+    "pass": true,
+    "pop_events": []
+  }
+}

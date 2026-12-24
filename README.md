@@ -21,9 +21,9 @@ npm run dev
 ## 世界
 
 - **一条连续的漫步路径**（约 390 m）：商业街（z 100→-100）→ 石拱桥（-100→-156）→ 鸟居与 18 级石阶（-156→-212）→ 山坡小径（-212→-260）→ 山顶古堡庭院（-260→-320）。分段按需加载，英雄资产未就绪时回退同尺寸占位并记入 `chunks.fallback`。
-- **日漫风格层**（06 号）：`src/world/toonStyle.ts` 统一换卡通材质（3 阶渐变、边缘光、深靛紫描边外壳）、世界色板 `toonPalette.ts`、调色与 Bloom；`hero_bridge`（7,476 三角面）、`hero_torii_steps`（10,436 三角面）、`hero_castle`（24,274 三角面）与 `hero_lamps`（1,000 三角面，实例化）已按日漫风交付，均含描边外壳。
+- **日漫风格层**（06 号）：`src/world/toonStyle.ts` 统一换卡通材质（3 阶渐变、边缘光、深靛紫描边外壳）、世界色板 `toonPalette.ts`、调色与 Bloom；`hero_bridge`（7,476 三角面）、`hero_torii_steps`（10,436 三角面）、`hero_castle`（24,274 三角面）、`hero_lamps`（1,000 三角面，实例化）与三间店（灯里咖啡、千页书房、潮汐商店）已按日漫风交付，均含描边外壳。
 - **无人类**：屏幕里不出现任何人形模型（`sceneAudit` 自动扫描，`humanoids = 0`）；生活感由亮窗、炊烟/蒸汽、猫、灯笼、门口小物等环境细节承担。
-- **暮色与雨**：昼夜与小雨循环、湿路反射、Bloom、Poly Haven CC0 HDRI 环境光；Web Audio 分层播放程序化合成 CC0 音频（街、雨、店、石、木）。
+- **暮色与雨**：昼夜与小雨循环、湿路反射、Bloom、Poly Haven CC0 HDRI 环境光；Web Audio 分层播放程序化合成 CC0 音频（街、雨、水、风、钟、鸟、店内音乐、脚步），随时段、天气与位置混合。
 - **漫步与兼容**：WASD/方向键 + 鼠标，Shift 奔跑；触屏双摇杆（nipplejs）与手柄；N 昼夜、R 晴雨、Esc 暂停、P 性能面板、L 中英切换。
 - 互动相关代码（店铺互动点、任务、收集、店主留言）仍在仓库里但已移出验收，不属于本作品的体验；见 `FORM_PLAN.md`。
 
@@ -34,17 +34,17 @@ npm run gate          # 隐私扫描 + ESLint + Prettier + 行数 + 依赖方向
 npm run test:unit     # Vitest + 覆盖率
 npm run build && npm run check:bundle
 npm run check:hero    # hero manifest 与 GLB 实测（三角面/包围盒/贴图/许可证）
-PLAYWRIGHT_BROWSERS_PATH=$HOME/Library/Caches/ms-playwright npm run test:e2e   # 13 条
+PLAYWRIGHT_BROWSERS_PATH=$HOME/Library/Caches/ms-playwright npm run test:e2e   # 含随机路线模糊测试
 npm run assets:optimize   # gltf-transform weld/dedup/prune
 ```
 
 - 真机截图：`node scripts/hero-shots.mjs scripts/shots/<资产>.json docs/screenshots`（有头 Chromium + Metal，Playwright 自带浏览器）。
 - 路径自动走通：`node scripts/path-walk.mjs`。
 
-## 现状（F0 基线）
+## 现状
 
-- 世界路径与分段加载、碰撞、脚底高度、昼夜/雨/音频、触屏与存档已有实现与测试；互动移出验收后 `gate` / `test:unit` / `build` / `check:bundle` 通过。
-- `hero_bridge`、`hero_torii_steps`、`hero_castle`、`hero_lamps` 已交付；其余 3 件英雄资产（三间店）当前为占位，F1 按序交付。
+- 7 件英雄资产全部交付；对照最终验收标准的逐条状态见 `docs/GAP_P6.md`。
+- 技术说明 `docs/TECHNICAL_NOTE.md`，项目页 `docs/project/index.html`（本地打开）。
 - 已知限制见 `docs/KNOWN_ISSUES.md`；待作者事项见 `NEEDS_AUTHOR.md`；下一步见 `NEXT_ACTION.md`。
 
 ## 文档

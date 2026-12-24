@@ -76,6 +76,16 @@
 | 山顶灯守古堡         | `public/models/hero/hero_castle.glb`      | 24,274（20,268 + 4,006）    | `assets-src/hero_castle/`（`build_castle.py`、`make_tex.py`、`tex_web/`）+ 共享库 `assets-src/_lib/`           | 日漫风已交付（2026-12-20）                                  |
 | 石灯笼组             | `public/models/hero/hero_lamps.glb`       | 1,000（822 + 178）          | `assets-src/hero_lamps/`（`build_lamps.py`、`make_tex.py`、`tex_web/`）+ 共享库 `assets-src/_lib/`             | 日漫风已交付（2026-12-20）                                  |
 
+三间店（2026-12-24 交付）：
+
+| 资产     | 文件                                     | 三角面（主网格 + 描边外壳） | 源码                                                          |
+| -------- | ---------------------------------------- | --------------------------- | ------------------------------------------------------------- |
+| 灯里咖啡 | `public/models/hero/hero_shop_akari.glb` | 11,730（10,934 + 796）      | `assets-src/hero_shop_akari/`、`assets-src/_lib/shopfront.py` |
+| 千页书房 | `public/models/hero/hero_shop_sen.glb`   | 17,022（15,670 + 1,352）    | `assets-src/hero_shop_sen/`、`assets-src/_lib/shopfront.py`   |
+| 潮汐商店 | `public/models/hero/hero_shop_ushio.glb` | 8,554（8,290 + 264）        | `assets-src/hero_shop_ushio/`、`assets-src/_lib/shopfront.py` |
+
+招牌文字由 `make_tex.py` 用 ZCOOL XiaoWei 与 Noto Sans SC（均为 SIL OFL 1.1）绘进贴图。
+
 - 交付约定：局部原点 = `manifest.json` 的 `anchor`（桥为 `[0, 0, -128]`），运行时 `chunkWorld.ts` 加载后按锚点平移；桥面顶高度与 `pathElevation` 一致（`2.4·sin(π·t)`）；栏墙柱位置与占位桥一致（每 4 m 一根，顶高 +0.92），占位灯笼继续放在柱顶。
 - 加载后只隐藏占位桥体（桥面带、侧墙、桥墩、端柱），河面与两岸保留。
 - 描边外壳是同一 GLB 里的 `outline_*` 网格（三角面 ≤ 主网格的 30%），运行时用深靛紫反向外壳材质，相机 70 m 外关闭。

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>汐见街 · Shiomi Street</title>
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+      body {
+        margin: 0;
+        background: #171427;
+        color: #efeaf6;
+        font:
+          16px/1.8 'Noto Sans SC',
+          'PingFang SC',
+          sans-serif;
+      }
+      main {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 48px 20px 80px;
+      }
+      h1 {
+        font-size: 40px;
+        margin: 0;
+        letter-spacing: 0.12em;
+      }
+      h2 {
+        font-size: 20px;
+        margin: 56px 0 16px;
+        color: #ffcf8f;
+      }
+      p {
+        max-width: 40em;
+      }
+      img,
+      video {
+        width: 100%;
+        height: auto;
+        display: block;
+        border-radius: 6px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 12px;
+      }
+      figure {
+        margin: 0;
+      }
+      figcaption {
+        font-size: 13px;
+        color: #b7aecb;
+      }
+      a {
+        color: #9fd0ff;
+      }
+      code {
+        background: #262140;
+        padding: 1px 6px;
+        border-radius: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>汐见街</h1>
+      <p>
+        雨后的商业街走到尽头是一座石桥，过了桥是鸟居和石阶，再往上是神社、山坡小径和亮着灯的古堡。只有漫步与远眺，没有任务，也看不到人，只有他们留下的东西：单车、晾着的衣服、看了一半的书、屋檐下的灯笼。
+      </p>
+      <video
+        controls
+        preload="metadata"
+        poster="../evidence/p6/shots/s01_street_gate.png"
+        src="../evidence/p6/trailer.webm"
+      ></video>
+
+      <h2>沿路</h2>
+      <div class="grid">
+        <figure>
+          <img loading="lazy" src="../evidence/p6/shots/s02_street_mid.png" alt="暮色里的湿街道与两侧店铺" />
+          <figcaption>暮色与小雨的商业街</figcaption>
+        </figure>
+        <figure>
+          <img loading="lazy" src="../evidence/p6/shots/s06_bridge_top.png" alt="石桥上望向鸟居" />
+          <figcaption>汐见桥上望向山</figcaption>
+        </figure>
+        <figure>
+          <img loading="lazy" src="../evidence/p6/shots/s08_torii_low.png" alt="石阶下仰望红色鸟居" />
+          <figcaption>鸟居与石阶</figcaption>
+        </figure>
+        <figure>
+          <img loading="lazy" src="../evidence/p6/shots/s10_shrine_yard.png" alt="亮着灯的神社社殿" />
+          <figcaption>山顶神社</figcaption>
+        </figure>
+        <figure>
+          <img loading="lazy" src="../evidence/p6/shots/s12_castle_yard.png" alt="古堡庭院与亮窗" />
+          <figcaption>灯守古堡</figcaption>
+        </figure>
+        <figure>
+          <img loading="lazy" src="../evidence/p6/shots/s14_vista_sunrise.png" alt="观景台看海上日出" />
+          <figcaption>观景台的日出</figcaption>
+        </figure>
+      </div>
+
+      <h2>三间店</h2>
+      <div class="grid">
+        <figure>
+          <img loading="lazy" src="../evidence/p6/shots/a07_akari.png" alt="灯里咖啡门面" />
+          <figcaption>灯里咖啡</figcaption>
+        </figure>
+        <figure>
+          <img loading="lazy" src="../evidence/p6/shots/a08_sen.png" alt="千页书房门面" />
+          <figcaption>千页书房</figcaption>
+        </figure>
+        <figure>
+          <img loading="lazy" src="../evidence/p6/shots/a09_ushio.png" alt="潮汐商店门面" />
+          <figcaption>潮汐商店</figcaption>
+        </figure>
+      </div>
+
+      <h2>在本地走一走</h2>
+      <p>
+        需要 Node.js 22 以上和支持 WebGL 2 的浏览器。在仓库根目录运行 <code>npm ci</code>、<code>npm run build</code
+        >、<code>npm start</code>。WASD 移动，鼠标转向，Shift 奔跑，N 切换昼夜，R 切换晴雨。
+      </p>
+
+      <h2>做法与来源</h2>
+      <p>
+        街道、天空和雨由 Three.js 代码生成；七件主要建筑与道具由仓库内的 Blender 脚本建模；声音由脚本合成。详见
+        <a href="../TECHNICAL_NOTE.md">技术说明</a>、<a href="../ASSETS.md">资产来源</a>、<a
+          href="../THIRD_PARTY_LICENSES.md"
+          >第三方许可证</a
+        >。本项目的实现与文档由 AI 编程助手在作者指令下完成。
+      </p>
+    </main>
+  </body>
+</html>

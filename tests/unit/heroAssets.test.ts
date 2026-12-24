@@ -27,9 +27,9 @@ describe('heroAssets manifest 与回退决策', () => {
   it('回退决策：未交付/缺失/超预算回退占位，已交付才加载', () => {
     const { manifest } = parseHeroManifest(manifestRaw);
     expect(heroDecision(manifest, undefined)).toEqual({ action: 'none' });
-    const pending = manifest!.assets.find((a) => a.status === 'placeholder');
-    expect(pending).toBeDefined();
-    expect(heroDecision(manifest, pending!.file)).toMatchObject({
+    // 仓库里的资产可能已全部交付，占位分支用一条构造的条目来测。
+    const pending = { ...manifest!.assets[0]!, status: 'placeholder' as const };
+    expect(heroDecision({ ...manifest!, assets: [pending] }, pending.file)).toMatchObject({
       action: 'fallback',
       reason: 'placeholder pending',
     });

@@ -14,7 +14,7 @@ sys.path.insert(0, HERE)
 # ---------------- 店铺参数（与 src/world/catalog.ts 一致） ----------------
 SHOPS = {
     "shop_akari": dict(side=-1, width=16, floors=3, accent="#8A5138", ink="#FFF0CB", wall="#C9A58C",
-                       trim="#6E4534", name="灯里咖啡", en="AKARI COFFEE", short="珈琲", number="01",
+                       trim="#6E4534", name="灯里咖啡", en="AKARI COFFEE", short="咖啡", number="01",
                        awning=("#A8503C", "#F0D6AE"), lanterns=True, tables=True),
     "shop_sen": dict(side=-1, width=21, floors=4, accent="#2F5670", ink="#FFE6AA", wall="#B9B4C4",
                      trim="#4A4F78", name="千页书房", en="SEN BOOKS", short="本屋", number="05",
@@ -44,7 +44,7 @@ def make_textures(asset, out):
         paint.mottle(p(name), color, n=256, seed=seed)
     paint.wood(p("wood"), n=256, planks=4, seed=67)
     paint.tiles(p("roof"), n=256, cols=8, rows=5, seed=71)
-    paint.flat(p("glow"), paint.PALETTE["lamp_soft"], n=64, seed=73)
+    paint.flat(p("glow_dim"), paint.PALETTE["lamp_soft"], n=64, seed=73)
     paint.flat(p("paper"), paint.PALETTE["lamp"], n=64, seed=79)
     # 暗窗：映着暮色天光的蓝紫玻璃
     g = np.linspace(0, 1, 128)[:, None, None]
@@ -79,7 +79,7 @@ def make_textures(asset, out):
     img.save(p("board"), "WEBP", quality=90)
 
 
-MATERIALS = ("wall", "accent", "trim", "stone", "metal", "leaf", "pot", "cream", "wood", "roof", "glow", "paper",
+MATERIALS = ("wall", "accent", "trim", "stone", "metal", "leaf", "pot", "cream", "wood", "roof", "glow_dim", "paper",
              "glass", "sign", "hanging", "board")
 
 
@@ -124,7 +124,7 @@ class Front:
 
 def window(fr, u, y, f, w, h, lit, shutters=False):
     fr.box("trim", u, y, f - 0.02, w + 0.16, h + 0.16, 0.12)
-    fr.board_face("glow" if lit else "glass", u, y, f + 0.045, w, h)
+    fr.board_face("glow_dim" if lit else "glass", u, y, f + 0.045, w, h)
     fr.box("cream", u, y, f + 0.06, 0.05, h, 0.03, bevel=0)
     fr.box("cream", u, y - h * 0.18, f + 0.06, w, 0.04, 0.03, bevel=0)
     fr.box("stone", u, y - h / 2 - 0.1, f + 0.1, w + 0.34, 0.1, 0.32)
@@ -180,7 +180,7 @@ def common(fr, cfg):
         fr.box("accent", e * (w / 2 - 0.15), 1.99, 0.04, 0.33, 3.78, 0.5, hull=True, bevel=0.03)
         fr.box("stone", e * (w / 2 - 0.15), 0.2, 0.08, 0.45, 0.4, 0.62, hull=True, bevel=0.03)
         fr.box("wood", door + e * OPENING / 2, 1.82, 0.08, 0.14, 3.55, 0.21, hull=True)
-    fr.box("glow", door, 3.3, -0.02, OPENING - 0.2, 0.26, 0.04, bevel=0)
+    fr.box("glow_dim", door, 3.3, -0.02, OPENING - 0.2, 0.26, 0.04, bevel=0)
     # 招牌
     sw = min(7.3, w * 0.51)
     fr.box("trim", 0.4, 4.12, 0.2, sw + 0.13, 1.0, 0.19, hull=True, bevel=0.025)

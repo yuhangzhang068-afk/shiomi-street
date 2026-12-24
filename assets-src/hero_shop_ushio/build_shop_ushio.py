@@ -15,7 +15,7 @@ def extra(fr, cfg, w, door, roof_y, shift):
         fr.box("cream", 0, sf.BASE + k * sf.FLOOR + 2.45, 0.03, w - 0.3, 0.14, 0.57, hull=True, bevel=0.03)
         fr.box("trim", 0, sf.BASE + k * sf.FLOOR + 0.55, -0.1, w - 0.2, 0.3, 0.2, bevel=0.03)
     # 三色灯带
-    for j, mat in enumerate(("paper", "glow", "accent")):
+    for j, mat in enumerate(("paper", "glow_dim", "accent")):
         fr.box(mat, 0, 3.52 + j * 0.1, 0.1, w, 0.092, 0.25, bevel=0)
     fr.box("metal", 0, 3.46, 0.39, w - 0.15, 0.09, 0.98, hull=True, bevel=0.02)
     # 条纹短帘

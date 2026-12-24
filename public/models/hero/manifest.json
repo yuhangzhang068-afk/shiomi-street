@@ -64,34 +64,40 @@
       "name": "shop_akari",
       "file": "hero_shop_akari.glb",
       "anchor": [-9.2, 0, 92],
-      "bbox": [4.0, 12.5, 16.0],
-      "triangles": 0,
+      "bbox": [9.746, 14.992, 16.821],
+      "triangles": 11730,
       "license": "CC0-1.0",
-      "source": "author/Claude Blender original (pending)",
-      "status": "placeholder",
-      "style": null
+      "source": "本项目 Blender 程序化原创（日漫风）：assets-src/hero_shop_akari/build_shop_akari.py，共享库 assets-src/_lib/{hero,shopfront}.py；贴图由 make_tex.py 程序化生成，招牌字形取自 ZCOOL XiaoWei 与 Noto Sans SC（均为 OFL）。",
+      "status": "delivered",
+      "style": "anime",
+      "mainTriangles": 10934,
+      "outlineTriangles": 796
     },
     {
       "name": "shop_sen",
       "file": "hero_shop_sen.glb",
       "anchor": [-9.2, 0, 59.5],
-      "bbox": [4.0, 14.0, 21.0],
-      "triangles": 0,
+      "bbox": [8.712, 19.104, 21.921],
+      "triangles": 17022,
       "license": "CC0-1.0",
-      "source": "author/Claude Blender original (pending)",
-      "status": "placeholder",
-      "style": null
+      "source": "本项目 Blender 程序化原创（日漫风）：assets-src/hero_shop_sen/build_shop_sen.py，共享库 assets-src/_lib/{hero,shopfront}.py；贴图由 make_tex.py 程序化生成，招牌字形取自 ZCOOL XiaoWei 与 Noto Sans SC（均为 OFL）。",
+      "status": "delivered",
+      "style": "anime",
+      "mainTriangles": 15670,
+      "outlineTriangles": 1352
     },
     {
       "name": "shop_ushio",
       "file": "hero_shop_ushio.glb",
       "anchor": [9.2, 0, 91],
-      "bbox": [4.0, 11.0, 18.0],
-      "triangles": 0,
+      "bbox": [8.712, 15.866, 18.062],
+      "triangles": 8554,
       "license": "CC0-1.0",
-      "source": "author/Claude Blender original (pending)",
-      "status": "placeholder",
-      "style": null
+      "source": "本项目 Blender 程序化原创（日漫风）：assets-src/hero_shop_ushio/build_shop_ushio.py，共享库 assets-src/_lib/{hero,shopfront}.py；贴图由 make_tex.py 程序化生成，招牌字形取自 ZCOOL XiaoWei 与 Noto Sans SC（均为 OFL）。",
+      "status": "delivered",
+      "style": "anime",
+      "mainTriangles": 8290,
+      "outlineTriangles": 264
     }
   ],
   "style": "anime v2 (06_shiomi art direction): hand-painted baseColor + emissive + outline shell"

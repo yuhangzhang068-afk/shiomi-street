@@ -421,14 +421,15 @@ export async function boot(): Promise<void> {
       placeSync.perf();
       hudTick = 0;
     }
-    updateReflection(time);
-    renderer.info.reset();
-    if (postfx) postfx.render(dt);
-    else renderer.render(scene, camera);
+    // 降档缩放会清空画布，必须放在本帧渲染之前，否则屏幕闪黑一帧。
     if (started && sampleQuality(qualityState, raw)) {
       ratio = qualityState.ratio;
       resize();
     }
+    updateReflection(time);
+    renderer.info.reset();
+    if (postfx) postfx.render(dt);
+    else renderer.render(scene, camera);
     if (!started) {
       started = true;
       bootMs = Math.round(performance.now() - bootStart);

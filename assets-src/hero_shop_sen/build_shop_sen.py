@@ -30,7 +30,7 @@ def extra(fr, cfg, w, door, roof_y, shift):
                cfg["floors"] * sf.FLOOR, 0.14, hull=True)
     # 雨棚：深色平檐 + 书脊饰带
     fr.box("metal", 0, 3.46, 0.39, w - 0.15, 0.12, 0.98, hull=True, bevel=0.02)
-    fr.box("glow", 0, 3.385, 0.79, w * 0.91, 0.023, 0.06, bevel=0)
+    fr.box("glow_dim", 0, 3.385, 0.79, w * 0.91, 0.023, 0.06, bevel=0)
     colors = ("accent", "cream", "wood", "leaf", "pot", "trim")
     u, i = -w / 2 + 0.35, 0
     while u < w / 2 - 0.35:

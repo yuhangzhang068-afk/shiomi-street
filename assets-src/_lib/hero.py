@@ -485,6 +485,8 @@ def is_light(name):
 
 def part_emission(name):
     """灯光材质的暖橙自发光：glow_soft → 柔光，其余暖橙。"""
+    if "dim" in name:  # 整面亮窗：压到与邻店窗光相近
+        return (1.0, 0.6, 0.22), 1.0
     if "soft" in name:
         return (1.0, 0.62, 0.16), 1.6
     return (1.0, 0.42, 0.08), 2.2

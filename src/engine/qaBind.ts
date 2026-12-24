@@ -24,6 +24,7 @@ export interface GameQaContext {
   teleport(x: number, z: number, yaw?: number): void;
   setPitch?(pitch: number): void;
   setYaw?(yaw: number): void;
+  colliders?(): ReadonlyArray<readonly number[]>;
   setVistaMode?(preset: VistaPreset): void;
   setWait?(on: boolean): void;
 }
@@ -49,6 +50,7 @@ export function bindGameQa(src: GameQaContext): void {
     teleport: src.teleport,
     setPitch: src.setPitch,
     setYaw: src.setYaw,
+    colliders: src.colliders,
     setVistaMode: src.setVistaMode,
     setWait: src.setWait,
   });

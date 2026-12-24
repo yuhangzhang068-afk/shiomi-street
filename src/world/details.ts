@@ -79,7 +79,7 @@ function aircon(x: number, y: number, z: number): void {
   rod([x + 0.37, y - 0.21, z], [x + 0.37, y - 0.55, z], 0.027, '#aca696');
 }
 
-function roofDetails(s: Shop, w: number, base: number, roof: number): void {
+export function roofDetails(s: Shop, w: number, base: number, roof: number): void {
   if (s.style === 'gable') {
     for (const k of [-1, 1]) {
       box(0, roof + 0.66, -3.4 + k * 1.96, w + 0.66, 0.19, 4.19, '#59636a', 'metal', k * 0.29);
@@ -160,7 +160,6 @@ function cafe(s: Shop, w: number): void {
     box(x - side * 0.04, 1.39, -2.7, 0.1, 0.065, 5.3, brass);
     for (let k = -5; k < -0.3; k += 0.38) box(x - side * 0.05, 0.8, k, 0.043, 1.03, 0.034, '#83553d');
   }
-  panel(s.door + 1.58, 0.82, 1.083, 0.72, 1.02, menuArt, 0, -0.12);
   // Steel footrest, saucers, curved handles, napkin tins.
   for (const [tx, tz] of [
     [s.door - 1.8, -2.25],
@@ -174,8 +173,7 @@ function cafe(s: Shop, w: number): void {
   }
 }
 
-export function details(s: Shop, w: number, base: number): void {
-  roofDetails(s, w, base, base + s.floors * 2.86);
+export function details(s: Shop, w: number): void {
   if (s.kind === 'cafe') cafe(s, w);
   const depth = s.enter ? 5.7 : 2.75;
   for (let k = -s.width * 0.34; k < s.width * 0.5; k += s.width * 0.32)

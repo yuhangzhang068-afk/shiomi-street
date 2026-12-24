@@ -5,6 +5,7 @@ import type { Rect } from '../core/types';
 import { fixtures } from './details';
 import { colliders, finish, nightAmount, updateDetail } from './kit';
 import { buildShops } from './shopFacade';
+import { shopPlaceholders } from './shopPlaceholders';
 import { buildStreet, groundMaterials, groundMeshes, warmPoints } from './street';
 import { createGlass, createRoadReflection } from './surfaces';
 
@@ -24,6 +25,7 @@ export function buildWorld(scene: THREE.Scene): World {
   buildStreet(scene);
   for (const rect of SHRINE_COLLIDERS) colliders.push([rect[0], rect[1], rect[2], rect[3]]);
   finish(scene);
+  for (const placeholder of shopPlaceholders.values()) scene.add(placeholder);
   createGlass(scene, nightAmount);
   // CC0 道具（灯笼/长椅/盆栽）按需加载后放入场景；失败时保持纯程序化街道。
   void import('./gltfProps').then((mod) => mod.placeProps(scene)).catch(() => {});

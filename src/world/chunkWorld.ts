@@ -9,6 +9,8 @@ import { Builder, MAT } from './chunkBuilder';
 import { buildBridge, buildCastle, buildHillside, buildShrine, lantern } from './chunkMeshes';
 import { createDistantScape } from './distantScape';
 import { HeroLamps } from './heroLamps';
+import { HeroShops } from './heroShops';
+import { shopPlaceholders } from './shopPlaceholders';
 import { buildValleyTerrain, makeGroundDetailTex } from './terrain';
 import { toonify, updateToonStyle } from './toonStyle';
 import type { ToonStyle } from './toonStyle';
@@ -22,6 +24,7 @@ export interface ChunkStatus {
   toonMeshes: number;
   /** hero_lamps 是否已接手灯笼实例。 */
   heroLamps: boolean;
+  heroShops: string[];
 }
 
 export interface ChunkWorld {
@@ -109,6 +112,8 @@ export function createChunkWorld(scene: THREE.Scene, onModelAdded?: () => void):
   >();
   const models = new Map<ChunkId, { model: THREE.Object3D; style: ToonStyle; centerZ: number; fade: number }>();
   const lampSet = new HeroLamps();
+  const shopSet = new HeroShops();
+  let shopsAttempted = false;
   let toonMeshes = 0;
   let prevTime = -1;
   const loaded = new Set<ChunkId>(['street']);
@@ -145,6 +150,22 @@ export function createChunkWorld(scene: THREE.Scene, onModelAdded?: () => void):
       for (const id of groups.keys()) installLamps(id);
     } catch {
       // 加载失败保留占位灯笼
+    }
+  }
+
+  async function tryHeroShops(): Promise<void> {
+    await manifestPromise;
+    const mod = await import('three/examples/jsm/loaders/GLTFLoader.js');
+    for (const name of shopPlaceholders.keys()) {
+      const decision = heroDecision(manifest, `hero_${name}.glb`);
+      if (decision.action !== 'load') continue;
+      try {
+        const gltf = await new mod.GLTFLoader().loadAsync(`./models/hero/${decision.asset.file}`);
+        toonMeshes += shopSet.adopt(scene, decision.asset, gltf.scene);
+        onModelAdded?.();
+      } catch {
+        // 加载失败保留占位门面
+      }
     }
   }
 
@@ -212,6 +233,11 @@ export function createChunkWorld(scene: THREE.Scene, onModelAdded?: () => void):
         lampsAttempted = true;
         void tryHeroLamps();
       }
+      if (!shopsAttempted) {
+        shopsAttempted = true;
+        void tryHeroShops();
+      }
+      shopSet.update(cameraZ);
       const wanted = new Set(chunksNear(cameraZ, CHUNK_LOAD_MARGIN));
       for (const id of wanted) {
         if (id === 'street') continue;
@@ -280,6 +306,7 @@ export function createChunkWorld(scene: THREE.Scene, onModelAdded?: () => void):
       heroLoaded: [...heroLoaded],
       toonMeshes,
       heroLamps,
+      heroShops: [...shopSet.loaded],
     }),
   };
 }

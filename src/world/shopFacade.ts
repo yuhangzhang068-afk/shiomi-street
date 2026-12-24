@@ -1,7 +1,8 @@
 // 店铺立面与楼层：上层住宅、橱窗、门洞、招牌、遮阳棚与店前陈设。
 import type { Shop } from '../core/types';
-import { details } from './details';
-import { basis, block, box, cyl, form, graphic, panel, pick, rand, range, rod, sign } from './kit';
+import { details, roofDetails } from './details';
+import { heroShopId, shopPlaceholders } from './shopPlaceholders';
+import { basis, block, box, captureGroup, cyl, form, graphic, panel, pick, rand, range, rod, sign } from './kit';
 import { shops } from './catalog';
 import { plant, stockInterior, table } from './shopInterior';
 import { addGlass } from './surfaces';
@@ -98,6 +99,15 @@ export function buildShop(s: Shop): void {
   const base = 4.52;
   basis(s.side * s.front, s.center, (-s.side * Math.PI) / 2);
   stockInterior(s);
+  // 三间英雄店铺：门面单独成组（英雄 GLB 到位后整组隐藏），内装与碰撞照常。
+  const hero = heroShopId(s.name);
+  const build = (): void => facade(s, w, door, opening, base);
+  if (hero) shopPlaceholders.set(hero, captureGroup(build));
+  else build();
+  details(s, w);
+}
+
+function facade(s: Shop, w: number, door: number, opening: number, base: number): void {
   apartment(s, w, base);
   box(0, 4.1, -2.8, w, 0.85, 5.7, s.accent);
   box(0, 0.22, -0.08, w, 0.14, 0.34, '#9e998b');
@@ -219,7 +229,7 @@ export function buildShop(s: Shop): void {
     0.87,
     sign(String(s.i * 2 + (s.side < 0 ? 1 : 2)).padStart(2, '0'), 'SHIOMI', '#3f5759', '#f2dec4', 1)
   );
-  details(s, w, base);
+  roofDetails(s, w, base, base + s.floors * 2.86);
   if (s.enter) {
     panel(door + 0.65, 2.02, 0.125, 0.32, 0.21, sign('OPEN', '', '#94774b', '#fff3cf', 2));
   }

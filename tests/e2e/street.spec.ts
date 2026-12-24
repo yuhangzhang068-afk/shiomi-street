@@ -30,7 +30,14 @@ type QaState = {
   shopOpen: boolean;
   scene: string;
   humanoids: number;
-  chunks: { loaded: string[]; fallback: string[]; heroLoaded: string[]; toonMeshes: number; heroLamps: boolean };
+  chunks: {
+    loaded: string[];
+    fallback: string[];
+    heroLoaded: string[];
+    toonMeshes: number;
+    heroLamps: boolean;
+    heroShops: string[];
+  };
   journal: { entries: { id: string; kind: string; zh: string }[]; familiarity: Record<string, number> };
   settings: {
     muted: boolean;
@@ -108,6 +115,10 @@ test('入店：走到灯里咖啡门口并步入，位置名称更新', async ({
   // QA 接口只用于把玩家放到店门口；进门本身用真实按键完成。
   await page.evaluate(() => (window as unknown as QaWindow).streetQA!.teleport(-9.6, 95.68, 0));
   await expect.poll(async () => (await readQa(page)).location).toBe('灯里咖啡');
+  // 三间英雄门面接手占位门面（内装与碰撞保留），进门路径不变。
+  await expect
+    .poll(async () => (await readQa(page)).chunks.heroShops, { timeout: 60_000 })
+    .toEqual(['shop_akari', 'shop_sen', 'shop_ushio']);
   await page.keyboard.down('KeyA');
   await expect.poll(async () => (await readQa(page)).x, { timeout: 45_000 }).toBeLessThan(-10.6);
   await page.keyboard.up('KeyA');

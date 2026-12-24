@@ -463,7 +463,14 @@ export async function boot(): Promise<void> {
     sheet: () => byId('sheet').dataset.kind ?? null,
     worldMinutes: () => clock.minutes(),
     chunks: () =>
-      chunkWorld?.status() ?? { loaded: ['street'], fallback: [], heroLoaded: [], toonMeshes: 0, heroLamps: false },
+      chunkWorld?.status() ?? {
+        loaded: ['street'],
+        fallback: [],
+        heroLoaded: [],
+        toonMeshes: 0,
+        heroLamps: false,
+        heroShops: [],
+      },
     humanoids: () => auditScene(scene).humanoids,
     sound: () => ambient.state(),
     state: stateSnap,
@@ -477,6 +484,7 @@ export async function boot(): Promise<void> {
       pitch = THREE.MathUtils.clamp(p, -1.28, 1.31);
       camera.rotation.set(pitch, yaw, 0);
     },
+    colliders: () => world.colliders,
     setYaw: (value) => {
       yaw = value;
     },

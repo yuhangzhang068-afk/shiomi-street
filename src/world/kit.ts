@@ -21,8 +21,8 @@ const distances: Array<{
   range: number;
   on: boolean;
 }> = [];
-const batches = new Map<string, Batch>();
-const labelBatches = new Map<string, LabelBatch>();
+let batches = new Map<string, Batch>();
+let labelBatches = new Map<string, LabelBatch>();
 const pages: Page[] = [];
 const cache = new Map<string, Region>();
 
@@ -323,7 +323,22 @@ export function sign(title: string, sub: string, bg: string, ink: string, style 
   });
 }
 
-export function finish(scene: THREE.Scene): void {
+/**
+ * 把 build 里登记的实例与文字面板单独烘焙成一个 Group（不进主街道合批与 LOD），
+ * 供英雄资产加载后整组隐藏。文字图集页仍与全街共享。
+ */
+export function captureGroup(build: () => void): THREE.Group {
+  const outer = { batches, labelBatches };
+  batches = new Map();
+  labelBatches = new Map();
+  build();
+  const group = new THREE.Group();
+  flushInto(group, false);
+  ({ batches, labelBatches } = outer);
+  return group;
+}
+
+function flushInto(target: THREE.Object3D, lod: boolean): void {
   for (const b of batches.values()) {
     const mesh = new THREE.InstancedMesh(shape[b.kind], surface[b.type], b.matrices.length);
     b.matrices.forEach((m, i) => {
@@ -333,7 +348,7 @@ export function finish(scene: THREE.Scene): void {
     mesh.castShadow = !b.fine && !['lit', 'contact', 'foliage', 'canopy'].includes(b.type);
     mesh.receiveShadow = b.type !== 'lit' && b.type !== 'contact';
     mesh.computeBoundingSphere();
-    scene.add(mesh);
+    target.add(mesh);
     if (b.kind === 'sprig') {
       const far = new THREE.InstancedMesh(shape.leaf, surface.leaf, Math.ceil(b.matrices.length / 3));
       let n = 0;
@@ -342,18 +357,22 @@ export function finish(scene: THREE.Scene): void {
         far.setColorAt(n++, new THREE.Color(b.colors[i]).multiplyScalar(0.75));
       }
       far.computeBoundingSphere();
-      scene.add(far);
-      distances.push({ mesh, far, z: b.zone * 36 + 18, range: 60, on: true });
-    } else if (b.fine) distances.push({ mesh, z: b.zone * 36 + 18, range: 78, on: true });
-  }
-  for (const p of pages) {
-    glowMaterials.push(p.mat);
+      target.add(far);
+      if (lod) distances.push({ mesh, far, z: b.zone * 36 + 18, range: 60, on: true });
+    } else if (b.fine && lod) distances.push({ mesh, z: b.zone * 36 + 18, range: 78, on: true });
   }
   for (const b of labelBatches.values()) {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));
     geo.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
-    scene.add(new THREE.Mesh(geo, b.page.mat));
+    target.add(new THREE.Mesh(geo, b.page.mat));
+  }
+}
+
+export function finish(scene: THREE.Scene): void {
+  flushInto(scene, true);
+  for (const p of pages) {
+    glowMaterials.push(p.mat);
   }
   batches.clear();
   labelBatches.clear();

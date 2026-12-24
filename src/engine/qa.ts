@@ -66,6 +66,8 @@ declare global {
     streetQA?: (() => QaState) & {
       teleport: QaTeleport;
       setPitch?: (pitch: number) => void;
+      /** 只改朝向、不动位置：录屏脚本逐帧连续转向用。 */
+      setYaw?: (yaw: number) => void;
       setVistaMode?: (preset: VistaPreset) => void;
       setWait?: (on: boolean) => void;
     };
@@ -97,6 +99,7 @@ export interface QaSources {
   };
   teleport(x: number, z: number, yaw?: number): void;
   setPitch?(pitch: number): void;
+  setYaw?(yaw: number): void;
   setVistaMode?(preset: VistaPreset): void;
   setWait?(on: boolean): void;
   worldMinutes(): number;
@@ -159,6 +162,7 @@ export function installQa(src: QaSources): void {
     {
       teleport: src.teleport,
       ...(src.setPitch ? { setPitch: src.setPitch } : {}),
+      ...(src.setYaw ? { setYaw: src.setYaw } : {}),
       ...(src.setVistaMode ? { setVistaMode: src.setVistaMode } : {}),
       ...(src.setWait ? { setWait: src.setWait } : {}),
     }

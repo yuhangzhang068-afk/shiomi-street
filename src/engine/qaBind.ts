@@ -23,6 +23,7 @@ export interface GameQaContext {
   state(): ReturnType<QaSources['state']>;
   teleport(x: number, z: number, yaw?: number): void;
   setPitch?(pitch: number): void;
+  setYaw?(yaw: number): void;
   setVistaMode?(preset: VistaPreset): void;
   setWait?(on: boolean): void;
 }
@@ -47,6 +48,7 @@ export function bindGameQa(src: GameQaContext): void {
     state: src.state,
     teleport: src.teleport,
     setPitch: src.setPitch,
+    setYaw: src.setYaw,
     setVistaMode: src.setVistaMode,
     setWait: src.setWait,
   });

@@ -477,6 +477,9 @@ export async function boot(): Promise<void> {
       pitch = THREE.MathUtils.clamp(p, -1.28, 1.31);
       camera.rotation.set(pitch, yaw, 0);
     },
+    setYaw: (value) => {
+      yaw = value;
+    },
     setVistaMode: (preset) => vistaCtrl.setPreset(preset),
     setWait: (on) => vistaCtrl.setWait(on),
   });

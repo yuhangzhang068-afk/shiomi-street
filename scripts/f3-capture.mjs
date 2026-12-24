@@ -162,7 +162,20 @@ async function recordPath(browser, label, outFile, wantNight) {
   await page.screenshot({ path: startPng });
   const video = page.video();
   const samples = [];
-  let lastYaw = 0;
+  // 页面内逐帧连续转向（只改朝向，不瞬移位置）；目标朝向由下面每 100 ms 的采样更新。
+  await page.evaluate(() => {
+    window.__steer = 0;
+    let yaw = 0;
+    let prev = performance.now();
+    const turn = (now) => {
+      const max = 0.45 * Math.min(0.05, (now - prev) / 1000);
+      prev = now;
+      yaw += Math.max(-max, Math.min(max, window.__steer - yaw));
+      window.streetQA.setYaw(yaw);
+      requestAnimationFrame(turn);
+    };
+    requestAnimationFrame(turn);
+  });
   const tWalk = Date.now();
   await page.keyboard.down('KeyW');
   while (Date.now() - tWalk < PATH_SECONDS * 1000) {
@@ -182,13 +195,7 @@ async function recordPath(browser, label, outFile, wantNight) {
       };
     });
     samples.push({ ms: Date.now() - tWalk, ...s });
-    // 平滑转向跟随固定中心线（避免突然甩镜）
-    const target = desiredYaw(s.x, s.z);
-    const nextYaw = lastYaw + Math.max(-0.045, Math.min(0.045, (target - lastYaw) * 0.4));
-    if (Math.abs(nextYaw - lastYaw) > 0.001) {
-      lastYaw = nextYaw;
-      await page.evaluate(([x, z, y]) => window.streetQA.teleport(x, z, y), [s.x, s.z, lastYaw]);
-    }
+    await page.evaluate((y) => (window.__steer = y), desiredYaw(s.x, s.z));
   }
   await page.keyboard.up('KeyW');
   await sleep(150);
@@ -279,6 +286,10 @@ try {
     const nightClip = await recordPath(browser, 'clip_path_night', `${OUT}/clip_path_night.webm`, true);
     console.log('[clip night]', JSON.stringify(nightClip));
     info.clips.push(dayClip, nightClip);
+    if (process.argv.includes('--clips-only')) {
+      writeFileSync(`${OUT}/f3-clips-report.json`, JSON.stringify(info, null, 2));
+      throw new Error('clips-only');
+    }
 
     const sunrise = await captureVistaShot(browser, {
       name: 'vista_sunrise',
@@ -319,8 +330,10 @@ try {
     console.log('[after done]', info.shots.map((s) => `${s.name}(err=${s.errors.length})`).join(', '));
   }
 } catch (e) {
-  console.error(e);
-  process.exitCode = 1;
+  if (e.message !== 'clips-only') {
+    console.error(e);
+    process.exitCode = 1;
+  }
 } finally {
   if (srv) srv.kill('SIGTERM');
   if (browser) await browser.close().catch(() => {});

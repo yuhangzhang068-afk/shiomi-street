@@ -1,5 +1,5 @@
 // 生成项目自有的 CC0 合成音景素材（街道、雨、店内、脚步石材/木地板）。
-// 用确定性噪声与低通/包络写成 WAV，由 Howler.js 播放；脚本不依赖任何外部采样。
+// 用确定性噪声与低通/包络写成 WAV，由 Web Audio 播放；脚本不依赖任何外部采样。
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -74,5 +74,45 @@ wav('step-stone.wav', 0.16, (t, lp, rand) => {
 wav('step-wood.wav', 0.18, (t, lp) => {
   const env = Math.exp(-t * 28);
   return lp + 0.5 * (Math.sin(2 * Math.PI * 105 * t) * env * 0.7 + Math.sin(2 * Math.PI * 320 * t) * env * 0.15 - lp);
+});
+// 河水：带起伏的低通噪声，偶有水泡。
+wav('water-loop.wav', 4, (t, lp, rand) => {
+  const n = rand() * 2 - 1;
+  const swell = 0.55 + 0.25 * Math.sin(2 * Math.PI * t * 0.75) + 0.2 * Math.sin(2 * Math.PI * t * 2.25);
+  const drop =
+    Math.sin(2 * Math.PI * (520 + 90 * Math.sin(t * 17)) * t) * Math.max(0, Math.sin(2 * Math.PI * t * 3.5)) ** 12;
+  return lp + 0.3 * (n * 0.5 * swell + drop * 0.18 - lp);
+});
+// 山风：很低的噪声，整周期阵风起伏。
+wav('wind-loop.wav', 6, (t, lp, rand) => {
+  const n = rand() * 2 - 1;
+  const gust = 0.6 + 0.4 * Math.sin((2 * Math.PI * t) / 6);
+  return lp + 0.035 * (n * 2.2 * gust - lp);
+});
+// 远钟：一次撞钟后长衰减；非整数泛音。
+wav('bell-loop.wav', 12, (t) => {
+  const s = t - 0.5;
+  if (s < 0) return 0;
+  const env = Math.exp(-s * 0.5) * Math.min(1, s * 40) * Math.min(1, (12 - t) * 2);
+  const tone = (f, a) => a * Math.sin(2 * Math.PI * f * s);
+  return env * (tone(146, 0.4) + tone(293.5, 0.2) + tone(402, 0.12) + tone(587, 0.06));
+});
+// 鸟鸣：8 秒里三组短促下滑音，其余静默。
+wav('birds-loop.wav', 8, (t) => {
+  let v = 0;
+  for (const [at, f] of [
+    [0.6, 2900],
+    [0.82, 3200],
+    [1.04, 2850],
+    [3.7, 2400],
+    [3.95, 2600],
+    [6.1, 3400],
+    [6.28, 3100],
+  ]) {
+    const s = t - at;
+    if (s < 0 || s > 0.16) continue;
+    v += Math.sin(Math.PI * (s / 0.16)) ** 2 * 0.3 * Math.sin(2 * Math.PI * (f * s - 2200 * s * s));
+  }
+  return v;
 });
 console.log('generated audio assets in', OUT);

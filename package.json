@@ -35,7 +35,6 @@
   "dependencies": {
     "@fontsource/noto-sans-sc": "^5.3.2",
     "@fontsource/zcool-xiaowei": "^5.3.1",
-    "howler": "^2.2.4",
     "nipplejs": "^1.0.4",
     "postprocessing": "^6.39.6",
     "three": "0.181.2"

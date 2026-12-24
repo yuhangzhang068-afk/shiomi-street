@@ -161,7 +161,7 @@ try {
     if (name === 'castle') await page.screenshot({ path: `${SHOTS}/V2_VISTA_castle.png` });
   }
 
-  // 音频：点击环境声按钮，Howler 引擎按需加载并请求 CC0 素材
+  // 音频：点击环境声按钮，音频引擎按需加载并请求 CC0 素材
   await page.locator('#audio').click();
   await sleep(1500);
   result.audio = { requestedFiles: [...new Set(audioRequests)] };

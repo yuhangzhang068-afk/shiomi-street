@@ -50,7 +50,7 @@
 | `public/assets/audio/step-stone.wav`     | 石材地面脚步           |
 | `public/assets/audio/step-wood.wav`      | 木地板脚步             |
 
-播放由 Howler.js（MIT）完成，见 `docs/BORROW_LEDGER.csv` 的 `howler.js` 行。
+播放使用浏览器原生 Web Audio（`src/audio/audioEngine.ts`）。环境层另有 `water-loop`、`wind-loop`、`bell-loop`、`birds-loop` 四个素材，同由 `scripts/generate-audio.mjs` 程序化生成（CC0）。
 
 ## 4. 字体（SIL OFL 1.1，经 Fontsource 自托管）
 

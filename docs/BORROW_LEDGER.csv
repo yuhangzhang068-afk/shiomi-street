@@ -10,7 +10,7 @@ S08,jsdom,https://github.com/jsdom/jsdom,NOASSERTION,26.0.0,2026-12-13,L0,L0,uti
 S09,typescript-eslint,https://github.com/typescript-eslint/typescript-eslint,MIT,8.46.0,2026-12-17,L0,L0,utility,embed,adopt,logs/borrow/typescript-eslint.txt,package.json;eslint.config.js,TS 规则不再被 lint 检查,自写 lint 规则,TS ESLint 规则集
 S10,@playwright/test,https://github.com/microsoft/playwright,Apache-2.0,1.59.1,2026-12-17,L0,L0,skill_mcp,embed,adopt,logs/borrow/playwright_test.txt,package.json;playwright.config.ts;scripts/e0-playtest.mjs,14 条 E2E 与真机 GPU 试玩取证失效,自写浏览器脚本,浏览器自动化 Skill/CLI（E2E 与试玩取证）
 S11,eslint,https://github.com/eslint/eslint,MIT,9.39.5,2026-12-16,L0,L0,skill_mcp,embed,adopt,logs/borrow/eslint.txt,package.json;eslint.config.js,lint 门禁失效,自写代码审查,自动代码审查工具
-S12,howler.js,https://github.com/goldfire/howler.js,MIT,2.2.4,2025-11-23,L1,L1,load_bearing,embed,adopt,logs/borrow/howler.txt,package.json;src/audio/streetAudio.ts,移除后街道底噪/雨声/店内音乐/脚步全部静音，音频模块退回未实现,手写 Web Audio 节点调度与振荡器音景,E4 音景与脚步已用 Howler 播放 public/assets/audio/*.wav（CC0 程序化生成）
+S12,howler.js,https://github.com/goldfire/howler.js,MIT,2.2.4,2025-11-23,L1,L1,reference,reference,defer,logs/borrow/howler.txt,package.json;src/audio/streetAudio.ts,移除后街道底噪/雨声/店内音乐/脚步全部静音，音频模块退回未实现,手写 Web Audio 节点调度与振荡器音景,E4 音景与脚步已用 Howler 播放 public/assets/audio/*.wav（CC0 程序化生成）
 S13,three-pathfinding,https://github.com/donmccurdy/three-pathfinding,MIT,,2026-10-06,L2,L2,reference,reference,defer,,,,,E2 步行导航候选；需与现有街道碰撞/导航网格核对
 S14,yuka,https://github.com/Mugen87/yuka,MIT,0.7.8,2026-12-03,L2,L2,reference,reference,reject,,,,,V2 删除全部人形模型与 Yuka 寻路（brief V2 要求），改为生活痕迹与店主留言；依赖已卸载
 S15,recast-navigation-js,https://github.com/isaac-mason/recast-navigation-js,MIT,,2026-10-30,L2,L2,reference,reference,defer,,,,,E2 导航网格候选，wasm 体积需测

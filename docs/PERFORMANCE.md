@@ -42,7 +42,7 @@
 | JS 堆内存                | ≤ 256 MB                         | 仅 Chromium `performance.memory` 可用时读取                                     |
 | 画质档位 pixelRatio 上限 | high 1.55 / medium 1.1 / low 0.8 | 只降不升；连续慢帧再乘 0.85，下限 0.76                                          |
 | JS 首屏包                | 215 kB gzip                      | size-limit 门禁（`dist/assets/index-*.js`，2026-12-18 由 200 调至 215）         |
-| JS 按需分块              | 40 kB gzip                       | chunkWorld / postfx / 音频(Howler) / 触屏摇杆(nipplejs) / RGBELoader            |
+| JS 按需分块              | 40 kB gzip                       | chunkWorld / postfx / 音频(Web Audio) / 触屏摇杆(nipplejs) / RGBELoader         |
 | 3D 模型按需分块          | 20 kB gzip                       | GLTFLoader / BufferGeometryUtils / CC0 非人物道具（模型本体在 `public/assets`） |
 | CSS / HTML               | 15 kB / 5 kB gzip                | size-limit 门禁                                                                 |
 

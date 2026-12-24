@@ -407,3 +407,34 @@ test('触屏：移动端显示双摇杆与奔跑键，拖动左摇杆前进并�
   expect(errors).toEqual([]);
   await context.close();
 });
+
+test('声音分层：开启后请求 9 个素材，环境层随位置、昼夜与雨天混合', async ({ page }) => {
+  const requested = new Set<string>();
+  page.on('request', (r) => {
+    const m = /assets\/audio\/([\w-]+)\.wav/.exec(r.url());
+    if (m?.[1]) requested.add(m[1]);
+  });
+  await openGame(page);
+  await startWalk(page);
+  expect(requested.size).toBe(0);
+  await page.locator('#audio').click();
+  await expect.poll(() => requested.size, { timeout: 30_000 }).toBe(9);
+  type Levels = Record<'street' | 'rain' | 'water' | 'wind' | 'bell' | 'birds', number>;
+  const levels = (): Promise<Levels> =>
+    page.evaluate(() => (window as unknown as { streetQA(): { sound: { levels: Levels } } }).streetQA().sound.levels);
+  const go = (z: number): Promise<void> =>
+    page.evaluate((to) => (window as unknown as QaWindow).streetQA!.teleport(0, to, 0), z);
+  await go(99);
+  await expect.poll(async () => (await levels()).street).toBeGreaterThan(0);
+  const south = await levels();
+  await go(-128);
+  await expect.poll(async () => (await levels()).water).toBeGreaterThan(south.water + 0.1);
+  await go(-230);
+  await expect.poll(async () => (await levels()).wind).toBeGreaterThan(south.wind + 0.05);
+  const eveningRain = await levels();
+  await page.keyboard.press('KeyR');
+  await expect.poll(async () => (await levels()).rain).toBeLessThan(eveningRain.rain);
+  await expect.poll(async () => (await levels()).birds).toBeGreaterThan(eveningRain.birds);
+  await page.keyboard.press('KeyN');
+  await expect.poll(async () => (await levels()).bell, { timeout: 30_000 }).toBeLessThan(eveningRain.bell);
+});

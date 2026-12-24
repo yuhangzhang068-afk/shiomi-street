@@ -10,7 +10,7 @@ main.ts ─▶ engine/game.ts（装配、事件、主循环）
              ├─▶ engine/*     渲染器、天空、灯光、雨幕、后处理(postfx)、环境(environment)、QA、控制、画质采样、设置生效
              ├─▶ ui/*         HUD、小地图、面板（地图/帮助/任务/设置/店主留言/日记）、性能面板、i18n DOM
              ├─▶ engine/streetHub.ts  任务/成就/店主留言/收集/设置/语言的交互中枢
-             ├─▶ audio/streetAudio.ts 音景状态机（Howler 播放）
+             ├─▶ audio/streetAudio.ts 音景状态机（Web Audio 播放）
              └─▶ core/*       纯函数领域层（零 three/DOM 依赖；chunks/shopNotes/heroAssets/scene 等）
 ```
 

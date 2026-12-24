@@ -6,11 +6,11 @@
     "gzip": true
   },
   {
-    "name": "JS 按需分块 (gzip)：世界路径(chunkWorld) / 后处理(postfx) / 音频(Howler) / 触屏摇杆(nipplejs) / 环境贴图",
+    "name": "JS 按需分块 (gzip)：世界路径(chunkWorld) / 后处理(postfx) / 音频(Web Audio) / 触屏摇杆(nipplejs) / 环境贴图",
     "path": [
       "dist/assets/chunkWorld-*.js",
       "dist/assets/postfx-*.js",
-      "dist/assets/howlerEngine-*.js",
+      "dist/assets/audioEngine-*.js",
       "dist/assets/touchJoysticks-*.js",
       "dist/assets/RGBELoader-*.js"
     ],

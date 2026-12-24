@@ -10,7 +10,6 @@
 | 借用件                                     | 角色                 | 接入文件                                                                  | 替换了什么                             |
 | ------------------------------------------ | -------------------- | ------------------------------------------------------------------------- | -------------------------------------- |
 | postprocessing 6.39.6                      | Bloom 泛光后期       | `src/engine/postfx.ts`（EffectComposer/RenderPass/BloomEffect，动态分块） | 自写后处理通道（未实现；失败回退直渲） |
-| howler 2.2.4                               | 音频播放与混音       | `src/audio/howlerEngine.ts`（动态分块）                                   | 删除手写 Web Audio 振荡器合成          |
 | nipplejs 1.0.4                             | 触屏双摇杆           | `src/engine/touchJoysticks.ts`（动态分块）                                | 删除手写 `#pad` 摇杆                   |
 | Fontsource（Noto Sans SC / ZCOOL XiaoWei） | 字体自托管           | `style.css` + `src/assets/fonts/`                                         | 删除系统字体依赖与手写 @font-face      |
 | ajv 8.20.0                                 | 世界模型 Schema 校验 | `scripts/check-world-model.mjs`（gate）                                   | 自写 JSON 结构校验                     |
@@ -26,8 +25,8 @@
 ## 分层与反腐败
 
 - `src/core/` 不依赖 three/DOM（depcruise 强制）；业务规则（世界模型、店主留言、chunks/路径、日记、场景推导、店内互动）不感知库更换。
-- 第三方库只出现在适配层：`src/audio/howlerEngine.ts`、`src/world/gltfProps.ts`、`src/engine/touchJoysticks.ts`、`src/engine/postfx.ts`、`src/engine/environment.ts`、`src/world/chunkWorld.ts`；`src/core/*` 保持纯函数与纯数据。
-- 动态分块：`chunkWorld`（世界路径占位/贴图/hero 加载）、`postfx`（Bloom）、`howlerEngine`（Howler）、`touchJoysticks`（nipplejs）、`RGBELoader`（HDRI）、`GLTFLoader/BufferGeometryUtils/gltfProps`（three 示例模块 + CC0 道具），首屏不加载它们。
+- 第三方库只出现在适配层：`src/world/gltfProps.ts`、`src/engine/touchJoysticks.ts`、`src/engine/postfx.ts`、`src/engine/environment.ts`、`src/world/chunkWorld.ts`；`src/core/*` 保持纯函数与纯数据。
+- 动态分块：`chunkWorld`（世界路径占位/贴图/hero 加载）、`postfx`（Bloom）、`audioEngine`（Web Audio）、`touchJoysticks`（nipplejs）、`RGBELoader`（HDRI）、`GLTFLoader/BufferGeometryUtils/gltfProps`（three 示例模块 + CC0 道具），首屏不加载它们。
 
 ## 已知风险与未验证假设
 

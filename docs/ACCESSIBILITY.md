@@ -12,6 +12,6 @@
 | 触屏           | nipplejs 双摇杆（左移动/右视角，semi 模式）+ 奔跑键；移动端 390×844 布局自适应                                        | E2E「触屏」用例（CDP 触摸拖动摇杆，位置真实变化）+ `LATEST_HOME_mobile.png`           | 通过（仿真）；未在实体手机验证     |
 | 手柄           | `navigator.getGamepads()[0]`：左摇杆移动、RT/Shift 奔跑、A 互动、Start 暂停（边沿触发）                               | 单测 `padToInput`；**未接真实手柄**                                                   | 仅单测映射，未真机验证             |
 | 双语           | 中英切换（设置下拉 / L 键），`data-i18n` 刷新 DOM；新增日记/商店互动/场景文案均双语                                   | 单测 `wave-c.test.ts` + E2E「设置与双语」                                             | 通过                               |
-| 声音           | 静音开关独立于系统音量；音量滑杆 0–1；Howler 播放                                                                     | 单测 `clampVolume`/`normalizeSettings`；milestone 实测 5 个音频文件均被请求           | 代码路径通过；**未做听感人工验收** |
+| 声音           | 静音开关独立于系统音量；音量滑杆 0–1；Web Audio 播放                                                                  | 单测 `clampVolume`/`normalizeSettings`；milestone 实测 5 个音频文件均被请求           | 代码路径通过；**未做听感人工验收** |
 
 **已知缺口（诚实记录）**：未用读屏软件（VoiceOver/NVDA）实测；未引入 axe-core（对比度用自写 WCAG 公式单测覆盖，不覆盖整页 DOM 审计）；手柄与触屏仅代码、单测与仿真覆盖，未在实体设备验证。

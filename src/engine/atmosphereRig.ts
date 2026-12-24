@@ -26,7 +26,7 @@ export function createAtmosphereRig(deps: {
       sky.mesh.position.copy(camera.position);
       sky.setAtmosphere(air, solar);
       lighting.update(blend, camera.position.z, yaw, renderer, air, camera.position.x, camera.position.y, solar);
-      ambient.setAtmosphere(air.wind, air.rain);
+      ambient.setAtmosphere(air.wind, air.rain, camera.position.z);
       const golden = solar ? Math.min(1, solar.dawn + solar.dusk) : 0;
       renderer.toneMappingExposure = BASE_EXPOSURE * air.exposure * (1 + 0.08 * golden);
       postfx?.update(air, solar);

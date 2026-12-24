@@ -194,7 +194,8 @@ describe('F2 环境声层随 z 渐变（现有 street/rain 层）', () => {
 
   it('开关、室内、天气与时段分支保持原语义', () => {
     const off = mixLevels({ ...base, on: false, wind: 1.55, rain: 1.2 });
-    expect(off).toEqual({ street: 0, rain: 0, music: 0, stone: 0, wood: 0 });
+    expect(Object.values(off).every((v) => v === 0)).toBe(true);
+    expect(Object.keys(off)).toHaveLength(9);
     const insideDry = mixLevels({ ...base, inside: true, rainWeather: false });
     expect(insideDry.street).toBeCloseTo(0.08 * 0.95 * 0.7, 10);
     expect(insideDry.rain).toBeCloseTo(0.02 * 0.7, 10);

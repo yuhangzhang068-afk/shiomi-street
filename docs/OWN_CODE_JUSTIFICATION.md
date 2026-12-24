@@ -6,6 +6,7 @@
 
 - 检索候选：howler.js（MIT，25k★，活跃）、Tone.js（MIT，15k★，合成偏重）、pixi-sound（随 pixi）、standardized-audio-context（MIT）、Web Audio API 直用。
 - **决定**：**已替换**。Howler.js（台账 S12，adopt）接管循环音轨/脚步的加载、混音、声像与播放，`src/audio/howlerEngine.ts` 为适配层；`streetAudio.ts` 只保留产品层的混音比例与时段/天气状态机。自写 Web Audio 振荡器合成已删除。
+- **2026-12-24 变更**：为守住按需分块 40 kB 预算并新增四层环境声，Howler.js 换为浏览器原生 Web Audio 适配层 `src/audio/audioEngine.ts`（只做解码、循环、增益与声像；素材仍是预生成 WAV）。见 `DECISIONS.md` D-027。
 
 ## 2. `src/core/navigation.ts` + `src/core/chunks.ts`（L2 区域/路径导航，自写）
 

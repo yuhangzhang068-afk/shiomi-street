@@ -23,7 +23,7 @@ npm run dev
 - **一条连续的漫步路径**（约 390 m）：商业街（z 100→-100）→ 石拱桥（-100→-156）→ 鸟居与 18 级石阶（-156→-212）→ 山坡小径（-212→-260）→ 山顶古堡庭院（-260→-320）。分段按需加载，英雄资产未就绪时回退同尺寸占位并记入 `chunks.fallback`。
 - **日漫风格层**（06 号）：`src/world/toonStyle.ts` 统一换卡通材质（3 阶渐变、边缘光、深靛紫描边外壳）、世界色板 `toonPalette.ts`、调色与 Bloom；`hero_bridge`（7,476 三角面）、`hero_torii_steps`（10,436 三角面）、`hero_castle`（24,274 三角面）与 `hero_lamps`（1,000 三角面，实例化）已按日漫风交付，均含描边外壳。
 - **无人类**：屏幕里不出现任何人形模型（`sceneAudit` 自动扫描，`humanoids = 0`）；生活感由亮窗、炊烟/蒸汽、猫、灯笼、门口小物等环境细节承担。
-- **暮色与雨**：昼夜与小雨循环、湿路反射、Bloom、Poly Haven CC0 HDRI 环境光；Howler.js 播放 5 个程序化合成 CC0 音频（街、雨、店、石、木）。
+- **暮色与雨**：昼夜与小雨循环、湿路反射、Bloom、Poly Haven CC0 HDRI 环境光；Web Audio 分层播放程序化合成 CC0 音频（街、雨、店、石、木）。
 - **漫步与兼容**：WASD/方向键 + 鼠标，Shift 奔跑；触屏双摇杆（nipplejs）与手柄；N 昼夜、R 晴雨、Esc 暂停、P 性能面板、L 中英切换。
 - 互动相关代码（店铺互动点、任务、收集、店主留言）仍在仓库里但已移出验收，不属于本作品的体验；见 `FORM_PLAN.md`。
 
@@ -66,7 +66,7 @@ npm run assets:optimize   # gltf-transform weld/dedup/prune
 
 ## Built on
 
-- [Three.js](https://github.com/mrdoob/three.js)（MIT）、[postprocessing](https://github.com/pmndrs/postprocessing)（Zlib）、[Howler.js](https://github.com/goldfire/howler.js)（MIT）、[nipplejs](https://github.com/yoannmoinet/nipplejs)（MIT）
+- [Three.js](https://github.com/mrdoob/three.js)（MIT）、[postprocessing](https://github.com/pmndrs/postprocessing)（Zlib）、[nipplejs](https://github.com/yoannmoinet/nipplejs)（MIT）
 - [Fontsource](https://fontsource.org/)（Noto Sans SC / ZCOOL XiaoWei，OFL-1.1）
 - [Vite](https://github.com/vitejs/vite)、[TypeScript](https://github.com/microsoft/TypeScript)、[Vitest](https://github.com/vitest-dev/vitest)、[Playwright](https://github.com/microsoft/playwright)、[ESLint](https://github.com/eslint/eslint)、[Prettier](https://github.com/prettier/prettier)、[dependency-cruiser](https://github.com/sverweij/dependency-cruiser)、[size-limit](https://github.com/ai/size-limit)、[ajv](https://github.com/ajv-validator/ajv)、[gltf-transform](https://github.com/donmccurdy/glTF-Transform)（MIT）
 - [Kenney](https://kenney.nl)（CC0 1.0）、[Poly Haven](https://polyhaven.com)（CC0 1.0）

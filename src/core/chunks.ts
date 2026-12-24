@@ -91,6 +91,11 @@ export function hysteresis(dist: number, active: boolean, enter: number, exit: n
 export const SHRINE_COLLIDERS: ReadonlyArray<readonly [number, number, number, number]> = [
   [-2.68, 2.68, -210.48, -206.52],
   [-0.8, 0.8, -205.48, -204.8],
+  // 石阶两座鸟居的柱脚
+  [-2.78, -2.06, -163.4, -162.6],
+  [2.06, 2.78, -163.4, -162.6],
+  [-2.28, -1.68, -198.83, -198.17],
+  [1.68, 2.28, -198.83, -198.17],
 ];
 
 /** 古堡庭院里生活痕迹（长椅、晾衣架、单车、果箱、盆栽、水壶）的碰撞盒。 */

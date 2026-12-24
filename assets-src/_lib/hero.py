@@ -284,12 +284,12 @@ def roof(t, cx, y0, cz, a, b, h, ridge=0.0, thick=0.18, curve=0.55, lift=0.0, nu
     grid(t, surface(thick), color=color, flip=False, tile=tile)                     # 底面（仰视可见）
     # 檐口立面：沿四条边把上下两层连起来
     top, bot = surface(0.0), surface(thick)
-    for j in range(nv):
-        for (r0, c0, r1, c1, out) in ((0, j, 0, j + 1, (0, 0, -1)), (nv, j + 1, nv, j, (0, 0, 1))):
-            t.face([top[r0][c0], top[r1][c1], bot[r1][c1], bot[r0][c0]], color=color, out=out, tile=tile)
     for i in range(nu):
-        for (c0, c1, out) in ((0, 1, (-1, 0, 0)), (nu, nu - 1, (1, 0, 0))):
-            t.face([top[0][c0], bot[0][c0], bot[nv][c1], top[nv][c1]], color=color, out=out, tile=tile)
+        for (j, out) in ((0, (0, 0, -1)), (nv, (0, 0, 1))):
+            t.face([top[j][i], top[j][i + 1], bot[j][i + 1], bot[j][i]], color=color, out=out, tile=tile)
+    for j in range(nv):
+        for (i, out) in ((0, (-1, 0, 0)), (nu, (1, 0, 0))):
+            t.face([top[j][i], bot[j][i], bot[j + 1][i], top[j + 1][i]], color=color, out=out, tile=tile)
     return height
 
 

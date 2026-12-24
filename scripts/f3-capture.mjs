@@ -25,8 +25,9 @@ function smoothstep(t) {
 
 /** 固定 60 s 路径的目标 x（从北街 z=-72 向北过桥、石阶、绕社殿东侧 x=3.55 到山坡）。 */
 function targetXAt(z) {
-  if (z > -196) return 0.55;
-  if (z > -204) return 0.55 + (3.55 - 0.55) * smoothstep((-196 - z) / 8);
+  // 过了第二座鸟居（z=-198.5）才开始向东绕，避免柱子贴镜头扫过。
+  if (z > -202) return 0.55;
+  if (z > -207) return 0.55 + (3.55 - 0.55) * smoothstep((-202 - z) / 5);
   if (z > -211) return 3.55;
   if (z > -216) return 3.55 * (1 - smoothstep((-211 - z) / 5));
   const t = Math.max(0, Math.min(1, (-260 - z) / (-260 + 212)));

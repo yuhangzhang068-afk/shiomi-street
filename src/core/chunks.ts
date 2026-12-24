@@ -93,6 +93,16 @@ export const SHRINE_COLLIDERS: ReadonlyArray<readonly [number, number, number, n
   [-0.8, 0.8, -205.48, -204.8],
 ];
 
+/** 古堡庭院里生活痕迹（长椅、晾衣架、单车、果箱、盆栽、水壶）的碰撞盒。 */
+export const TRACE_COLLIDERS: ReadonlyArray<readonly [number, number, number, number]> = [
+  [-6.6, -3.8, -283.9, -282.1],
+  [4.0, 5.8, -284.2, -282.8],
+  [-6.0, -5.2, -278.2, -276.8],
+  [5.0, 6.4, -277.4, -276.6],
+  [-3.9, -3.3, -288.3, -287.7],
+  [2.6, 3.9, -288.3, -287.3],
+];
+
 /** 汐见观景台：自古堡南广场东侧（z=-259.4..-254.6）经缓坡伸向东侧高台，无挡遮俯视街道并远眺海山。 */
 export const VISTA_RAMP = { xMin: 1.0, xMax: 10.2, zMin: -259.4, zMax: -254.6 } as const;
 export const VISTA_DECK = { xMin: 10.0, xMax: 25.8, zMin: -261.6, zMax: -246.4, y: 16.2 } as const;

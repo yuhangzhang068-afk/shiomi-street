@@ -9,6 +9,7 @@ import { Builder, MAT } from './chunkBuilder';
 import { buildBridge, buildCastle, buildHillside, buildShrine, lantern } from './chunkMeshes';
 import { createDistantScape } from './distantScape';
 import { HeroLamps } from './heroLamps';
+import { buildPathTraces } from './pathTraces';
 import { HeroShops } from './heroShops';
 import { shopPlaceholders } from './shopPlaceholders';
 import { buildValleyTerrain, makeGroundDetailTex } from './terrain';
@@ -104,7 +105,7 @@ export function createChunkWorld(scene: THREE.Scene, onModelAdded?: () => void):
   const valley = buildValleyTerrain(detailTex);
   const scape = createDistantScape();
   const deck = buildVistaDeck();
-  root.add(valley, scape.group, deck.group);
+  root.add(valley, scape.group, deck.group, buildPathTraces());
 
   const groups = new Map<
     ChunkId,

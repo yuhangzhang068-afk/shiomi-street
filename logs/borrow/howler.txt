@@ -1,6 +1,0 @@
-# howler 冒烟与接入记录
-date: 2026-12-18
-package: howler@2.2.4 (MIT)
-command: npm run typecheck && npm run build && npm run test:e2e (启动冒烟)
-result: PASS
-notes: src/audio/streetAudio.ts 使用 Howl/Howler 播放 public/assets/audio/ 下 5 个 CC0 wav；Howler.ctx.resume 在用户手势中恢复 AudioContext；删除自写 Web Audio 节点调度。

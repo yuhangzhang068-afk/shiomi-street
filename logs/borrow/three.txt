@@ -1,2 +1,0 @@
-$ node smoke three
-SMOKE OK three: REVISION=181 Vector3=3.74

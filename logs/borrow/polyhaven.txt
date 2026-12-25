@@ -1,9 +1,0 @@
-Poly Haven CC0 assets smoke (2026-12-18T17:56:14Z)
-source: https://polyhaven.com (CC0 1.0 Universal)
-6b5155ef2c81843ec191da1429b67ce3b5442b8581691f338bd9da55367596b6  405  public/assets/polyhaven/CREDITS.txt
-f61107b70cf56074c9db09384a332620c94c678ed2baabfae78029a8242e49a3  596156  public/assets/polyhaven/grey_roof_tiles_diff_1k.jpg
-2b94f1046750f91616b1442236edd233142608c8452f76b4c427a4c2901b352b  1393622  public/assets/polyhaven/kloppenheim_02_puresky_1k.hdr
-f715ed3e4346e94f971ef8dd61221ff6cc774886c20f65381e01e1dc0bb0a634  696814  public/assets/polyhaven/oak_wood_planks_diff_1k.jpg
-613f08ad506e0aba1cda2b78d2f46902902e928537708c5576ce728d26cf0309  944234  public/assets/polyhaven/stone_wall_04_diff_1k.jpg
-# 2026-12-20 退役：stone_wall_04 / grey_roof_tiles / oak_wood_planks 三张 1K JPG 已从 public/assets/polyhaven/ 删除
-# （日漫风美术方向 06 号 §1：质感手绘、不是照片级 PBR；占位体改用世界色板卡通材质）。上面的哈希行保留作历史记录。

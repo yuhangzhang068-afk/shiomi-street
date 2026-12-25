@@ -79,7 +79,7 @@ for (const file of listFiles()) {
   const SELF_HERO_SRC = /^assets-src\/[a-z0-9_]+\/tex_web\/[a-z0-9_]+\.webp$/;
   // public/assets/models/ 下为 Kenney 的 CC0 非人物道具模型（来源与许可证见 docs/ASSETS.md）。
   const CC0_MODELS = /^public\/assets\/models\/[A-Za-z0-9/_-]+\.(glb|png)$/;
-  // public/assets/polyhaven/ 下为 Poly Haven 的 CC0 HDRI 与贴图（哈希与来源见 logs/borrow/polyhaven.txt）。
+  // public/assets/polyhaven/ 下为 Poly Haven 的 CC0 HDRI 与贴图（哈希与来源见 public/assets/polyhaven/CREDITS.txt）。
   const CC0_POLYHAVEN = /^public\/assets\/polyhaven\/[A-Za-z0-9._-]+\.(hdr|jpg|txt)$/;
   if (
     ASSET_EXT.has(extname(file).toLowerCase()) &&

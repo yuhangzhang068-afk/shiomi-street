@@ -1,4 +1,4 @@
-// V2 三分钟路径走通自动验收：从南入口按住 Shift+W 真实走到山顶古堡庭院，自动微调左右避开山坡弯道。
+// 路径走通检查：从南入口按住 Shift+W 真实走到山顶古堡庭院，自动微调朝向。
 // 用法：node scripts/path-walk.mjs [输出里程碑目录，默认 v2]
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';

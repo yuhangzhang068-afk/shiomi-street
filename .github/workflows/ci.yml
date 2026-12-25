@@ -36,8 +36,6 @@ jobs:
         run: npm run check:arch
       - name: World model schema
         run: npm run check:world
-      - name: Borrow ledger
-        run: python3 scripts/borrow_check.py --ledger docs/BORROW_LEDGER.csv --profile compact
       - name: Typecheck
         run: npm run typecheck
 

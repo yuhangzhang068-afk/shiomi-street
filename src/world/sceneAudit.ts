@@ -1,4 +1,4 @@
-// 场景图审计：确认画面里没有残留的人形模型（V2 去人群验收的自动扫描）。
+// 场景图审计：确认画面里没有人形模型。
 import type * as THREE from 'three';
 
 const HUMANOID_NAME = /npc|character|humanoid|person|streetfolk|walker|pedestrian/i;

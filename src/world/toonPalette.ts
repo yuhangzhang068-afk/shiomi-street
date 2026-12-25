@@ -1,5 +1,5 @@
 // 日漫风世界色板与风格参数（06 号美术方向 §2–§3）：纯数据与纯函数，不依赖渲染库。
-// 色值是起点；任何改动写入 DECISIONS.md。
+// 色值是起点；改动需同步检查截图。
 
 export type Rgb = readonly [number, number, number];
 

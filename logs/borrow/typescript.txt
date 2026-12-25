@@ -1,2 +1,0 @@
-$ node smoke typescript
-SMOKE OK typescript: ts version=5.9.3

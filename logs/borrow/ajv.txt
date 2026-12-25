@@ -1,6 +1,0 @@
-# ajv 冒烟与接入记录
-date: 2026-12-18
-package: ajv@8.20.0 (MIT)
-command: npm run check:world（Ajv 2020 校验 src/core/data/world_model.json）
-result: PASS
-notes: scripts/check-world-model.mjs 用 ajv/dist/2020 校验世界模型是否符合 world_model.schema.json；已接入 npm run gate。移除后世界模型失去 schema 校验，只能靠手写解析器兜底。

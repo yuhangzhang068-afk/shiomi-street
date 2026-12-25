@@ -1,9 +1,0 @@
-[
-  { "name": "style_street", "x": 0.55, "z": 95, "yaw": 0 },
-  { "name": "style_bridge_river", "x": 12, "z": -112, "yaw": 0.64, "wait": "bridge" },
-  { "name": "style_bridge_north", "x": 0, "z": -128, "yaw": 0, "wait": "bridge" },
-  { "name": "style_shrine_approach", "x": 0, "z": -150, "yaw": 0 },
-  { "name": "style_shrine_steps", "x": 0, "z": -170, "yaw": 0 },
-  { "name": "style_hillside", "x": 0, "z": -214, "yaw": 0 },
-  { "name": "style_castle", "x": 0, "z": -274, "yaw": 0 }
-]

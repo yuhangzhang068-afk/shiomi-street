@@ -1,2 +1,0 @@
-$ node smoke jsdom
-SMOKE OK jsdom: jsdom text=ok

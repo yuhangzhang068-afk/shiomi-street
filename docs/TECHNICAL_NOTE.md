@@ -34,20 +34,20 @@
 
 ## 四、验证
 
-| 命令                                            | 检查内容                                         |
-| ----------------------------------------------- | ------------------------------------------------ |
-| `npm run gate`                                  | 隐私扫描、lint、格式、行数、分层依赖、台账、类型 |
-| `npm run test:unit`                             | 纯函数领域层单测与覆盖率                         |
-| `npm run test:e2e`                              | 真实浏览器流程；16 条带种子的随机路线模糊测试    |
-| `npm run check:bundle`、`npm run check:hero`    | 体积上限、资产清单                               |
-| `node scripts/perf-sample.mjs`                  | 全路径帧间隔采样，桌面与手机视口两档             |
-| `node scripts/f3-capture.mjs` 与 `check_pop.py` | 录屏并检测画面突变与闪烁                         |
-| `node scripts/review-shots.mjs`                 | 24 张固定机位截图与 SHA-256 清单                 |
-| `node scripts/trailer.mjs`                      | 预告片（固定镜头脚本，可重复录制）               |
+| 命令                                         | 检查内容                                             |
+| -------------------------------------------- | ---------------------------------------------------- |
+| `npm run gate`                               | 隐私扫描、lint、格式、行数、分层依赖、世界模型、类型 |
+| `npm run test:unit`                          | 纯函数领域层单测与覆盖率                             |
+| `npm run test:e2e`                           | 真实浏览器流程；16 条带种子的随机路线模糊测试        |
+| `npm run check:bundle`、`npm run check:hero` | 体积上限、资产清单                                   |
+| `node scripts/perf-sample.mjs`               | 全路径帧间隔采样，桌面与手机视口两档                 |
+| `node scripts/black-frames.mjs`              | 全路径逐帧读回画布，检查黑帧                         |
+| `node scripts/review-shots.mjs`              | 24 张固定机位截图与 SHA-256 清单                     |
+| `node scripts/trailer.mjs`                   | 预告片（固定镜头脚本，可重复录制）                   |
 
 ## 五、局限
 
 - 帧率只在一台 Apple M5 上测过；手机视口是浏览器模拟，不代表实体手机；集成显卡未测。
 - 声音全部由脚本合成，未经真人试听评价。
-- 审美评审尚无多模型族或真人结论。
+- 美术观感没有做过独立评审。
 - 观景台远景、山坡小径与部分树木的造型明显比街道和英雄资产简单。

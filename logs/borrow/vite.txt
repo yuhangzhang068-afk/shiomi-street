@@ -1,2 +1,0 @@
-$ node smoke vite
-SMOKE OK vite: vite version=7.3.8

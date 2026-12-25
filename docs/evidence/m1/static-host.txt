@@ -1,7 +1,0 @@
-static host: plain node http server, subpath /shiomi-street/ (no vite preview)
-title: 汐见街 · SHIOMI STREET
-canvas visible: true
-resource entries loaded: 27
-failed requests: none
-page errors: none
-result: PASS

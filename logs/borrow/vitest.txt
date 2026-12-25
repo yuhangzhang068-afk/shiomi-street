@@ -1,2 +1,0 @@
-$ node smoke vitest
-SMOKE OK vitest: vitest 3.2.7

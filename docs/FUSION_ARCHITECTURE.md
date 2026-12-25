@@ -31,6 +31,6 @@
 ## 已知风险与未验证假设
 
 - 台账中 `defer/reference` 项只是调研，不等于已集成；红队抽查只应抽 `decision=adopt` 行。
-- 世界路径当前为程序化占位（hero 资产待作者/Claude 交付，manifest 7 项 `status: placeholder`）；`chunkWorld.tryHero` 在 `delivered` 且 ≤30k tris 时才加载 GLTFLoader，否则回退占位并记入 `chunks.fallback`。
+- 7 件 hero 资产已交付；`chunkWorld.tryHero` 在 `delivered` 且 ≤30k tris 时才加载 GLTFLoader，加载失败回退程序化几何并记入 `chunks.fallback`。
 - 素材许可证与校验值：`docs/ASSETS.md`、`docs/THIRD_PARTY_LICENSES.md`、`logs/borrow/kenney.txt`、`logs/borrow/polyhaven.txt`。
 - 复用 `scripts/borrow_check.py` 作为 compact 门禁，已接入 `npm run gate` 与 CI。

@@ -64,7 +64,7 @@
 - 24 枚 24×24 线性 SVG 图标：`src/ui/icons.ts`（原创）。
 - 街道、建筑、店铺立面、室内陈设、招牌文字、天空与雨：全部由 `src/world/` 与 `src/engine/` 代码程序化生成。
 - 生活痕迹：`src/world/traces.ts`（亮窗、蒸汽/炊烟、门口小物、猫）与 `src/world/street.ts`（自行车、灯笼等）程序化生成。
-- 世界路径占位：`src/world/chunkWorld.ts` 生成石桥/鸟居石阶/山坡小径/山顶古堡的同尺寸占位几何；**hero 资产（`hero_bridge.glb` 等 7 个）由作者/Claude 在 Blender 制作交付**，规格见 `docs/design/WORLD_PATH.md` 与 `public/models/hero/manifest.json`，到货后放入 `public/models/hero/` 并把 manifest 状态改为 `delivered` 即自动替换占位。
+- 世界路径回退几何：`src/world/chunkWorld.ts` 生成同尺寸的程序化几何，只在 hero 资产加载失败时显示；7 件 hero 资产（Blender 脚本建模，见 §5.1）已交付，清单见 `public/models/hero/manifest.json`。
 - 截图与录屏：`docs/screenshots/`、`docs/evidence/`，由本仓库脚本在本地真实运行后截取。
 
 ### 5.1 hero 资产（Blender 5.2 脚本程序化原创，CC0-1.0；2026-12-20 起为日漫风）

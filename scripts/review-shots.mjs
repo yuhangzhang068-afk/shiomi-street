@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { openStreet, sleep, withBrowser } from './lib/capture.mjs';
 
-const OUT = process.argv[2] ?? 'docs/evidence/p6/shots';
+const OUT = process.argv[2] ?? 'docs/evidence/p6-shots';
 const E = Math.PI / 2;
 // [名称, x, z, yaw, pitch, 时段]
 const SHOTS = [

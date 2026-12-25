@@ -12,7 +12,7 @@
 | S2.4 | 生活痕迹                 | `src/world/pathTraces.ts`、`tests/unit/pathTraces.test.ts`                          | `npm run test:unit`                    |
 | S3.1 | 帧率采样                 | `scripts/perf-sample.mjs`、`docs/evidence/p6/perf.json`                             | `node scripts/perf-sample.mjs`         |
 | S3.2 | 体积预算                 | `.size-limit.json`                                                                  | `npm run check:bundle`                 |
-| S4.1 | 冻结截图集               | `scripts/review-shots.mjs`、`docs/evidence/p6/shots/MANIFEST.json`                  | `node scripts/review-shots.mjs`        |
+| S4.1 | 冻结截图集               | `scripts/review-shots.mjs`、`docs/evidence/p6-shots/MANIFEST.json`                  | `node scripts/review-shots.mjs`        |
 | S5.1 | 多层环境声               | `src/audio/streetAudio.ts`、`tests/e2e/street.spec.ts`                              | `npm run test:e2e`                     |
 | S6.1 | 预告片                   | `scripts/trailer.mjs`、`docs/evidence/p6/trailer.webm`                              | `node scripts/trailer.mjs`             |
 | S6.2 | 项目页、技术说明、许可证 | `docs/project/index.html`、`docs/TECHNICAL_NOTE.md`、`docs/THIRD_PARTY_LICENSES.md` | 本地打开项目页                         |

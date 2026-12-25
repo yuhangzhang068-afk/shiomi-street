@@ -1,0 +1,889 @@
+{
+ "day": {
+  "video": "docs/evidence/f3/clip_path_day.webm",
+  "width": 1280,
+  "height": 720,
+  "fps": 25.0,
+  "total_frames": 1499,
+  "duration_s": 59.96,
+  "roi": {
+   "y0": 0.22,
+   "y1": 0.56,
+   "x0": 0.24,
+   "x1": 0.76
+  },
+  "thresholds": {
+   "luma_abs": 14.0,
+   "struct_abs": 0.35,
+   "luma_spike": 4.8,
+   "struct_spike": 0.14,
+   "flicker_luma": 2.5
+  },
+  "metrics": {
+   "mean_luma_diff": 4.7936,
+   "p95_luma_diff": 11.854,
+   "p99_luma_diff": 16.4919,
+   "max_luma_diff": 21.1194,
+   "mean_struct_diff": 0.1232,
+   "p95_struct_diff": 0.3448,
+   "p99_struct_diff": 0.4201,
+   "max_struct_diff": 0.4813,
+   "max_flicker_luma": 0.0,
+   "luma_min": 141.84,
+   "luma_max": 194.67
+  },
+  "pop_frames": 82,
+  "pass": false,
+  "pop_events": [
+   {
+    "frame": 1247,
+    "time_s": 49.88,
+    "luma_diff": 10.82,
+    "struct_diff": 0.3184,
+    "luma_spike": 6.134,
+    "struct_spike": 0.1923,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_spike",
+     "struct_spike"
+    ]
+   },
+   {
+    "frame": 1250,
+    "time_s": 50.0,
+    "luma_diff": 15.032,
+    "struct_diff": 0.3991,
+    "luma_spike": 4.322,
+    "struct_spike": 0.0773,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1252,
+    "time_s": 50.08,
+    "luma_diff": 15.603,
+    "struct_diff": 0.4156,
+    "luma_spike": 0.131,
+    "struct_spike": 0.0028,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1253,
+    "time_s": 50.12,
+    "luma_diff": 15.957,
+    "struct_diff": 0.4264,
+    "luma_spike": 0.199,
+    "struct_spike": -0.0027,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1254,
+    "time_s": 50.16,
+    "luma_diff": 15.913,
+    "struct_diff": 0.4426,
+    "luma_spike": -0.513,
+    "struct_spike": 0.0066,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1255,
+    "time_s": 50.2,
+    "luma_diff": 16.895,
+    "struct_diff": 0.4456,
+    "luma_spike": 0.253,
+    "struct_spike": 0.008,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1256,
+    "time_s": 50.24,
+    "luma_diff": 20.267,
+    "struct_diff": 0.4803,
+    "luma_spike": 3.155,
+    "struct_spike": 0.0362,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1257,
+    "time_s": 50.28,
+    "luma_diff": 17.509,
+    "struct_diff": 0.453,
+    "luma_spike": 0.397,
+    "struct_spike": 0.0089,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1258,
+    "time_s": 50.32,
+    "luma_diff": 17.59,
+    "struct_diff": 0.4518,
+    "luma_spike": 0.478,
+    "struct_spike": 0.0077,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1259,
+    "time_s": 50.36,
+    "luma_diff": 21.119,
+    "struct_diff": 0.4813,
+    "luma_spike": 3.701,
+    "struct_spike": 0.0371,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1260,
+    "time_s": 50.4,
+    "luma_diff": 17.328,
+    "struct_diff": 0.4327,
+    "luma_spike": -0.221,
+    "struct_spike": -0.016,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1261,
+    "time_s": 50.44,
+    "luma_diff": 19.669,
+    "struct_diff": 0.4532,
+    "luma_spike": 2.12,
+    "struct_spike": 0.0199,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1262,
+    "time_s": 50.48,
+    "luma_diff": 16.587,
+    "struct_diff": 0.4127,
+    "luma_spike": -0.962,
+    "struct_spike": -0.0205,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1263,
+    "time_s": 50.52,
+    "luma_diff": 15.732,
+    "struct_diff": 0.4019,
+    "luma_spike": -1.727,
+    "struct_spike": -0.0248,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1264,
+    "time_s": 50.56,
+    "luma_diff": 18.585,
+    "struct_diff": 0.4338,
+    "luma_spike": 1.627,
+    "struct_spike": 0.0171,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1265,
+    "time_s": 50.6,
+    "luma_diff": 14.986,
+    "struct_diff": 0.3861,
+    "luma_spike": -1.972,
+    "struct_spike": -0.0307,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1266,
+    "time_s": 50.64,
+    "luma_diff": 17.783,
+    "struct_diff": 0.4207,
+    "luma_spike": 1.624,
+    "struct_spike": 0.0134,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1267,
+    "time_s": 50.68,
+    "luma_diff": 14.235,
+    "struct_diff": 0.3695,
+    "luma_spike": -1.924,
+    "struct_spike": -0.0378,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1268,
+    "time_s": 50.72,
+    "luma_diff": 14.115,
+    "struct_diff": 0.3712,
+    "luma_spike": -1.271,
+    "struct_spike": -0.0227,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1269,
+    "time_s": 50.76,
+    "luma_diff": 17.5,
+    "struct_diff": 0.4229,
+    "luma_spike": 2.487,
+    "struct_spike": 0.0412,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1270,
+    "time_s": 50.8,
+    "luma_diff": 14.556,
+    "struct_diff": 0.3756,
+    "luma_spike": -0.457,
+    "struct_spike": -0.0062,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1271,
+    "time_s": 50.84,
+    "luma_diff": 17.565,
+    "struct_diff": 0.4143,
+    "luma_spike": 2.625,
+    "struct_spike": 0.0378,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1272,
+    "time_s": 50.88,
+    "luma_diff": 14.84,
+    "struct_diff": 0.3774,
+    "luma_spike": -0.05,
+    "struct_spike": 0.002,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1273,
+    "time_s": 50.92,
+    "luma_diff": 15.04,
+    "struct_diff": 0.3754,
+    "luma_spike": 0.249,
+    "struct_spike": -0.0011,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1274,
+    "time_s": 50.96,
+    "luma_diff": 17.913,
+    "struct_diff": 0.4103,
+    "luma_spike": 2.973,
+    "struct_spike": 0.0349,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1275,
+    "time_s": 51.0,
+    "luma_diff": 14.741,
+    "struct_diff": 0.3663,
+    "luma_spike": -0.199,
+    "struct_spike": -0.0091,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1276,
+    "time_s": 51.04,
+    "luma_diff": 18.176,
+    "struct_diff": 0.4017,
+    "luma_spike": 3.385,
+    "struct_spike": 0.0319,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1277,
+    "time_s": 51.08,
+    "luma_diff": 14.401,
+    "struct_diff": 0.3537,
+    "luma_spike": -0.39,
+    "struct_spike": -0.0161,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1278,
+    "time_s": 51.12,
+    "luma_diff": 14.087,
+    "struct_diff": 0.3459,
+    "luma_spike": -0.485,
+    "struct_spike": -0.0142,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs"
+    ]
+   },
+   {
+    "frame": 1279,
+    "time_s": 51.16,
+    "luma_diff": 16.508,
+    "struct_diff": 0.3734,
+    "luma_spike": 2.48,
+    "struct_spike": 0.0344,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1326,
+    "time_s": 53.04,
+    "luma_diff": 11.578,
+    "struct_diff": 0.3481,
+    "luma_spike": 5.456,
+    "struct_spike": 0.1474,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_spike",
+     "struct_spike"
+    ]
+   },
+   {
+    "frame": 1331,
+    "time_s": 53.24,
+    "luma_diff": 11.785,
+    "struct_diff": 0.3515,
+    "luma_spike": 4.959,
+    "struct_spike": 0.1269,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "struct_abs",
+     "luma_spike"
+    ]
+   },
+   {
+    "frame": 1341,
+    "time_s": 53.64,
+    "luma_diff": 13.12,
+    "struct_diff": 0.3749,
+    "luma_spike": 6.086,
+    "struct_spike": 0.1519,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "struct_abs",
+     "luma_spike",
+     "struct_spike"
+    ]
+   },
+   {
+    "frame": 1344,
+    "time_s": 53.76,
+    "luma_diff": 16.491,
+    "struct_diff": 0.4249,
+    "luma_spike": 6.362,
+    "struct_spike": 0.1171,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs",
+     "luma_spike"
+    ]
+   },
+   {
+    "frame": 1346,
+    "time_s": 53.84,
+    "luma_diff": 12.567,
+    "struct_diff": 0.365,
+    "luma_spike": 0.182,
+    "struct_spike": 0.0004,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1347,
+    "time_s": 53.88,
+    "luma_diff": 12.408,
+    "struct_diff": 0.3633,
+    "luma_spike": 0.323,
+    "struct_spike": 0.0021,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1348,
+    "time_s": 53.92,
+    "luma_diff": 12.361,
+    "struct_diff": 0.3657,
+    "luma_spike": 0.254,
+    "struct_spike": 0.0054,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1349,
+    "time_s": 53.96,
+    "luma_diff": 16.081,
+    "struct_diff": 0.421,
+    "luma_spike": 3.697,
+    "struct_spike": 0.0569,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1350,
+    "time_s": 54.0,
+    "luma_diff": 11.808,
+    "struct_diff": 0.3574,
+    "luma_spike": -0.577,
+    "struct_spike": -0.0067,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1351,
+    "time_s": 54.04,
+    "luma_diff": 14.984,
+    "struct_diff": 0.4132,
+    "luma_spike": 2.6,
+    "struct_spike": 0.0491,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1354,
+    "time_s": 54.16,
+    "luma_diff": 13.897,
+    "struct_diff": 0.3982,
+    "luma_spike": 2.435,
+    "struct_spike": 0.0448,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1356,
+    "time_s": 54.24,
+    "luma_diff": 12.91,
+    "struct_diff": 0.3747,
+    "luma_spike": 1.866,
+    "struct_spike": 0.0276,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1359,
+    "time_s": 54.36,
+    "luma_diff": 12.173,
+    "struct_diff": 0.3579,
+    "luma_spike": 2.194,
+    "struct_spike": 0.0385,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1361,
+    "time_s": 54.44,
+    "luma_diff": 12.242,
+    "struct_diff": 0.359,
+    "luma_spike": 2.594,
+    "struct_spike": 0.0491,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1364,
+    "time_s": 54.56,
+    "luma_diff": 12.451,
+    "struct_diff": 0.359,
+    "luma_spike": 2.169,
+    "struct_spike": 0.0396,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1366,
+    "time_s": 54.64,
+    "luma_diff": 12.828,
+    "struct_diff": 0.3653,
+    "luma_spike": 2.487,
+    "struct_spike": 0.0459,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1369,
+    "time_s": 54.76,
+    "luma_diff": 13.416,
+    "struct_diff": 0.3707,
+    "luma_spike": 3.075,
+    "struct_spike": 0.0514,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1371,
+    "time_s": 54.84,
+    "luma_diff": 13.292,
+    "struct_diff": 0.3647,
+    "luma_spike": 2.951,
+    "struct_spike": 0.0453,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1374,
+    "time_s": 54.96,
+    "luma_diff": 12.694,
+    "struct_diff": 0.3514,
+    "luma_spike": 2.446,
+    "struct_spike": 0.0378,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1381,
+    "time_s": 55.24,
+    "luma_diff": 13.3,
+    "struct_diff": 0.3563,
+    "luma_spike": 2.887,
+    "struct_spike": 0.0466,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "struct_abs"
+    ]
+   }
+  ]
+ },
+ "night": {
+  "video": "docs/evidence/f3/clip_path_night.webm",
+  "width": 1280,
+  "height": 720,
+  "fps": 25.0,
+  "total_frames": 1499,
+  "duration_s": 59.96,
+  "roi": {
+   "y0": 0.22,
+   "y1": 0.56,
+   "x0": 0.24,
+   "x1": 0.76
+  },
+  "thresholds": {
+   "luma_abs": 14.0,
+   "struct_abs": 0.35,
+   "luma_spike": 4.8,
+   "struct_spike": 0.14,
+   "flicker_luma": 2.5
+  },
+  "metrics": {
+   "mean_luma_diff": 3.7927,
+   "p95_luma_diff": 9.5159,
+   "p99_luma_diff": 11.9945,
+   "max_luma_diff": 15.4735,
+   "mean_struct_diff": 0.1088,
+   "p95_struct_diff": 0.292,
+   "p99_struct_diff": 0.3421,
+   "max_struct_diff": 0.3847,
+   "max_flicker_luma": 0.0493,
+   "luma_min": 113.16,
+   "luma_max": 142.59
+  },
+  "pop_frames": 14,
+  "pass": false,
+  "pop_events": [
+   {
+    "frame": 1248,
+    "time_s": 49.92,
+    "luma_diff": 11.181,
+    "struct_diff": 0.3209,
+    "luma_spike": 8.102,
+    "struct_spike": 0.2369,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_spike",
+     "struct_spike"
+    ]
+   },
+   {
+    "frame": 1251,
+    "time_s": 50.04,
+    "luma_diff": 14.083,
+    "struct_diff": 0.3681,
+    "luma_spike": 3.647,
+    "struct_spike": 0.0474,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1253,
+    "time_s": 50.12,
+    "luma_diff": 11.991,
+    "struct_diff": 0.3502,
+    "luma_spike": 0.461,
+    "struct_spike": 0.0168,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1256,
+    "time_s": 50.24,
+    "luma_diff": 15.164,
+    "struct_diff": 0.3847,
+    "luma_spike": 3.027,
+    "struct_spike": 0.0369,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1257,
+    "time_s": 50.28,
+    "luma_diff": 12.296,
+    "struct_diff": 0.3526,
+    "luma_spike": 0.306,
+    "struct_spike": 0.0089,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1258,
+    "time_s": 50.32,
+    "luma_diff": 15.473,
+    "struct_diff": 0.38,
+    "luma_spike": 3.336,
+    "struct_spike": 0.0363,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1261,
+    "time_s": 50.44,
+    "luma_diff": 14.486,
+    "struct_diff": 0.3528,
+    "luma_spike": 2.197,
+    "struct_spike": 0.0191,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_abs",
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1346,
+    "time_s": 53.84,
+    "luma_diff": 11.19,
+    "struct_diff": 0.3528,
+    "luma_spike": 1.669,
+    "struct_spike": 0.0314,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1348,
+    "time_s": 53.92,
+    "luma_diff": 12.794,
+    "struct_diff": 0.3782,
+    "luma_spike": 3.238,
+    "struct_spike": 0.0569,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1351,
+    "time_s": 54.04,
+    "luma_diff": 11.802,
+    "struct_diff": 0.3633,
+    "luma_spike": 2.17,
+    "struct_spike": 0.0406,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1353,
+    "time_s": 54.12,
+    "luma_diff": 11.33,
+    "struct_diff": 0.3529,
+    "luma_spike": 1.987,
+    "struct_spike": 0.0364,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "struct_abs"
+    ]
+   },
+   {
+    "frame": 1393,
+    "time_s": 55.72,
+    "luma_diff": 9.64,
+    "struct_diff": 0.2906,
+    "luma_spike": 6.099,
+    "struct_spike": 0.1712,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_spike",
+     "struct_spike"
+    ]
+   },
+   {
+    "frame": 1396,
+    "time_s": 55.84,
+    "luma_diff": 11.444,
+    "struct_diff": 0.3159,
+    "luma_spike": 5.85,
+    "struct_spike": 0.1189,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "luma_spike"
+    ]
+   },
+   {
+    "frame": 1441,
+    "time_s": 57.64,
+    "luma_diff": 11.569,
+    "struct_diff": 0.3533,
+    "luma_spike": 2.599,
+    "struct_spike": 0.0476,
+    "flicker_luma": 0.0,
+    "reasons": [
+     "struct_abs"
+    ]
+   }
+  ]
+ }
+}

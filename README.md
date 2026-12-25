@@ -4,7 +4,7 @@
 
 ## 一键运行
 
-需要 Node.js 22 或更高版本。
+需要 Node.js 22 或更高版本。macOS 可直接双击 `start.command`。
 
 ```sh
 npm ci
@@ -43,7 +43,7 @@ npm run assets:optimize   # gltf-transform weld/dedup/prune
 
 ## 现状
 
-- 7 件英雄资产全部交付；对照最终验收标准的逐条状态见 `docs/GAP_P6.md`。
+- 交付页 `DELIVERY.md`；7 件英雄资产全部交付；对照最终验收标准的逐条状态见 `docs/GAP_P6.md`。
 - 技术说明 `docs/TECHNICAL_NOTE.md`，项目页 `docs/project/index.html`（本地打开）。
 - 已知限制见 `docs/KNOWN_ISSUES.md`；待作者事项见 `NEEDS_AUTHOR.md`；下一步见 `NEXT_ACTION.md`。
 

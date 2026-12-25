@@ -129,7 +129,6 @@ test('入店：走到灯里咖啡门口并步入，位置名称更新', async ({
 });
 
 test('昼夜：N 切换昼夜并平滑过渡，顶栏时钟同步', async ({ page }) => {
-  test.skip(!!process.env.CI, '3D 场景需要显卡，在本机运行');
   await openGame(page);
   await startWalk(page);
   const initial = await readQa(page);
@@ -262,7 +261,6 @@ test('天气与性能面板：R 切换小雨、P 显示性能读数、首屏耗�
 });
 
 test('世界路径：chunks 按需加载并回退占位，无人类模型，可走到山顶古堡', async ({ page }) => {
-  test.skip(!!process.env.CI, '3D 场景需要显卡，在本机运行');
   await openGame(page);
   await startWalk(page);
   const start = await readQa(page);
@@ -309,7 +307,6 @@ test('世界路径：chunks 按需加载并回退占位，无人类模型，可�
 });
 
 test('F3 神社碰撞与观景台：社殿拦路但可绕行，观景台可切换日出/日落与静候', async ({ page }) => {
-  test.skip(!!process.env.CI, '3D 场景需要显卡，在本机运行');
   await openGame(page);
   await startWalk(page);
   // 神社平台：从社殿正南向前走会被碰撞盒挡住，不会穿进社殿内部（z < -206.52）
@@ -423,7 +420,6 @@ test('触屏：移动端显示双摇杆与奔跑键，拖动左摇杆前进并�
 });
 
 test('声音分层：开启后请求 9 个素材，环境层随位置、昼夜与雨天混合', async ({ page }) => {
-  test.skip(!!process.env.CI, '3D 场景需要显卡，在本机运行');
   const requested = new Set<string>();
   page.on('request', (r) => {
     const m = /assets\/audio\/([\w-]+)\.wav/.exec(r.url());

@@ -90,7 +90,8 @@ jobs:
       - run: npm run build
       - name: Install Chromium for Playwright
         run: PLAYWRIGHT_BROWSERS_PATH=.cache/ms-playwright npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      # 无显卡的 CI 机器只跑冒烟测试；完整端到端测试在本机运行 npm run test:e2e
+      - run: npm run test:e2e -- --grep '加载：|无 QA 参数|随机路线'
       - name: Upload failure screenshots and traces
         if: failure()
         uses: actions/upload-artifact@v7

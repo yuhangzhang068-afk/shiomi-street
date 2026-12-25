@@ -1,0 +1,20 @@
+{
+  "day": {
+    "frames": 5778,
+    "black": [],
+    "sizes": [
+      "1280x720"
+    ],
+    "minPeak": 227,
+    "errors": []
+  },
+  "night": {
+    "frames": 5778,
+    "black": [],
+    "sizes": [
+      "1280x720"
+    ],
+    "minPeak": 199,
+    "errors": []
+  }
+}

@@ -2,7 +2,7 @@
 // 阴影偏紫、高光偏橙、饱和度略提（参数来自 world/toonPalette，06 号美术方向 §2.4）。
 // F2 起按 z 向大气曲线微调 Bloom 强度、饱和度与冷暖（区域过渡）。
 import * as THREE from 'three';
-import { BlendFunction, BloomEffect, Effect, EffectComposer, EffectPass, RenderPass } from 'postprocessing';
+import { BlendFunction, BloomEffect, Effect, EffectComposer, EffectPass, RenderPass, ShaderPass } from 'postprocessing';
 import type { Atmosphere } from '../core/atmosphere';
 import type { SolarState } from '../core/vista';
 import { BLOOM, GRADE } from '../world/toonStyle';
@@ -43,10 +43,26 @@ function mixWarm(out: THREE.Vector3, warm: number, cool: readonly number[], hot:
   );
 }
 
+// 场景偶尔会算出一个 NaN/无穷像素，Bloom 的 mipmap 模糊会把它扩散成整屏黑帧，进 Bloom 前先清掉。
+const sanitizePass = (): ShaderPass =>
+  new ShaderPass(
+    new THREE.ShaderMaterial({
+      uniforms: { inputBuffer: new THREE.Uniform(null) },
+      vertexShader: 'varying vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,1.,1.);}',
+      fragmentShader: `uniform sampler2D inputBuffer;varying vec2 vUv;
+void main(){vec4 c=texture2D(inputBuffer,vUv);
+bool bad=any(isnan(c.rgb))||any(isinf(c.rgb));
+gl_FragColor=vec4(bad?vec3(0.):min(c.rgb,vec3(1000.)),1.);}`,
+      depthWrite: false,
+      depthTest: false,
+    })
+  );
+
 export function createPostFX(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): PostFX | null {
   try {
     const composer = new EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType });
     composer.addPass(new RenderPass(scene, camera));
+    composer.addPass(sanitizePass());
     const bloom = new BloomEffect({
       intensity: BLOOM.intensity,
       luminanceThreshold: BLOOM.luminanceThreshold,

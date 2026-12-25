@@ -1,0 +1,98 @@
+[
+  {
+    "file": "s01_street_gate.png",
+    "sha256": "c5befadeceed19d43edbee8ea604c699c38718cc40870ec9521dc7f6f8db7638"
+  },
+  {
+    "file": "s02_street_mid.png",
+    "sha256": "a9b25170fcf5b6ea8bec4f35c151fc4729d453aaccbd3e74608d97719d64e2ef"
+  },
+  {
+    "file": "s03_street_night.png",
+    "sha256": "d940d63af33af65e17e3a89e4b03770ecb22130813f50ebf119cdc679ff635b7"
+  },
+  {
+    "file": "s04_street_day.png",
+    "sha256": "0a0ddccf247f53ebcae07637c03ae47d74f4fcc5a7466be863dcf6858414c73f"
+  },
+  {
+    "file": "s05_bridge_foot.png",
+    "sha256": "cc8ff46a2667066537d75035370da5d733a3cff1e51e284689e15a38c9d42182"
+  },
+  {
+    "file": "s06_bridge_top.png",
+    "sha256": "bae460d8a83c186d5641eaea3bc9ecc1d173e8a74579f0764ae3c685d5a12520"
+  },
+  {
+    "file": "s07_bridge_night.png",
+    "sha256": "e4c6528a494a8bcf95a8baa8c833f723b28bbff87929d98c3ccfd87785dbafab"
+  },
+  {
+    "file": "s08_torii_low.png",
+    "sha256": "ca7150f8f2312702e70911e43440cd770563795722a44906103defca0ced00d4"
+  },
+  {
+    "file": "s09_steps_mid.png",
+    "sha256": "394b7b7fd4aa140e83ee4035bb860af96a84103b6a80c017e4ce69856e20916f"
+  },
+  {
+    "file": "s10_shrine_yard.png",
+    "sha256": "3e79b7868849a1cd5e77f9396d8c669b41289a158ca4a151dc5bb34ab7f50d82"
+  },
+  {
+    "file": "s11_hillside.png",
+    "sha256": "a8d40b42274b4485542ded1448ceb5e758a2100bda0e96ac5682381e867c8367"
+  },
+  {
+    "file": "s12_castle_yard.png",
+    "sha256": "e16051a9a8a81040150a2d57fce9ebef1412c83cb65c9c08fbb13732208d3ef1"
+  },
+  {
+    "file": "s13_vista_overview.png",
+    "sha256": "3d92ee5b5cfea898eec61a05b82d6ded083cd4f6510da71412f1040cef2c9367"
+  },
+  {
+    "file": "s14_vista_sunrise.png",
+    "sha256": "3cda740b05869d3e0ff3f6e662ee5cedd55aae32ec520ac613d2bd17808032ff"
+  },
+  {
+    "file": "a01_bridge.png",
+    "sha256": "87c277fa226f659e1f2591f4815db23813ea2e2daae5eeff9587c1e0f78ea1c7"
+  },
+  {
+    "file": "a02_torii.png",
+    "sha256": "f06fccfa25790e04306add2b88a177a3ce8d7076b759ab5adf3d13d6658b3656"
+  },
+  {
+    "file": "a03_shrine_hall.png",
+    "sha256": "6a6cac64c706ee625daa8c2963bd3450c68f3a3b77e91f40292d550216a84a5d"
+  },
+  {
+    "file": "a04_castle_door.png",
+    "sha256": "0e069a27c05ed9fb32c5fcda73c5c9e08f765a3150a688a110634a693beecef0"
+  },
+  {
+    "file": "a05_castle_tower.png",
+    "sha256": "adf0ccde0dd3aaf359306b1c37b2b08e447d944f38316497bea8a306e017186c"
+  },
+  {
+    "file": "a06_stone_lamp.png",
+    "sha256": "25c326444add4fd990a75aee33cbd1e30258ac20a5082c82d74871b09e113843"
+  },
+  {
+    "file": "a07_akari.png",
+    "sha256": "01f376d72835f2d8d2907d5af408d3143b15d0ca86f262f72a8cc9906b81ea1f"
+  },
+  {
+    "file": "a08_sen.png",
+    "sha256": "ac3001d0962fd32c04f6b969fe9681332e2bbed134e073d8502beee2e951415d"
+  },
+  {
+    "file": "a09_ushio.png",
+    "sha256": "fac38293467b18c56e6080028d1e7ebe294b92c66def21f035f42b2b1f05db3b"
+  },
+  {
+    "file": "a10_courtyard_life.png",
+    "sha256": "c03fec5372ee946cd2b77cc14818a46b2bb2265f1798a946060c811c0b0037b6"
+  }
+]

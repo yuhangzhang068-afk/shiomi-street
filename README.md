@@ -8,7 +8,7 @@
 | ----------------------------------------------------- | ------------------------------------------------- |
 | ![鸟居石阶](docs/evidence/p6-shots/s08_torii_low.png) | ![灯里咖啡](docs/evidence/p6-shots/a07_akari.png) |
 
-版本 1.0.0 · 更新于 2026-12-25 · [版本记录](CHANGELOG.md)
+版本 1.0.1 · 更新于 2026-12-26 · [版本记录](CHANGELOG.md) · [在线漫步](https://yuhangzhang068-afk.github.io/shiomi-street/)
 
 ## 怎么打开
 

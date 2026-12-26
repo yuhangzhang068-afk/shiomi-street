@@ -1174,3 +1174,18 @@ body.contrast .vignette {
   background: #f4dfbb;
   color: #262321;
 }
+
+/* 触屏互动：提示条可直接点按，放在摇杆和「跑」键上方；面板打开时收起。 */
+body:has(#touch:not([hidden])) #prompt {
+  pointer-events: auto;
+  cursor: pointer;
+  bottom: 250px;
+  white-space: nowrap;
+  padding: 12px 20px;
+}
+body:has(#touch:not([hidden])) .hud {
+  display: none;
+}
+body:has(#sheet:not([hidden])) :is(#prompt, #subtitles) {
+  display: none;
+}

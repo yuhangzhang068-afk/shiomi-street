@@ -17,11 +17,13 @@ export interface Joysticks {
 export function createTouchJoysticks(deps: JoystickDeps): Joysticks {
   const style = { front: '#e9d8b9', back: '#253039' };
   const base = {
-    mode: 'semi' as const,
+    // 常驻显示，第一次进街就看得到摇杆在哪
+    mode: 'static' as const,
+    position: { left: '50%', top: '50%' },
     size: 104,
     threshold: 0.08,
     fadeTime: 120,
-    restOpacity: 0.55,
+    restOpacity: 0.7,
     color: style,
   };
   const move = nipplejs.create({ ...base, zone: deps.moveZone });

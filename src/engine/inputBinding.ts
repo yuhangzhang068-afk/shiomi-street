@@ -3,7 +3,11 @@ import { bindKeyboard, bindPointerLook, bindTouchControls } from './controls';
 import type { Action, Bindings } from '../core/input';
 import { byId } from '../ui/dom';
 
+/** 触屏设备或窄窗口都给摇杆；窄窗口里摇杆也能用鼠标拖动。 */
+export const wantsTouch = (): boolean => matchMedia('(pointer:coarse)').matches || innerWidth <= 720;
+
 export interface StreetInputDeps {
+  onPromptTap(): void;
   canvas: HTMLCanvasElement;
   isStarted(): boolean;
   isRebinding(): boolean;
@@ -30,6 +34,7 @@ export function bindStreetInput(deps: StreetInputDeps): void {
     isLocked: deps.isLocked,
     look: deps.look,
   });
+  byId('prompt').addEventListener('click', deps.onPromptTap);
   bindTouchControls({
     moveZone: byId('move-zone'),
     lookZone: byId('look-zone'),

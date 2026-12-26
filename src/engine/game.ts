@@ -33,7 +33,7 @@ import { bindSheetChrome, createVistaCtrl, initHeaderIcons, initRenderer } from 
 import { solarAt } from '../core/vista';
 import { createSettingsApplier } from './settingsApply';
 import { StreetHub } from './streetHub';
-import { bindStreetInput } from './inputBinding';
+import { bindStreetInput, wantsTouch } from './inputBinding';
 import { sampleQuality } from './qualitySampler';
 import type { QualityState } from './qualitySampler';
 import { createRain } from './weather';
@@ -104,7 +104,7 @@ export async function boot(): Promise<void> {
   let playing = false;
   let ever = false;
   let manual = false;
-  const touch = matchMedia('(pointer:coarse)').matches;
+  let touch = wantsTouch();
   let time = 0;
   let last = performance.now();
   let hudTick = 0;
@@ -153,6 +153,7 @@ export async function boot(): Promise<void> {
       hud,
       getVisited: () => visited,
       getNight: () => night,
+      isTouch: () => touch,
       getInteractKeyLabel: (): string => keyLabel(hub.settings.bindings.interact ?? ''),
       persist,
       applySettings: settingsApply.applySettings,
@@ -208,6 +209,7 @@ export async function boot(): Promise<void> {
   async function play(): Promise<void> {
     if (isSheetOpen()) return;
     ever = true;
+    touch = wantsTouch();
     viewState(true);
     manual = touch;
     if (!touch) {
@@ -314,19 +316,14 @@ export async function boot(): Promise<void> {
     onBlur: () => {
       if (playing) pause();
     },
+    onPromptTap: () => playing && hub.interact(),
     look: (dx, dy) => {
       const sens = hub.settings.lookSensitivity;
       yaw -= dx * 0.0021 * sens;
       pitch = THREE.MathUtils.clamp(pitch - dy * 0.0021 * sens, -1.28, 1.31);
     },
-    setJoy: (x, y) => {
-      joyX = x;
-      joyY = y;
-    },
-    setLook: (x, y) => {
-      lookX = x;
-      lookY = y;
-    },
+    setJoy: (x, y) => void ([joyX, joyY] = [x, y]),
+    setLook: (x, y) => void ([lookX, lookY] = [x, y]),
     setTouchRun: (value) => {
       touchRun = value;
     },

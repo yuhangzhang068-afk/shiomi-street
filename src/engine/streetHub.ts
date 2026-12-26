@@ -44,6 +44,7 @@ export interface HubDeps {
   getVisited: () => ReadonlySet<string>;
   getNight: () => boolean;
   getInteractKeyLabel: () => string;
+  isTouch: () => boolean;
   persist: () => void;
   applySettings: (next: Settings, prev: Settings) => void;
   applyWeather: (next: Weather) => void;
@@ -247,14 +248,16 @@ export class StreetHub {
     if (!item) {
       if (shopAct && !this.shopDone(shopAct.id) && this.shopOpenNow()) {
         const title = lang === 'en' ? shopAct.titleEn : shopAct.title;
-        this.deps.hud.setPrompt(t(lang, 'hud.prompt.shop', { key, title }));
+        this.deps.hud.setPrompt(
+          t(lang, this.deps.isTouch() ? 'hud.prompt.shopTouch' : 'hud.prompt.shop', { key, title })
+        );
       } else {
         this.deps.hud.setPrompt(null);
       }
       return;
     }
     const name = lang === 'en' ? item.nameEn : item.name;
-    this.deps.hud.setPrompt(t(lang, 'hud.prompt.pick', { key, name }));
+    this.deps.hud.setPrompt(t(lang, this.deps.isTouch() ? 'hud.prompt.pickTouch' : 'hud.prompt.pick', { key, name }));
   }
 
   /** 互动键：拾取最近收集物，或触发店内小互动（店主留言随之解锁）。返回是否触发了互动。 */
